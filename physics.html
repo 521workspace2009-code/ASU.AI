@@ -1,458 +1,329 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Physics Universe | ASU.AI</title>
-<meta name="description" content="Explore the Physics Experimental Universe at ASU.AI.">
+<title>Physics Experiment Universe | ASU.AI</title>
 
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-html{
-    scroll-behavior:smooth;
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #050816;
+    color: white;
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-body{
-    background:#030812;
-    color:#edf5ff;
-    font-family:Arial,Helvetica,sans-serif;
-    overflow-x:hidden;
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(0,150,255,.12), transparent 35%),
+        radial-gradient(circle at 80% 80%, rgba(130,0,255,.12), transparent 35%);
+    z-index: -2;
 }
 
-#particles{
-    position:fixed;
-    inset:0;
-    width:100%;
-    height:100%;
-    z-index:0;
-    pointer-events:none;
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 7%;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    background: rgba(5,8,22,.8);
 }
 
-.content{
-    position:relative;
-    z-index:2;
+.logo {
+    color: #60a5fa;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 2px;
 }
 
-nav{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:22px 7%;
-    flex-wrap:wrap;
-    gap:15px;
-    background:rgba(3,8,18,.8);
-    backdrop-filter:blur(12px);
-    border-bottom:1px solid rgba(255,255,255,.08);
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
 }
 
-.logo{
-    font-size:25px;
-    font-weight:bold;
-    color:#fff;
-    text-decoration:none;
-    letter-spacing:1px;
+nav a:hover {
+    color: #60a5fa;
 }
 
-.logo span{
-    color:#67f0c0;
+.hero {
+    text-align: center;
+    padding: 75px 20px 45px;
 }
 
-.nav-links{
-    display:flex;
-    gap:24px;
-    flex-wrap:wrap;
+.hero .tag {
+    color: #60a5fa;
+    letter-spacing: 4px;
+    font-size: 12px;
+    margin-bottom: 20px;
 }
 
-.nav-links a{
-    text-decoration:none;
-    color:#aabbd0;
-    font-size:14px;
-    transition:.3s;
+.hero h1 {
+    font-size: clamp(35px, 6vw, 65px);
+    margin-bottom: 20px;
+    background: linear-gradient(90deg, #fff, #60a5fa, #c084fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
-.nav-links a:hover{
-    color:#67f0c0;
+.hero p {
+    color: #a5b4fc;
+    max-width: 700px;
+    margin: auto;
+    line-height: 1.8;
 }
 
-.hero{
-    text-align:center;
-    padding:95px 20px 60px;
-    max-width:1100px;
-    margin:auto;
+.search-area {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 0 20px;
 }
 
-.tag{
-    display:inline-block;
-    padding:10px 18px;
-    border:1px solid rgba(103,240,192,.25);
-    background:rgba(103,240,192,.06);
-    border-radius:30px;
-    color:#67f0c0;
-    font-size:11px;
-    letter-spacing:3px;
-    margin-bottom:25px;
+.search-area input {
+    width: 100%;
+    padding: 17px 22px;
+    border-radius: 14px;
+    border: 1px solid rgba(96,165,250,.4);
+    background: rgba(15,23,42,.85);
+    color: white;
+    font-size: 16px;
+    outline: none;
 }
 
-.hero h1{
-    font-size:clamp(40px,7vw,82px);
-    line-height:1.15;
-    margin-bottom:25px;
+.search-area input:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 20px rgba(96,165,250,.2);
 }
 
-.gradient{
-    background:linear-gradient(90deg,#ffffff,#67f0c0,#72baff);
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
+.categories {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 20px 35px;
 }
 
-.hero p{
-    max-width:800px;
-    margin:auto;
-    color:#9db1c9;
-    font-size:17px;
-    line-height:1.9;
+.category-btn {
+    padding: 11px 18px;
+    border-radius: 30px;
+    border: 1px solid rgba(255,255,255,.15);
+    background: rgba(15,23,42,.8);
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: .3s;
 }
 
-.stats{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:20px;
-    max-width:1100px;
-    margin:0 auto 65px;
-    padding:0 20px;
+.category-btn:hover,
+.category-btn.active {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: white;
+    box-shadow: 0 0 15px rgba(37,99,235,.4);
 }
 
-.stat{
-    border:1px solid rgba(255,255,255,.09);
-    border-radius:18px;
-    background:rgba(10,20,36,.8);
-    text-align:center;
-    padding:25px;
+.section-header {
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
-.stat strong{
-    display:block;
-    color:#67f0c0;
-    font-size:30px;
-    margin-bottom:10px;
+.section-header h2 {
+    font-size: 25px;
 }
 
-.stat span{
-    color:#95abc4;
-    font-size:13px;
+.section-header span {
+    color: #60a5fa;
+    font-size: 14px;
 }
 
-.section{
-    max-width:1500px;
-    margin:auto;
-    padding:35px 7% 90px;
+.experiment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+    padding: 20px 7% 80px;
 }
 
-.heading{
-    margin-bottom:35px;
+.card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.1);
+    background: linear-gradient(145deg, rgba(15,23,42,.95), rgba(9,13,30,.95));
+    border-radius: 18px;
+    transition: .35s;
+    display: flex;
+    flex-direction: column;
 }
 
-.heading small{
-    color:#67f0c0;
-    letter-spacing:3px;
-    font-size:11px;
+.card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(96,165,250,.6);
+    box-shadow: 0 15px 35px rgba(0,0,0,.4);
 }
 
-.heading h2{
-    font-size:36px;
-    margin:18px 0;
+.card-visual {
+    height: 160px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 65px;
+    background:
+        radial-gradient(circle at center, rgba(59,130,246,.2), transparent 70%);
+    border-bottom: 1px solid rgba(255,255,255,.08);
 }
 
-.heading p{
-    color:#9db1c9;
-    line-height:1.8;
+.card-content {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
 }
 
-.search{
-    margin-bottom:35px;
+.card-content h3 {
+    font-size: 20px;
+    margin-bottom: 10px;
 }
 
-.search input{
-    width:100%;
-    padding:17px 20px;
-    background:#091423;
-    border:1px solid rgba(255,255,255,.1);
-    border-radius:14px;
-    color:white;
-    font-size:15px;
-    outline:none;
+.card-content p {
+    color: #94a3b8;
+    line-height: 1.6;
+    font-size: 14px;
+    margin-bottom: 18px;
+    flex-grow: 1;
 }
 
-.search input:focus{
-    border-color:#67f0c0;
+.card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
 }
 
-.grid{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:22px;
+.badge {
+    font-size: 11px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    background: rgba(59,130,246,.15);
+    color: #93c5fd;
+    border: 1px solid rgba(59,130,246,.25);
 }
 
-.card{
-    position:relative;
-    overflow:hidden;
-    border:1px solid rgba(255,255,255,.09);
-    background:linear-gradient(145deg,#0c1727,#060e1b);
-    border-radius:22px;
-    padding:28px;
-    min-height:310px;
-    transition:.3s;
+.level {
+    font-size: 12px;
+    color: #a78bfa;
 }
 
-.card:hover{
-    transform:translateY(-6px);
-    border-color:rgba(103,240,192,.4);
-    box-shadow:0 15px 40px rgba(0,0,0,.3);
+.open-btn {
+    width: 100%;
+    border: none;
+    padding: 13px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
 }
 
-.card::before{
-    content:"";
-    position:absolute;
-    width:150px;
-    height:150px;
-    top:-50px;
-    right:-50px;
-    border-radius:50%;
-    background:var(--glow,rgba(103,240,192,.12));
-    filter:blur(65px);
-    pointer-events:none;
+.open-btn:hover {
+    filter: brightness(1.2);
 }
 
-.card-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:24px;
+.empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #94a3b8;
+    padding: 50px;
 }
 
-.icon-box{
-    width:58px;
-    height:58px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:16px;
-    background:rgba(103,240,192,.08);
-    border:1px solid rgba(103,240,192,.14);
-    font-size:29px;
+footer {
+    border-top: 1px solid rgba(255,255,255,.1);
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+    font-size: 13px;
 }
 
-.number{
-    color:#748ba6;
-    font-size:11px;
-    letter-spacing:2px;
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    z-index: 999;
+    padding: 20px;
+    overflow-y: auto;
 }
 
-.card h3{
-    font-size:21px;
-    margin-bottom:15px;
-    color:#eaf5ff;
+.modal-box {
+    max-width: 650px;
+    margin: 60px auto;
+    background: #0f172a;
+    border: 1px solid rgba(96,165,250,.4);
+    border-radius: 20px;
+    padding: 30px;
 }
 
-.card p{
-    color:#9db0c5;
-    line-height:1.8;
-    font-size:14px;
-    margin-bottom:25px;
+.modal-box h2 {
+    color: #60a5fa;
+    margin-bottom: 20px;
 }
 
-.card-bottom{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    flex-wrap:wrap;
+.modal-box p {
+    color: #cbd5e1;
+    line-height: 1.8;
+    margin-bottom: 15px;
 }
 
-.status{
-    font-size:10px;
-    letter-spacing:1px;
-    color:#67f0c0;
+.modal-box h3 {
+    margin: 20px 0 10px;
 }
 
-.enter{
-    display:inline-block;
-    padding:12px 17px;
-    border-radius:12px;
-    background:rgba(103,240,192,.08);
-    border:1px solid rgba(103,240,192,.2);
-    color:#67f0c0;
-    text-decoration:none;
-    font-size:12px;
-    font-weight:bold;
-    transition:.3s;
+.modal-box ul {
+    padding-left: 22px;
+    color: #cbd5e1;
+    line-height: 2;
 }
 
-.enter:hover{
-    background:rgba(103,240,192,.18);
-    border-color:#67f0c0;
+.close-btn {
+    float: right;
+    background: transparent;
+    color: white;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
 }
 
-.coming{
-    display:inline-block;
-    padding:12px 17px;
-    border-radius:12px;
-    border:1px solid rgba(255,255,255,.08);
-    background:rgba(255,255,255,.03);
-    color:#7589a2;
-    font-size:12px;
-}
-
-.banner{
-    margin-top:60px;
-    padding:38px;
-    border-radius:24px;
-    border:1px solid rgba(103,240,192,.15);
-    background:linear-gradient(135deg,rgba(20,90,80,.14),rgba(15,30,60,.2));
-}
-
-.banner h2{
-    color:#67f0c0;
-    font-size:28px;
-    margin-bottom:18px;
-}
-
-.banner p{
-    color:#a4b7cc;
-    line-height:1.9;
-}
-
-.banner-grid{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:15px;
-    margin-top:30px;
-}
-
-.banner-item{
-    border:1px solid rgba(255,255,255,.08);
-    background:rgba(8,20,35,.6);
-    padding:20px;
-    border-radius:15px;
-}
-
-.banner-item strong{
-    display:block;
-    color:#a7f3d0;
-    margin-bottom:10px;
-}
-
-.banner-item span{
-    color:#93a9c1;
-    font-size:13px;
-    line-height:1.7;
-}
-
-footer{
-    text-align:center;
-    border-top:1px solid rgba(255,255,255,.08);
-    padding:30px 7%;
-    color:#70859e;
-    font-size:13px;
-    line-height:2;
-}
-
-footer a{
-    color:#67f0c0;
-    text-decoration:none;
-}
-
-.modal{
-    display:none;
-    position:fixed;
-    inset:0;
-    z-index:100;
-    background:rgba(0,0,0,.8);
-    backdrop-filter:blur(8px);
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-}
-
-.modal.active{
-    display:flex;
-}
-
-.modal-box{
-    max-width:550px;
-    width:100%;
-    padding:32px;
-    border:1px solid rgba(103,240,192,.2);
-    border-radius:22px;
-    background:#0c1726;
-}
-
-.modal-box h2{
-    color:#67f0c0;
-    margin-bottom:15px;
-}
-
-.modal-box p{
-    color:#a4b7cc;
-    line-height:1.8;
-    margin-bottom:20px;
-}
-
-.modal-box button{
-    padding:12px 18px;
-    background:#67f0c0;
-    color:#04120e;
-    border:0;
-    border-radius:10px;
-    font-weight:bold;
-    cursor:pointer;
-}
-
-@media(max-width:1050px){
-    .grid{
-        grid-template-columns:repeat(2,1fr);
+@media(max-width:600px) {
+    nav {
+        padding: 18px 5%;
     }
 
-    .banner-grid{
-        grid-template-columns:repeat(2,1fr);
-    }
-}
-
-@media(max-width:700px){
-
-    .grid{
-        grid-template-columns:1fr;
+    nav a {
+        margin-left: 10px;
     }
 
-    .stats{
-        grid-template-columns:1fr;
+    .experiment-grid {
+        padding: 20px 5% 60px;
     }
 
-    .banner-grid{
-        grid-template-columns:1fr;
-    }
-
-    nav{
-        padding:18px 5%;
-    }
-
-    .hero{
-        padding:65px 20px 45px;
-    }
-
-    .section{
-        padding:30px 5% 60px;
-    }
-
-    .heading h2{
-        font-size:30px;
+    .section-header {
+        padding: 20px 5%;
     }
 }
 </style>
@@ -460,489 +331,455 @@ footer a{
 
 <body>
 
-<canvas id="particles"></canvas>
-
-<div class="content">
-
 <nav>
-    <a class="logo" href="index.html">ASU<span>.AI</span></a>
-
-    <div class="nav-links">
+    <div class="logo">ASU.AI</div>
+    <div>
         <a href="index.html">Home</a>
-        <a href="experiments.html">Experiments</a>
         <a href="physics.html">Physics</a>
     </div>
 </nav>
 
-<header class="hero">
-
-    <div class="tag">ASU.AI • SCIENCE EXPERIMENTAL UNIVERSE</div>
-
-    <h1>
-        <span class="gradient">Physics Universe</span>
-    </h1>
-
+<section class="hero">
+    <div class="tag">AI SCIENCE UNIVERSE</div>
+    <h1>Physics Experiment Universe</h1>
     <p>
-        Explore the universe of physical science through
-        experimental departments, interactive scientific systems,
-        virtual equipment and real-time simulation experiences.
-        Investigate physical laws, discover scientific phenomena
-        and develop experimental skills.
+        Explore experiments across the universe of physics.
+        Discover scientific principles, explore variables,
+        understand equations and investigate how the physical world works.
     </p>
-
-</header>
-
-<section class="stats">
-
-    <div class="stat">
-        <strong>12</strong>
-        <span>Major Physics Divisions</span>
-    </div>
-
-    <div class="stat">
-        <strong>100,000+</strong>
-        <span>Long-Term Experiment Catalog Goal</span>
-    </div>
-
-    <div class="stat">
-        <strong>3D</strong>
-        <span>Virtual Experiment Vision</span>
-    </div>
-
 </section>
 
-<section class="section">
+<div class="search-area">
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search experiments, concepts or categories..."
+    >
+</div>
 
-    <div class="heading">
+<div class="categories" id="categoryButtons"></div>
 
-        <small>THE PHYSICS EXPERIMENTAL UNIVERSE</small>
+<div class="section-header">
+    <h2>Explore Experiments</h2>
+    <span id="experimentCount"></span>
+</div>
 
-        <h2>Explore <span class="gradient">Physics</span></h2>
+<div class="experiment-grid" id="experimentGrid"></div>
 
-        <p>
-            Every branch represents a growing experimental
-            department. Enter a department to explore
-            experiments, scientific models and virtual laboratories.
-        </p>
-
+<div class="modal" id="experimentModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal()">Close ✕</button>
+        <div id="modalContent"></div>
     </div>
-
-    <div class="search">
-        <input
-            id="search"
-            type="text"
-            placeholder="Search physics departments..."
-        >
-    </div>
-
-    <div class="grid" id="grid">
-
-        <!-- 01 MECHANICS -->
-
-        <article class="card" data-search="mechanics motion force kinematics gravity">
-            <div class="card-top">
-                <div class="icon-box">⚙️</div>
-                <div class="number">PHYSICS 01</div>
-            </div>
-
-            <h3>Classical Mechanics</h3>
-
-            <p>
-                Motion, forces, acceleration, gravity,
-                collisions, rotation, energy and mechanical systems.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">MECHANICS DEPARTMENT</span>
-                <a href="mechanics.html" class="enter">ENTER LAB →</a>
-            </div>
-        </article>
-
-        <!-- 02 THERMODYNAMICS -->
-
-        <article class="card" data-search="thermodynamics heat temperature energy gas">
-            <div class="card-top">
-                <div class="icon-box">🌡️</div>
-                <div class="number">PHYSICS 02</div>
-            </div>
-
-            <h3>Thermodynamics</h3>
-
-            <p>
-                Heat, temperature, thermal energy,
-                gas laws, engines and heat transfer.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">THERMAL PHYSICS</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 03 ELECTROMAGNETISM -->
-
-        <article class="card" data-search="electricity magnetism circuits electromagnetic">
-            <div class="card-top">
-                <div class="icon-box">⚡</div>
-                <div class="number">PHYSICS 03</div>
-            </div>
-
-            <h3>Electricity & Magnetism</h3>
-
-            <p>
-                Electrical circuits, magnetic fields,
-                electric fields and electromagnetic induction.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">ELECTROMAGNETISM</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 04 OPTICS -->
-
-        <article class="card" data-search="optics light lens mirror laser reflection">
-            <div class="card-top">
-                <div class="icon-box">🔭</div>
-                <div class="number">PHYSICS 04</div>
-            </div>
-
-            <h3>Optics</h3>
-
-            <p>
-                Light, reflection, refraction, lenses,
-                mirrors, diffraction and optical systems.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">OPTICAL PHYSICS</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 05 WAVES -->
-
-        <article class="card" data-search="waves sound acoustics vibration resonance">
-            <div class="card-top">
-                <div class="icon-box">〰️</div>
-                <div class="number">PHYSICS 05</div>
-            </div>
-
-            <h3>Waves & Acoustics</h3>
-
-            <p>
-                Sound, wave propagation, vibration,
-                resonance, interference and wave behavior.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">WAVE PHYSICS</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 06 MODERN -->
-
-        <article class="card" data-search="quantum modern atomic physics">
-            <div class="card-top">
-                <div class="icon-box">⚛️</div>
-                <div class="number">PHYSICS 06</div>
-            </div>
-
-            <h3>Quantum & Modern Physics</h3>
-
-            <p>
-                Atomic systems, quantum phenomena,
-                modern physics and fundamental principles.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">MODERN PHYSICS</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 07 NUCLEAR -->
-
-        <article class="card" data-search="nuclear particle radiation subatomic">
-            <div class="card-top">
-                <div class="icon-box">☢️</div>
-                <div class="number">PHYSICS 07</div>
-            </div>
-
-            <h3>Nuclear & Particle Physics</h3>
-
-            <p>
-                Nuclear phenomena, particle detection,
-                subatomic physics and radiation science.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">NUCLEAR PHYSICS</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 08 ASTROPHYSICS -->
-
-        <article class="card" data-search="astrophysics astronomy stars space universe">
-            <div class="card-top">
-                <div class="icon-box">🌌</div>
-                <div class="number">PHYSICS 08</div>
-            </div>
-
-            <h3>Astrophysics</h3>
-
-            <p>
-                Stars, celestial physics, cosmic systems,
-                astronomical phenomena and space.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">SPACE PHYSICS</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 09 FLUID -->
-
-        <article class="card" data-search="fluid mechanics pressure aerodynamics viscosity">
-            <div class="card-top">
-                <div class="icon-box">🌊</div>
-                <div class="number">PHYSICS 09</div>
-            </div>
-
-            <h3>Fluid Mechanics</h3>
-
-            <p>
-                Fluid flow, pressure, viscosity,
-                turbulence, flow dynamics and aerodynamics.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">FLUID PHYSICS</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 10 MATERIALS -->
-
-        <article class="card" data-search="materials solid state semiconductor crystals">
-            <div class="card-top">
-                <div class="icon-box">💎</div>
-                <div class="number">PHYSICS 10</div>
-            </div>
-
-            <h3>Materials & Solid State Physics</h3>
-
-            <p>
-                Crystal structures, material properties,
-                semiconductors and solid-state systems.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">MATERIAL PHYSICS</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 11 PLASMA -->
-
-        <article class="card" data-search="plasma fusion ionization">
-            <div class="card-top">
-                <div class="icon-box">🔥</div>
-                <div class="number">PHYSICS 11</div>
-            </div>
-
-            <h3>Plasma Physics</h3>
-
-            <p>
-                Plasma behavior, ionization,
-                electromagnetic interaction and plasma systems.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">PLASMA SCIENCE</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-        <!-- 12 COMPUTATIONAL -->
-
-        <article class="card" data-search="computational physics numerical modeling simulation computer">
-            <div class="card-top">
-                <div class="icon-box">💻</div>
-                <div class="number">PHYSICS 12</div>
-            </div>
-
-            <h3>Computational Physics</h3>
-
-            <p>
-                Numerical methods, scientific modeling,
-                computational experiments and complex systems.
-            </p>
-
-            <div class="card-bottom">
-                <span class="status">COMPUTATIONAL SCIENCE</span>
-                <span class="coming">DEVELOPING</span>
-            </div>
-        </article>
-
-    </div>
-
-    <div class="banner">
-
-        <h2>Beyond Traditional Laboratories</h2>
-
-        <p>
-            ASU.AI Physics is being developed as a large
-            experimental universe. Our long-term vision
-            includes interactive scientific environments
-            where users can manipulate virtual apparatus,
-            change variables, observe real-time physical
-            responses, collect measurements, analyze data
-            and conduct guided or independent experiments.
-        </p>
-
-        <div class="banner-grid">
-
-            <div class="banner-item">
-                <strong>01 — EXPLORE</strong>
-                <span>Discover scientific branches and experiments.</span>
-            </div>
-
-            <div class="banner-item">
-                <strong>02 — INTERACT</strong>
-                <span>Manipulate experimental systems and variables.</span>
-            </div>
-
-            <div class="banner-item">
-                <strong>03 — MEASURE</strong>
-                <span>Collect data, calculate and analyze results.</span>
-            </div>
-
-            <div class="banner-item">
-                <strong>04 — MASTER</strong>
-                <span>Develop skills through experimental challenges.</span>
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
+</div>
 
 <footer>
-
-    <p><a href="index.html">ASU.AI — AI Science Universe</a></p>
-
-    <p>Discover. Experiment. Understand. Create.</p>
-
-    <p>© 2026 ASU.AI</p>
-
+    ASU.AI — AI Science Universe | Physics Experiment Universe
 </footer>
-
-</div>
 
 <script>
 
-/* DEPARTMENT SEARCH */
+const experiments = [
 
-document.getElementById("search").addEventListener("input",function(){
+{
+id: 1,
+name: "Simple Pendulum",
+category: "Mechanics",
+icon: "⚖️",
+level: "Beginner",
+description: "Investigate oscillatory motion and how pendulum length affects its period.",
+principle: "A pendulum oscillates under the influence of gravity. For small oscillations, its period depends primarily on its length and gravitational acceleration.",
+formula: "T = 2π√(L/g)",
+materials: ["Pendulum bob", "String", "Support", "Stopwatch", "Ruler"],
+steps: ["Suspend a bob from a fixed support.", "Measure the pendulum length.", "Displace it slightly.", "Measure the time for several oscillations.", "Repeat using different lengths."],
+variables: "Length of the pendulum and oscillation period.",
+result: "For small oscillations, increasing the pendulum length increases its period."
+},
 
-    const query=this.value.toLowerCase();
+{
+id: 2,
+name: "Newton's Second Law",
+category: "Mechanics",
+icon: "🚀",
+level: "Beginner",
+description: "Explore the relationship between force, mass and acceleration.",
+principle: "The acceleration of an object is proportional to the net force applied and inversely proportional to its mass.",
+formula: "F = ma",
+materials: ["Dynamics cart", "Track", "Masses", "Force sensor"],
+steps: ["Place a cart on a track.", "Apply a measured force.", "Measure its acceleration.", "Repeat with different forces.", "Compare acceleration and force."],
+variables: "Applied net force, mass and acceleration.",
+result: "For constant mass, increasing net force increases acceleration."
+},
 
-    document.querySelectorAll(".card").forEach(card=>{
+{
+id: 3,
+name: "Projectile Motion",
+category: "Mechanics",
+icon: "🎯",
+level: "Beginner",
+description: "Study the horizontal and vertical components of projectile motion.",
+principle: "Projectile motion combines horizontal motion with vertical motion under gravity.",
+formula: "y = y₀ + v₀yt − ½gt²",
+materials: ["Projectile launcher", "Measuring tape", "Target paper", "Video camera"],
+steps: ["Launch a projectile safely.", "Record its trajectory.", "Measure horizontal distance.", "Repeat with different launch angles.", "Compare the trajectories."],
+variables: "Launch angle, initial velocity and flight time.",
+result: "The trajectory is approximately parabolic when air resistance is negligible."
+},
 
-        const keywords=card.getAttribute("data-search");
+{
+id: 4,
+name: "Friction Investigation",
+category: "Mechanics",
+icon: "🧱",
+level: "Beginner",
+description: "Investigate the relationship between friction and surfaces.",
+principle: "Friction opposes relative motion or the tendency of surfaces to move relative to each other.",
+formula: "F ≈ μN",
+materials: ["Wooden block", "Different surfaces", "Spring scale", "Masses"],
+steps: ["Place a block on a surface.", "Pull it using a spring scale.", "Measure the force needed to move it.", "Change the surface.", "Compare measurements."],
+variables: "Surface type, normal force and friction force.",
+result: "Friction depends on the surface properties and normal force."
+},
 
-        card.style.display=keywords.includes(query)?"":"none";
+{
+id: 5,
+name: "Ohm's Law",
+category: "Electricity",
+icon: "⚡",
+level: "Beginner",
+description: "Explore the relationship between voltage, current and resistance.",
+principle: "For an ohmic conductor under constant physical conditions, current is proportional to voltage.",
+formula: "V = IR",
+materials: ["Resistor", "Power supply", "Ammeter", "Voltmeter", "Connecting wires"],
+steps: ["Connect a resistor to a circuit.", "Measure voltage and current.", "Change the voltage.", "Record current.", "Plot voltage against current."],
+variables: "Voltage, current and resistance.",
+result: "For an ohmic resistor, voltage and current have a linear relationship."
+},
+
+{
+id: 6,
+name: "Series and Parallel Circuits",
+category: "Electricity",
+icon: "🔌",
+level: "Beginner",
+description: "Compare current and voltage in series and parallel circuits.",
+principle: "Circuit topology determines how current and voltage are distributed.",
+formula: "Series: R = R₁ + R₂ | Parallel: 1/R = 1/R₁ + 1/R₂",
+materials: ["Resistors", "Battery", "Wires", "Multimeter"],
+steps: ["Build a series circuit.", "Measure current and voltage.", "Build a parallel circuit.", "Measure again.", "Compare the results."],
+variables: "Circuit arrangement, voltage and resistance.",
+result: "Series and parallel circuits distribute current and voltage differently."
+},
+
+{
+id: 7,
+name: "Electromagnetic Induction",
+category: "Electromagnetism",
+icon: "🧲",
+level: "Intermediate",
+description: "Explore how changing magnetic flux induces electromotive force.",
+principle: "A changing magnetic flux through a conducting loop induces an electromotive force.",
+formula: "ε = −dΦB/dt",
+materials: ["Magnet", "Coil", "Galvanometer", "Connecting wires"],
+steps: ["Connect a coil to a galvanometer.", "Move a magnet near the coil.", "Observe the galvanometer.", "Change the movement.", "Compare induced responses."],
+variables: "Magnetic flux change and magnet movement.",
+result: "Changing magnetic flux induces electromotive force."
+},
+
+{
+id: 8,
+name: "Lens and Image Formation",
+category: "Optics",
+icon: "🔬",
+level: "Beginner",
+description: "Investigate image formation using a converging lens.",
+principle: "A converging lens refracts light and can form real or virtual images depending on object position.",
+formula: "1/f = 1/u + 1/v",
+materials: ["Convex lens", "Light source", "Screen", "Optical bench"],
+steps: ["Place an object before the lens.", "Move the screen.", "Find a sharp image.", "Measure object and image distances.", "Repeat with different distances."],
+variables: "Object distance, image distance and focal length.",
+result: "Image properties depend on the object's position relative to the lens."
+},
+
+{
+id: 9,
+name: "Interference of Light",
+category: "Optics",
+icon: "🌈",
+level: "Intermediate",
+description: "Investigate interference patterns produced by coherent light.",
+principle: "Coherent light waves superpose, producing constructive and destructive interference.",
+formula: "Δ = mλ",
+materials: ["Laser", "Double-slit apparatus", "Screen", "Measuring ruler"],
+steps: ["Set up the double slit.", "Illuminate it using coherent light.", "Observe the pattern.", "Measure fringe spacing.", "Compare the pattern with theory."],
+variables: "Wavelength, slit separation and screen distance.",
+result: "Interference produces bright and dark fringes."
+},
+
+{
+id: 10,
+name: "Heat Transfer",
+category: "Thermodynamics",
+icon: "🌡️",
+level: "Beginner",
+description: "Explore heat transfer and temperature changes.",
+principle: "Heat transfers between systems because of temperature differences.",
+formula: "Q = mcΔT",
+materials: ["Water", "Thermometer", "Heating source", "Container"],
+steps: ["Measure the initial temperature.", "Heat the water safely.", "Record temperature changes.", "Measure heating time.", "Compare results."],
+variables: "Mass, temperature change and heat supplied.",
+result: "Temperature change depends on heat supplied and the material's heat capacity."
+},
+
+{
+id: 11,
+name: "Archimedes' Principle",
+category: "Fluid Mechanics",
+icon: "🌊",
+level: "Beginner",
+description: "Investigate buoyancy and the forces acting on submerged objects.",
+principle: "An immersed object experiences a buoyant force equal to the weight of the displaced fluid.",
+formula: "Fᵦ = ρgV",
+materials: ["Water container", "Object", "Scale", "Measuring cylinder"],
+steps: ["Measure an object's weight.", "Immerse it in water.", "Measure displaced water.", "Calculate buoyancy.", "Compare the measurements."],
+variables: "Fluid density, displaced volume and buoyant force.",
+result: "Buoyant force depends on the density of the fluid and displaced volume."
+},
+
+{
+id: 12,
+name: "Wave Resonance",
+category: "Waves",
+icon: "〰️",
+level: "Intermediate",
+description: "Explore resonance and the relationship between frequency and amplitude.",
+principle: "Resonance occurs when a system responds strongly to excitation near one of its natural frequencies.",
+formula: "f ≈ f₀",
+materials: ["Resonance apparatus", "Frequency generator", "Oscillator"],
+steps: ["Set up the oscillator.", "Apply different frequencies.", "Observe amplitude.", "Identify the resonance region.", "Compare the response."],
+variables: "Excitation frequency and amplitude.",
+result: "A system can exhibit enhanced amplitude near its natural frequency."
+},
+
+{
+id: 13,
+name: "Radioactive Decay Simulation",
+category: "Modern Physics",
+icon: "☢️",
+level: "Intermediate",
+description: "Explore exponential decay using a safe mathematical simulation.",
+principle: "The number of undecayed radioactive nuclei decreases exponentially over time.",
+formula: "N(t) = N₀e⁻λt",
+materials: ["Computer simulation", "Data table", "Graphing tool"],
+steps: ["Start a decay simulation.", "Record the remaining population.", "Repeat for several time intervals.", "Plot the data.", "Estimate the half-life."],
+variables: "Time, initial population and decay constant.",
+result: "Radioactive decay follows a statistical exponential model."
+},
+
+{
+id: 14,
+name: "Photoelectric Effect",
+category: "Modern Physics",
+icon: "💡",
+level: "Advanced",
+description: "Investigate how light frequency relates to electron emission in a simulation.",
+principle: "Photons transfer energy to electrons. Electron emission occurs when photon energy exceeds the material's work function.",
+formula: "E = hf",
+materials: ["Photoelectric effect simulation", "Light source simulation", "Graphing tool"],
+steps: ["Select a simulated material.", "Change light frequency.", "Observe electron emission.", "Change intensity.", "Compare energy and frequency."],
+variables: "Light frequency, intensity and work function.",
+result: "Photon energy depends on frequency, not intensity."
+},
+
+{
+id: 15,
+name: "Gravitational Orbit",
+category: "Astrophysics",
+icon: "🪐",
+level: "Advanced",
+description: "Explore orbital motion and gravity using a numerical or visual simulation.",
+principle: "Orbital motion results from gravitational interaction and an object's initial velocity.",
+formula: "F = GMm/r²",
+materials: ["Computer", "Orbit simulation", "Graphing tool"],
+steps: ["Start an orbital simulation.", "Set an initial velocity.", "Observe the orbit.", "Change initial conditions.", "Compare trajectories."],
+variables: "Initial velocity, orbital radius and gravitational attraction.",
+result: "Different initial conditions can produce different orbital trajectories."
+}
+
+];
+
+const categories = [
+"All",
+"Mechanics",
+"Electricity",
+"Electromagnetism",
+"Optics",
+"Thermodynamics",
+"Fluid Mechanics",
+"Waves",
+"Modern Physics",
+"Astrophysics"
+];
+
+let activeCategory = "All";
+
+const grid = document.getElementById("experimentGrid");
+const searchInput = document.getElementById("searchInput");
+const categoryButtons = document.getElementById("categoryButtons");
+const experimentCount = document.getElementById("experimentCount");
+
+function createCategories() {
+
+    categoryButtons.innerHTML = categories.map(category => `
+        <button
+            class="category-btn ${category === activeCategory ? "active" : ""}"
+            onclick="selectCategory('${category}')">
+            ${category}
+        </button>
+    `).join("");
+
+}
+
+function selectCategory(category) {
+
+    activeCategory = category;
+    createCategories();
+    renderExperiments();
+
+}
+
+function renderExperiments() {
+
+    const query = searchInput.value.toLowerCase().trim();
+
+    const filtered = experiments.filter(experiment => {
+
+        const matchesCategory =
+            activeCategory === "All" ||
+            experiment.category === activeCategory;
+
+        const matchesSearch =
+            experiment.name.toLowerCase().includes(query) ||
+            experiment.category.toLowerCase().includes(query) ||
+            experiment.description.toLowerCase().includes(query) ||
+            experiment.principle.toLowerCase().includes(query);
+
+        return matchesCategory && matchesSearch;
 
     });
 
+    experimentCount.textContent =
+        `${filtered.length} experiments found`;
+
+    if(filtered.length === 0) {
+
+        grid.innerHTML = `
+            <div class="empty">
+                <h3>No experiments found</h3>
+                <p>Try a different search or category.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    grid.innerHTML = filtered.map(experiment => `
+        <div class="card">
+
+            <div class="card-visual">
+                ${experiment.icon}
+            </div>
+
+            <div class="card-content">
+
+                <h3>${experiment.name}</h3>
+
+                <p>${experiment.description}</p>
+
+                <div class="card-meta">
+                    <span class="badge">${experiment.category}</span>
+                    <span class="level">${experiment.level}</span>
+                </div>
+
+                <button
+                    class="open-btn"
+                    onclick="openExperiment(${experiment.id})">
+                    Explore Experiment →
+                </button>
+
+            </div>
+
+        </div>
+    `).join("");
+
+}
+
+function openExperiment(id) {
+
+    const experiment = experiments.find(e => e.id === id);
+
+    document.getElementById("modalContent").innerHTML = `
+        <h2>${experiment.icon} ${experiment.name}</h2>
+
+        <p>${experiment.description}</p>
+
+        <h3>Scientific Principle</h3>
+        <p>${experiment.principle}</p>
+
+        <h3>Formula</h3>
+        <p><strong>${experiment.formula}</strong></p>
+
+        <h3>Materials</h3>
+        <ul>
+            ${experiment.materials.map(item => `<li>${item}</li>`).join("")}
+        </ul>
+
+        <h3>Experimental Procedure</h3>
+        <ul>
+            ${experiment.steps.map(item => `<li>${item}</li>`).join("")}
+        </ul>
+
+        <h3>Variables</h3>
+        <p>${experiment.variables}</p>
+
+        <h3>Expected Observation</h3>
+        <p>${experiment.result}</p>
+
+        <p style="color:#60a5fa;margin-top:20px;">
+            ASU.AI Experiment Universe
+        </p>
+    `;
+
+    document.getElementById("experimentModal").style.display = "block";
+
+}
+
+function closeModal() {
+
+    document.getElementById("experimentModal").style.display = "none";
+
+}
+
+searchInput.addEventListener("input", renderExperiments);
+
+document.getElementById("experimentModal").addEventListener("click", function(e) {
+
+    if(e.target === this) {
+        closeModal();
+    }
+
 });
 
-/* PARTICLE BACKGROUND */
+document.addEventListener("keydown", function(e) {
 
-const canvas=document.getElementById("particles");
-const ctx=canvas.getContext("2d");
-
-let particles=[];
-
-function resize(){
-
-    canvas.width=window.innerWidth;
-    canvas.height=window.innerHeight;
-
-    particles=[];
-
-    const count=Math.min(
-        Math.floor(window.innerWidth/10),
-        120
-    );
-
-    for(let i=0;i<count;i++){
-
-        particles.push({
-            x:Math.random()*canvas.width,
-            y:Math.random()*canvas.height,
-            vx:(Math.random()-.5)*.3,
-            vy:(Math.random()-.5)*.3,
-            r:Math.random()*1.5+.5
-        });
-
-    }
-}
-
-function animate(){
-
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-
-    for(let i=0;i<particles.length;i++){
-
-        const p=particles[i];
-
-        p.x+=p.vx;
-        p.y+=p.vy;
-
-        if(p.x<0||p.x>canvas.width)p.vx*=-1;
-        if(p.y<0||p.y>canvas.height)p.vy*=-1;
-
-        ctx.beginPath();
-        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-        ctx.fillStyle="#54e7bc";
-        ctx.fill();
-
-        for(let j=i+1;j<particles.length;j++){
-
-            const q=particles[j];
-
-            const dx=p.x-q.x;
-            const dy=p.y-q.y;
-            const dist=Math.sqrt(dx*dx+dy*dy);
-
-            if(dist<110){
-
-                ctx.beginPath();
-                ctx.moveTo(p.x,p.y);
-                ctx.lineTo(q.x,q.y);
-
-                ctx.strokeStyle=
-                    "rgba(60,200,160,"+(1-dist/110)*.12+")";
-
-                ctx.stroke();
-            }
-        }
+    if(e.key === "Escape") {
+        closeModal();
     }
 
-    requestAnimationFrame(animate);
-}
+});
 
-window.addEventListener("resize",resize);
-
-resize();
-animate();
+createCategories();
+renderExperiments();
 
 </script>
 
