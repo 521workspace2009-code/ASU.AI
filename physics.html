@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,6 +29,7 @@ body::before {
         radial-gradient(circle at 20% 20%, rgba(0,150,255,.12), transparent 35%),
         radial-gradient(circle at 80% 80%, rgba(130,0,255,.12), transparent 35%);
     z-index: -2;
+    pointer-events: none;
 }
 
 nav {
@@ -312,6 +314,8 @@ footer {
 @media(max-width:600px) {
     nav {
         padding: 18px 5%;
+        flex-wrap: wrap;
+        gap: 12px;
     }
 
     nav a {
@@ -671,7 +675,7 @@ function renderExperiments() {
     experimentCount.textContent =
         `${filtered.length} experiments found`;
 
-    if(filtered.length === 0) {
+    if (filtered.length === 0) {
 
         grid.innerHTML = `
             <div class="empty">
@@ -716,7 +720,16 @@ function renderExperiments() {
 
 function openExperiment(id) {
 
+    // Simple Pendulum opens the advanced laboratory
+    if (id === 1) {
+        window.location.href = "pendulum_lab.html";
+        return;
+    }
+
+    // Other experiments continue to use their information popup
     const experiment = experiments.find(e => e.id === id);
+
+    if (!experiment) return;
 
     document.getElementById("modalContent").innerHTML = `
         <h2>${experiment.icon} ${experiment.name}</h2>
@@ -764,7 +777,7 @@ searchInput.addEventListener("input", renderExperiments);
 
 document.getElementById("experimentModal").addEventListener("click", function(e) {
 
-    if(e.target === this) {
+    if (e.target === this) {
         closeModal();
     }
 
@@ -772,7 +785,7 @@ document.getElementById("experimentModal").addEventListener("click", function(e)
 
 document.addEventListener("keydown", function(e) {
 
-    if(e.key === "Escape") {
+    if (e.key === "Escape") {
         closeModal();
     }
 
