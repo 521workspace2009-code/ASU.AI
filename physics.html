@@ -4,442 +4,849 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Physics Simulation Laboratory | ASU.AI</title>
+<title>ASU.AI | Virtual Physics Laboratory</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#050816;color:#fff;min-height:100vh;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 20%,rgba(0,150,255,.13),transparent 35%),radial-gradient(circle at 80% 80%,rgba(130,0,255,.12),transparent 35%);z-index:-1}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 7%;border-bottom:1px solid #ffffff18;background:#050816dd;flex-wrap:wrap;gap:15px}
-.logo{font-size:25px;font-weight:bold;color:#60a5fa;letter-spacing:2px}
-nav a{color:white;text-decoration:none;margin-left:20px;font-size:14px}
-nav a:hover{color:#60a5fa}
-.hero{text-align:center;padding:70px 20px 35px}
-.tag{color:#60a5fa;letter-spacing:4px;font-size:12px;margin-bottom:18px}
-.hero h1{font-size:clamp(35px,6vw,65px);background:linear-gradient(90deg,#fff,#60a5fa,#c084fc);background-clip:text;color:transparent;margin-bottom:18px}
-.hero p{max-width:750px;margin:auto;color:#a5b4fc;line-height:1.8}
-.search{max-width:850px;margin:30px auto;padding:0 20px}
-.search input{width:100%;padding:16px;border:1px solid #60a5fa55;border-radius:12px;background:#0f172a;color:white;font-size:16px}
-.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px 20px 30px}
-.category{padding:10px 17px;border:1px solid #ffffff20;border-radius:25px;background:#0f172a;color:#cbd5e1;cursor:pointer}
-.category.active,.category:hover{background:#2563eb;color:white}
-.heading{padding:20px 7%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px}
-.heading span{color:#60a5fa}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;padding:20px 7% 80px}
-.card{background:linear-gradient(145deg,#0f172a,#090d1e);border:1px solid #ffffff15;border-radius:18px;overflow:hidden;transition:.3s}
-.card:hover{transform:translateY(-7px);border-color:#60a5fa;box-shadow:0 15px 35px #0006}
-.visual{height:160px;display:flex;align-items:center;justify-content:center;font-size:65px;background:radial-gradient(circle,#3b82f633,transparent 70%);border-bottom:1px solid #ffffff12}
-.content{padding:22px}
-.content h3{font-size:20px;margin-bottom:12px}
-.content p{color:#94a3b8;line-height:1.7;font-size:14px;min-height:75px}
-.meta{display:flex;justify-content:space-between;margin:18px 0}
-.badge{font-size:11px;padding:7px 10px;border-radius:20px;background:#3b82f622;color:#93c5fd}
-.level{color:#c4b5fd;font-size:12px}
-.open{width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(90deg,#2563eb,#7c3aed);color:white;font-weight:bold;cursor:pointer}
-.open:hover{filter:brightness(1.2)}
-.empty{text-align:center;padding:50px;color:#94a3b8;grid-column:1/-1}
-
-/* SIMULATION LAB */
-
-.modal{display:none;position:fixed;inset:0;z-index:1000;background:#02040beF;overflow-y:auto;padding:20px}
-.lab{max-width:1200px;margin:20px auto;background:#0b1224;border:1px solid #3b82f655;border-radius:20px;padding:25px}
-.labtop{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
-.labtop h2{color:#60a5fa;font-size:25px}
-.close{background:#1e293b;color:white;border:1px solid #475569;padding:10px 16px;border-radius:9px;cursor:pointer}
-.lab-layout{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
-.visual-panel{background:#030817;border:1px solid #ffffff15;border-radius:15px;overflow:hidden}
-#simCanvas{display:block;width:100%;height:440px}
-.panel-title{padding:15px;color:#94a3b8;font-size:12px;letter-spacing:2px;border-bottom:1px solid #ffffff10}
-.controls{background:#101a30;border:1px solid #ffffff12;border-radius:15px;padding:20px}
-.controls h3{margin-bottom:20px;color:#93c5fd}
-.control{margin-bottom:22px}
-.control label{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px;color:#cbd5e1;font-size:14px}
-.control output{color:#60a5fa;font-weight:bold}
-.control input[type=range]{width:100%;accent-color:#3b82f6}
-.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.buttons button{padding:12px 18px;border:0;border-radius:9px;color:white;cursor:pointer;font-weight:bold}
-.start{background:#059669}
-.reset{background:#334155}
-.measurements{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
-.measure{background:#030817;border:1px solid #ffffff12;border-radius:12px;padding:15px}
-.measure small{color:#94a3b8;display:block;margin-bottom:8px}
-.measure strong{font-size:22px;color:#67e8f9}
-.info{margin-top:20px;padding:20px;background:#0f172a;border:1px solid #ffffff10;border-radius:15px;color:#cbd5e1;line-height:1.8}
-.info h3{color:#60a5fa;margin-bottom:10px}
-.graph{background:#030817;border:1px solid #ffffff12;border-radius:15px;margin-top:20px;padding:15px}
-#graphCanvas{display:block;width:100%;height:200px}
-footer{text-align:center;padding:25px;border-top:1px solid #ffffff15;color:#64748b}
-
-@media(max-width:850px){
-.lab-layout{grid-template-columns:1fr}
-#simCanvas{height:350px}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07111e;
+  --panel:#101d2c;
+  --panel2:#162538;
+  --line:#25384c;
+  --cyan:#42e6d2;
+  --blue:#54a8ff;
+  --text:#eaf3ff;
+  --muted:#92a7bd;
 }
-@media(max-width:600px){
-nav{padding:18px 5%}
-nav a{margin-left:10px}
-.grid{padding:20px 5% 60px}
-.heading{padding:20px 5%}
-.lab{padding:12px}
-#simCanvas{height:300px}
-.hero{padding:50px 15px}
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 24px;
+  background:#0b1725;
+  border-bottom:1px solid var(--line);
+  gap:12px;
+  flex-wrap:wrap;
+}
+.logo{font-size:23px;font-weight:bold;color:var(--cyan)}
+.logo span{color:white}
+.header-right{color:var(--muted);font-size:13px}
+.layout{
+  display:grid;
+  grid-template-columns:260px minmax(0,1fr);
+  min-height:calc(100vh - 65px);
+}
+.sidebar{
+  background:#0b1725;
+  border-right:1px solid var(--line);
+  padding:20px;
+}
+.section-title{
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:1.5px;
+  margin-bottom:14px;
+}
+.experiment-card{
+  padding:14px;
+  background:var(--panel2);
+  border:1px solid var(--cyan);
+  border-radius:12px;
+  margin-bottom:15px;
+}
+.experiment-card h3{font-size:15px;margin-bottom:6px}
+.experiment-card p{font-size:12px;color:var(--muted);line-height:1.5}
+.lab-tag{
+  display:inline-block;
+  margin-top:10px;
+  background:#123b43;
+  color:var(--cyan);
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:11px;
+}
+.sidebar-info{
+  border-top:1px solid var(--line);
+  padding-top:18px;
+  margin-top:22px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+}
+main{padding:22px;min-width:0}
+.page-title{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:20px;
+}
+.page-title h1{font-size:24px}
+.page-title p{color:var(--muted);font-size:13px;margin-top:6px}
+.status{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--cyan);
+  font-size:12px;
+  background:#12333b;
+  padding:8px 12px;
+  border-radius:20px;
+}
+.dot{
+  width:8px;height:8px;background:var(--cyan);
+  border-radius:50%;
+}
+.lab-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 300px;
+  gap:18px;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:15px;
+  overflow:hidden;
+}
+.panel-header{
+  padding:15px 18px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.panel-header h2{font-size:15px}
+.panel-header small{color:var(--muted)}
+.canvas-wrap{
+  position:relative;
+  width:100%;
+  height:480px;
+  background:
+    radial-gradient(ellipse at center,#15283b 0%,#0b1725 75%);
+}
+canvas{
+  width:100%;
+  height:100%;
+  display:block;
+}
+.canvas-label{
+  position:absolute;
+  top:12px;
+  left:12px;
+  padding:7px 10px;
+  background:#0b1725cc;
+  border:1px solid #2a4055;
+  border-radius:8px;
+  font-size:11px;
+  color:var(--muted);
+}
+.canvas-label.right{
+  left:auto;
+  right:12px;
+}
+.control-bar{
+  padding:15px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  border-top:1px solid var(--line);
+}
+button{
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:13px;
+  transition:.2s;
+}
+button:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.primary{background:var(--cyan);color:#07111e}
+.secondary{background:#22354b;color:white}
+.danger{background:#4b2935;color:#ffbac7}
+.side-panel{display:flex;flex-direction:column;gap:18px}
+.control-panel{padding:18px}
+.control-panel h2{font-size:15px;margin-bottom:18px}
+.control-group{margin-bottom:20px}
+.control-group label{
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  margin-bottom:10px;
+}
+.control-group label span{color:var(--cyan)}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+select{
+  width:100%;
+  padding:10px;
+  background:#17283a;
+  border:1px solid var(--line);
+  border-radius:8px;
+  color:white;
+}
+.measurements{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.measure-box{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:14px;
+  border-radius:11px;
+}
+.measure-box small{
+  color:var(--muted);
+  font-size:11px;
+  display:block;
+  margin-bottom:9px;
+}
+.measure-box strong{
+  font-size:20px;
+  color:var(--cyan);
+}
+.measure-box em{
+  display:block;
+  font-style:normal;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:6px;
+}
+.notebook{margin-top:18px}
+.notebook-content{padding:16px}
+.notebook-content textarea{
+  width:100%;
+  height:95px;
+  resize:vertical;
+  background:#0a1623;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:12px;
+  font-family:inherit;
+  font-size:13px;
+}
+.notebook-content textarea::placeholder{color:#64798e}
+.notebook-content button{margin-top:10px}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{
+  border-collapse:collapse;
+  width:100%;
+  font-size:12px;
+  min-width:520px;
+}
+th,td{
+  padding:11px;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+}
+th{color:var(--muted);font-weight:normal}
+td{color:#e5f1ff}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.instructions{
+  padding:18px;
+  color:var(--muted);
+  line-height:1.7;
+  font-size:13px;
+}
+.instructions strong{color:white}
+.instructions ol{padding-left:20px;margin-top:10px}
+.instructions li{margin-bottom:7px}
+.footer{
+  color:var(--muted);
+  text-align:center;
+  font-size:12px;
+  padding:20px;
+}
+@media(max-width:1100px){
+  .lab-grid{grid-template-columns:1fr}
+  .side-panel{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{border-right:none;border-bottom:1px solid var(--line)}
+  main{padding:14px}
+  .canvas-wrap{height:380px}
+  .side-panel{grid-template-columns:1fr}
+  header{padding:14px}
 }
 </style>
 </head>
 
 <body>
 
-<nav>
-<div class="logo">ASU.AI</div>
-<div>
-<a href="index.html">Home</a>
-<a href="experiments.html">Experiments</a>
-</div>
-</nav>
+<header>
+  <div class="logo">ASU<span>.AI</span></div>
+  <div class="header-right">AI Science Universe | Virtual Laboratory</div>
+</header>
 
-<section class="hero">
-<div class="tag">AI SCIENCE UNIVERSE</div>
-<h1>Physics Simulation Laboratory</h1>
-<p>
-Explore physics through interactive experiments.
-Change physical variables, observe motion, measure results
-and investigate scientific laws inside a virtual laboratory.
-</p>
-</section>
+<div class="layout">
 
-<div class="search">
-<input id="search" placeholder="Search physics experiments..." />
-</div>
+<aside class="sidebar">
+  <div class="section-title">PHYSICS LABORATORY</div>
 
-<div class="categories" id="categories"></div>
+  <div class="experiment-card">
+    <h3>01 | Simple Pendulum</h3>
+    <p>Investigate periodic motion and discover the relationship between length, gravity and oscillation time.</p>
+    <div class="lab-tag">ACTIVE EXPERIMENT</div>
+  </div>
 
-<div class="heading">
-<h2>Simulation Experiments</h2>
-<span id="count"></span>
-</div>
+  <div class="sidebar-info">
+    <strong style="color:white">Laboratory</strong><br>
+    Mechanics<br><br>
+    <strong style="color:white">Experiment</strong><br>
+    Simple pendulum<br><br>
+    <strong style="color:white">Level</strong><br>
+    Beginner / Intermediate<br><br>
+    <strong style="color:white">Equipment</strong><br>
+    Pendulum, ruler, stopwatch
+  </div>
+</aside>
 
-<div class="grid" id="grid"></div>
+<main>
 
-<div class="modal" id="modal">
-<div class="lab">
-
-<div class="labtop">
-<h2 id="labTitle">Interactive Laboratory</h2>
-<button class="close" onclick="closeLab()">✕ Close Lab</button>
-</div>
-
-<div class="lab-layout">
-
-<div>
-
-<div class="visual-panel">
-<div class="panel-title">LIVE PHYSICS SIMULATION</div>
-<canvas id="simCanvas"></canvas>
+<div class="page-title">
+  <div>
+    <h1>Virtual Physics Lab</h1>
+    <p>Conduct an experiment inside an interactive laboratory environment.</p>
+  </div>
+  <div class="status"><div class="dot"></div> LAB ONLINE</div>
 </div>
 
-<div class="graph">
-<div class="panel-title">LIVE DATA GRAPH</div>
-<canvas id="graphCanvas"></canvas>
-</div>
-
-</div>
+<div class="lab-grid">
 
 <div>
 
-<div class="controls">
-<h3>Experiment Controls</h3>
-<div id="controls"></div>
+<div class="panel">
 
-<div class="buttons">
-<button class="start" id="runBtn" onclick="toggleRun()">▶ Start</button>
-<button class="reset" onclick="resetSim()">↻ Reset</button>
+<div class="panel-header">
+  <h2>Experimental Workspace</h2>
+  <small>Interactive apparatus</small>
 </div>
 
-<div class="measurements" id="measurements"></div>
+<div class="canvas-wrap">
+  <canvas id="labCanvas"></canvas>
+  <div class="canvas-label">MECHANICAL WORKSPACE</div>
+  <div class="canvas-label right" id="motionLabel">READY</div>
 </div>
 
-<div class="info">
-<h3>Scientific Principle</h3>
-<p id="principle"></p>
-<br>
-<h3>Experiment</h3>
-<p id="instructions"></p>
-<br>
-<h3>Equation</h3>
-<p id="equation"></p>
-<br>
-<h3>What to Investigate</h3>
-<p id="investigate"></p>
+<div class="control-bar">
+  <button class="primary" id="startBtn">▶ Release Pendulum</button>
+  <button class="secondary" id="pauseBtn">Ⅱ Pause</button>
+  <button class="secondary" id="resetBtn">↻ Reset</button>
+  <button class="secondary" id="measureBtn">⏱ Measure Period</button>
 </div>
 
 </div>
+
+<div class="panel notebook">
+
+<div class="panel-header">
+  <h2>Laboratory Notebook</h2>
+  <small>Experimental records</small>
 </div>
+
+<div class="notebook-content">
+  <textarea id="observation" placeholder="Write your observation here... What did you notice about the pendulum's motion?"></textarea>
+  <button class="primary" id="recordBtn">+ Record Experiment Data</button>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Length (m)</th>
+          <th>Period (s)</th>
+          <th>Calculated g</th>
+        </tr>
+      </thead>
+      <tbody id="recordTable">
+        <tr><td colspan="4" class="empty">No measurements recorded yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 </div>
 
-<footer>ASU.AI — AI Science Universe | Interactive Physics Laboratory</footer>
+</div>
+
+<div class="side-panel">
+
+<div class="panel control-panel">
+
+<h2>Apparatus Controls</h2>
+
+<div class="control-group">
+  <label>Pendulum Length <span id="lengthVal">1.00 m</span></label>
+  <input type="range" id="length" min="0.30" max="2.50" step="0.01" value="1">
+</div>
+
+<div class="control-group">
+  <label>Release Angle <span id="angleVal">30°</span></label>
+  <input type="range" id="angle" min="5" max="70" step="1" value="30">
+</div>
+
+<div class="control-group">
+  <label>Gravity <span id="gravityVal">9.81 m/s²</span></label>
+  <input type="range" id="gravity" min="1" max="20" step="0.01" value="9.81">
+</div>
+
+<div class="control-group">
+  <label>Bob Mass <span id="massVal">0.50 kg</span></label>
+  <input type="range" id="mass" min="0.05" max="5" step="0.05" value="0.50">
+</div>
+
+<div class="control-group">
+  <label>Simulation Speed</label>
+  <select id="speed">
+    <option value="0.5">0.5x slow</option>
+    <option value="1" selected>1x normal</option>
+    <option value="2">2x fast</option>
+    <option value="4">4x very fast</option>
+  </select>
+</div>
+
+</div>
+
+<div class="panel control-panel">
+
+<h2>Live Measurements</h2>
+
+<div class="measurements">
+
+<div class="measure-box">
+  <small>Simulation Time</small>
+  <strong id="timeRead">0.00</strong>
+  <em>seconds</em>
+</div>
+
+<div class="measure-box">
+  <small>Angle</small>
+  <strong id="currentAngle">30.0°</strong>
+  <em>Current angle</em>
+</div>
+
+<div class="measure-box">
+  <small>Theoretical Period</small>
+  <strong id="periodRead">2.01</strong>
+  <em>seconds</em>
+</div>
+
+<div class="measure-box">
+  <small>Measured Period</small>
+  <strong id="measuredRead">--</strong>
+  <em>seconds</em>
+</div>
+
+<div class="measure-box">
+  <small>Potential Energy</small>
+  <strong id="energyRead">0.00</strong>
+  <em>joules</em>
+</div>
+
+<div class="measure-box">
+  <small>Calculated Gravity</small>
+  <strong id="gRead">--</strong>
+  <em>m/s²</em>
+</div>
+
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-header">
+<h2>Experiment Instructions</h2>
+</div>
+<div class="instructions">
+<strong>Objective:</strong> Determine gravitational acceleration by measuring the oscillation period of a pendulum.
+<ol>
+<li>Adjust the pendulum length.</li>
+<li>Choose a release angle.</li>
+<li>Click Release Pendulum.</li>
+<li>Observe the motion.</li>
+<li>Click Measure Period to measure oscillation time.</li>
+<li>Record your measurements.</li>
+<li>Repeat with different lengths.</li>
+</ol>
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="footer">ASU.AI | Interactive Physics Laboratory | Mechanics</div>
+
+</main>
+</div>
 
 <script>
-const experiments=[
-{
-id:1,name:"Simple Pendulum",category:"Mechanics",icon:"⚖️",level:"Beginner",
-description:"Investigate oscillation, gravity and pendulum length.",
-principle:"A pendulum swings under gravity. For small angles, its period depends on length and gravitational acceleration.",
-equation:"T = 2π√(L/g)",
-instructions:"Change the pendulum length and gravity. Start the simulation and observe the swinging motion and period.",
-investigate:"How does increasing the length change the period? What happens if gravity changes?",
-type:"pendulum"
-},
-{
-id:2,name:"Newton's Second Law",category:"Mechanics",icon:"🚀",level:"Beginner",
-description:"Explore the relationship between force, mass and acceleration.",
-principle:"The acceleration of an object is proportional to the net force acting on it and inversely proportional to its mass.",
-equation:"F = ma",
-instructions:"Change the applied force and mass. Start the simulation to observe acceleration and velocity.",
-investigate:"How does acceleration change if force doubles? How does mass affect acceleration?",
-type:"newton"
-},
-{
-id:3,name:"Projectile Motion",category:"Mechanics",icon:"🎯",level:"Beginner",
-description:"Study projectile trajectories, velocity and launch angle.",
-principle:"Projectile motion combines horizontal motion with vertical motion under gravity, ignoring air resistance.",
-equation:"x = v₀ cos(θ)t | y = v₀ sin(θ)t − ½gt²",
-instructions:"Change launch speed, angle and gravity. Start to observe the projectile trajectory.",
-investigate:"How does the angle change the range? Compare different launch speeds.",
-type:"projectile"
-}
-];
+const canvas = document.getElementById("labCanvas");
+const ctx = canvas.getContext("2d");
 
-const categories=["All","Mechanics"];
-let active="All";
-const grid=document.getElementById("grid");
-const search=document.getElementById("search");
-const canvas=document.getElementById("simCanvas");
-const ctx=canvas.getContext("2d");
-const graphCanvas=document.getElementById("graphCanvas");
-const gctx=graphCanvas.getContext("2d");
+const lengthSlider = document.getElementById("length");
+const angleSlider = document.getElementById("angle");
+const gravitySlider = document.getElementById("gravity");
+const massSlider = document.getElementById("mass");
+const speedSelect = document.getElementById("speed");
 
-let current=null,running=false,t=0,last=0;
-let values={},history=[],animation=0;
+const lengthVal = document.getElementById("lengthVal");
+const angleVal = document.getElementById("angleVal");
+const gravityVal = document.getElementById("gravityVal");
+const massVal = document.getElementById("massVal");
 
-function renderCategories(){
-document.getElementById("categories").innerHTML=categories.map(c=>
-`<button class="category ${c===active?"active":""}" onclick="setCategory('${c}')">${c}</button>`
-).join("");
-}
-function setCategory(c){active=c;renderCategories();renderCards()}
-function renderCards(){
-let q=search.value.toLowerCase();
-let list=experiments.filter(e=>(active==="All"||e.category===active)&&
-(e.name.toLowerCase().includes(q)||e.description.toLowerCase().includes(q)));
-document.getElementById("count").textContent=list.length+" simulations";
-grid.innerHTML=list.length?list.map(e=>`
-<div class="card">
-<div class="visual">${e.icon}</div>
-<div class="content">
-<h3>${e.name}</h3>
-<p>${e.description}</p>
-<div class="meta"><span class="badge">${e.category}</span><span class="level">${e.level}</span></div>
-<button class="open" onclick="openLab(${e.id})">Enter Simulation →</button>
-</div>
-</div>`).join(""):`<div class="empty">No simulations found.</div>`;
+const timeRead = document.getElementById("timeRead");
+const currentAngle = document.getElementById("currentAngle");
+const periodRead = document.getElementById("periodRead");
+const measuredRead = document.getElementById("measuredRead");
+const energyRead = document.getElementById("energyRead");
+const gRead = document.getElementById("gRead");
+const motionLabel = document.getElementById("motionLabel");
+
+let running = false;
+let paused = false;
+let elapsed = 0;
+let angle = 0;
+let omega = 0;
+let initialAngle = 0;
+let lastFrame = 0;
+let lastCrossing = null;
+let measuredPeriod = null;
+let previousAngle = 0;
+
+let length = 1;
+let gravity = 9.81;
+let mass = 0.5;
+let speed = 1;
+
+function resizeCanvas(){
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  ctx.setTransform(window.devicePixelRatio,0,0,window.devicePixelRatio,0,0);
+  draw();
 }
 
-function openLab(id){
-current=experiments.find(e=>e.id===id);
-document.getElementById("modal").style.display="block";
-document.getElementById("labTitle").textContent=current.icon+" "+current.name;
-document.getElementById("principle").textContent=current.principle;
-document.getElementById("instructions").textContent=current.instructions;
-document.getElementById("equation").textContent=current.equation;
-document.getElementById("investigate").textContent=current.investigate;
-running=false;t=0;history=[];
-setupControls();
-resize();
-resetSim();
+function getWidth(){
+  return canvas.getBoundingClientRect().width;
 }
-function closeLab(){
-running=false;
-document.getElementById("modal").style.display="none";
+function getHeight(){
+  return canvas.getBoundingClientRect().height;
 }
-function setupControls(){
-let html="";
-if(current.type==="pendulum"){
-values={L:1.5,g:9.8};
-html=slider("L","Length",0.5,3,1.5,0.1,"m")+slider("g","Gravity",1,20,9.8,0.1,"m/s²");
+
+function theoreticalPeriod(){
+  return 2*Math.PI*Math.sqrt(length/gravity);
 }
-if(current.type==="newton"){
-values={F:10,m:2};
-html=slider("F","Force",0,50,10,1,"N")+slider("m","Mass",0.5,10,2,0.1,"kg");
-}
-if(current.type==="projectile"){
-values={v:20,a:45,g:9.8};
-html=slider("v","Launch Speed",5,40,20,1,"m/s")+slider("a","Launch Angle",5,85,45,1,"°")+slider("g","Gravity",1,20,9.8,0.1,"m/s²");
-}
-document.getElementById("controls").innerHTML=html;
-Object.keys(values).forEach(k=>{
-document.getElementById(k).addEventListener("input",e=>{
-values[k]=Number(e.target.value);
-document.getElementById(k+"Val").textContent=e.target.value;
-resetSim();
-});
-});
-}
-function slider(id,label,min,max,val,step,unit){
-return `<div class="control"><label>${label}<output id="${id}Val">${val}</output> ${unit}</label><input id="${id}" type="range" min="${min}" max="${max}" value="${val}" step="${step}"></div>`;
-}
-function toggleRun(){
-running=!running;
-document.getElementById("runBtn").textContent=running?"⏸ Pause":"▶ Start";
-if(running){last=performance.now();animation=requestAnimationFrame(loop)}
-}
-function resetSim(){
-running=false;t=0;history=[];
-document.getElementById("runBtn").textContent="▶ Start";
-draw();
-updateMeasures();
-drawGraph();
-}
-function resize(){
-let r=canvas.getBoundingClientRect();
-canvas.width=r.width*devicePixelRatio;
-canvas.height=r.height*devicePixelRatio;
-ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-let gr=graphCanvas.getBoundingClientRect();
-graphCanvas.width=gr.width*devicePixelRatio;
-graphCanvas.height=gr.height*devicePixelRatio;
-gctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-}
-function loop(now){
-if(!running)return;
-let dt=Math.min((now-last)/1000,0.04);
-last=now;t+=dt;
-draw();
-updateMeasures();
-drawGraph();
-animation=requestAnimationFrame(loop);
-}
+
 function draw(){
-let w=canvas.clientWidth,h=canvas.clientHeight;
-ctx.clearRect(0,0,w,h);
-ctx.fillStyle="#030817";ctx.fillRect(0,0,w,h);
-if(!current)return;
-if(current.type==="pendulum")drawPendulum(w,h);
-if(current.type==="newton")drawNewton(w,h);
-if(current.type==="projectile")drawProjectile(w,h);
+  const w=getWidth();
+  const h=getHeight();
+  ctx.clearRect(0,0,w,h);
+
+  // Background grid
+  ctx.strokeStyle="rgba(85,150,190,0.07)";
+  ctx.lineWidth=1;
+  for(let x=0;x<w;x+=30){
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,h);
+    ctx.stroke();
+  }
+  for(let y=0;y<h;y+=30){
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(w,y);
+    ctx.stroke();
+  }
+
+  // Laboratory bench
+  const benchY=h-48;
+  ctx.fillStyle="#24374b";
+  ctx.fillRect(0,benchY,w,18);
+  ctx.fillStyle="#15283a";
+  ctx.fillRect(0,benchY+18,w,30);
+
+  // Stand
+  const pivotX=w/2;
+  const pivotY=65;
+  ctx.fillStyle="#526a82";
+  ctx.fillRect(pivotX-6,pivotY,12,benchY-pivotY);
+  ctx.fillRect(pivotX-65,pivotY-8,130,16);
+  ctx.fillStyle="#70869c";
+  ctx.fillRect(pivotX-8,pivotY-15,16,24);
+  ctx.fillStyle="#32485d";
+  ctx.fillRect(pivotX-75,benchY-8,150,10);
+
+  // Physical pendulum geometry
+  const usable=Math.min(benchY-pivotY-45,h*0.68);
+  const bobLength=usable*(length/2.5);
+  const bobX=pivotX+bobLength*Math.sin(angle);
+  const bobY=pivotY+bobLength*Math.cos(angle);
+
+  // Angle guide
+  ctx.strokeStyle="rgba(66,230,210,0.16)";
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.arc(pivotX,pivotY,65,-Math.PI/2,-Math.PI/2+initialAngle);
+  ctx.stroke();
+
+  // Pendulum string
+  ctx.strokeStyle="#e1eaf5";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(pivotX,pivotY);
+  ctx.lineTo(bobX,bobY);
+  ctx.stroke();
+
+  // Bob shadow
+  ctx.beginPath();
+  ctx.ellipse(bobX+9,bobY+12,20,10,0,0,Math.PI*2);
+  ctx.fillStyle="rgba(0,0,0,0.22)";
+  ctx.fill();
+
+  // Bob
+  const gradient=ctx.createRadialGradient(bobX-8,bobY-8,3,bobX,bobY,22);
+  gradient.addColorStop(0,"#a3fff4");
+  gradient.addColorStop(0.3,"#42e6d2");
+  gradient.addColorStop(1,"#087c85");
+  ctx.beginPath();
+  ctx.arc(bobX,bobY,22,0,Math.PI*2);
+  ctx.fillStyle=gradient;
+  ctx.fill();
+  ctx.strokeStyle="#b3fff5";
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  // Pivot
+  ctx.beginPath();
+  ctx.arc(pivotX,pivotY,7,0,Math.PI*2);
+  ctx.fillStyle="#42e6d2";
+  ctx.fill();
+
+  // Ruler
+  const rulerX=pivotX+90;
+  const rulerTop=pivotY;
+  const rulerBottom=benchY-10;
+  ctx.strokeStyle="#7d9bb3";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(rulerX,rulerTop);
+  ctx.lineTo(rulerX,rulerBottom);
+  ctx.stroke();
+
+  for(let i=0;i<=10;i++){
+    const y=rulerTop+(rulerBottom-rulerTop)*i/10;
+    ctx.beginPath();
+    ctx.moveTo(rulerX,y);
+    ctx.lineTo(rulerX+(i%5===0?14:7),y);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle="#92a7bd";
+  ctx.font="11px Arial";
+  ctx.fillText("SCALE",rulerX+16,rulerTop+12);
+
+  // Angle readout on canvas
+  ctx.fillStyle="#42e6d2";
+  ctx.font="13px Arial";
+  ctx.fillText("L = "+length.toFixed(2)+" m",pivotX+20,pivotY+55);
+
+  // Glow
+  ctx.beginPath();
+  ctx.arc(bobX,bobY,30,0,Math.PI*2);
+  ctx.strokeStyle="rgba(66,230,210,0.12)";
+  ctx.lineWidth=4;
+  ctx.stroke();
 }
-function drawPendulum(w,h){
-let L=values.L,g=values.g;
-let omega=Math.sqrt(g/L);
-let theta=0.55*Math.cos(omega*t);
-let anchor={x:w/2,y:65};
-let length=Math.min(220,L*100);
-let bob={x:anchor.x+length*Math.sin(theta),y:anchor.y+length*Math.cos(theta)};
-ctx.strokeStyle="#64748b";ctx.lineWidth=4;
-ctx.beginPath();ctx.moveTo(anchor.x,anchor.y);ctx.lineTo(bob.x,bob.y);ctx.stroke();
-ctx.fillStyle="#94a3b8";ctx.beginPath();ctx.arc(anchor.x,anchor.y,8,0,Math.PI*2);ctx.fill();
-ctx.shadowBlur=25;ctx.shadowColor="#60a5fa";
-ctx.fillStyle="#3b82f6";ctx.beginPath();ctx.arc(bob.x,bob.y,22,0,Math.PI*2);ctx.fill();
-ctx.shadowBlur=0;
-ctx.fillStyle="#fff";ctx.font="14px Arial";ctx.fillText("Pendulum Bob",bob.x+30,bob.y);
-ctx.fillStyle="#94a3b8";ctx.fillText("Anchor",anchor.x+15,anchor.y-10);
-ctx.fillStyle="#60a5fa";ctx.fillText("L = "+L.toFixed(2)+" m",20,30);
-ctx.fillText("θ = "+(theta*180/Math.PI).toFixed(1)+"°",20,55);
+
+function updateUI(){
+  lengthVal.textContent=length.toFixed(2)+" m";
+  angleVal.textContent=Math.round(initialAngle*180/Math.PI)+"°";
+  gravityVal.textContent=gravity.toFixed(2)+" m/s²";
+  massVal.textContent=mass.toFixed(2)+" kg";
+
+  periodRead.textContent=theoreticalPeriod().toFixed(3);
+  timeRead.textContent=elapsed.toFixed(2);
+  currentAngle.textContent=(angle*180/Math.PI).toFixed(1)+"°";
+
+  const heightRise=length*(1-Math.cos(angle));
+  energyRead.textContent=(mass*gravity*heightRise).toFixed(3);
+
+  if(measuredPeriod!==null){
+    measuredRead.textContent=measuredPeriod.toFixed(3);
+    gRead.textContent=(4*Math.PI*Math.PI*length/(measuredPeriod*measuredPeriod)).toFixed(3);
+  }else{
+    measuredRead.textContent="--";
+    gRead.textContent="--";
+  }
 }
-function drawNewton(w,h){
-let a=values.F/values.m;
-let x=Math.min(w-90,80+0.5*a*t*t*8);
-let y=h*0.65;
-ctx.strokeStyle="#475569";ctx.lineWidth=2;
-ctx.beginPath();ctx.moveTo(30,y+40);ctx.lineTo(w-30,y+40);ctx.stroke();
-ctx.fillStyle="#334155";ctx.fillRect(30,y+40,w-60,5);
-ctx.fillStyle="#60a5fa";ctx.fillRect(x-30,y-25,60,60);
-ctx.fillStyle="#fff";ctx.font="16px Arial";ctx.fillText(values.m+" kg",x-20,y+10);
-ctx.strokeStyle="#f87171";ctx.lineWidth=4;
-ctx.beginPath();ctx.moveTo(x,y-40);ctx.lineTo(x+Math.min(100,values.F*3),y-40);ctx.stroke();
-ctx.fillStyle="#f87171";ctx.fillText("Force",x,y-55);
-ctx.fillStyle="#94a3b8";ctx.fillText("Acceleration: "+a.toFixed(2)+" m/s²",20,30);
-ctx.fillText("Velocity: "+(a*t).toFixed(2)+" m/s",20,55);
+
+function release(){
+  angle=initialAngle;
+  omega=0;
+  elapsed=0;
+  lastCrossing=null;
+  measuredPeriod=null;
+  previousAngle=angle;
+  running=true;
+  paused=false;
+  motionLabel.textContent="RUNNING";
+  updateUI();
+  draw();
 }
-function drawProjectile(w,h){
-let rad=values.a*Math.PI/180,v=values.v,g=values.g;
-let vx=v*Math.cos(rad),vy=v*Math.sin(rad);
-let flight=2*vy/g,range=vx*flight;
-let scale=Math.min((w-70)/(range||1),(h-80)/(vy*vy/g||1));
-scale=Math.min(scale,10);
-let ground=h-40;
-ctx.strokeStyle="#64748b";ctx.lineWidth=2;
-ctx.beginPath();ctx.moveTo(25,ground);ctx.lineTo(w-20,ground);ctx.stroke();
-ctx.fillStyle="#94a3b8";ctx.font="13px Arial";
-ctx.fillText("Ground",30,ground+25);
-ctx.strokeStyle="#60a5fa";ctx.lineWidth=3;
-ctx.beginPath();
-let started=false;
-for(let tt=0;tt<=flight;tt+=flight/100){
-let x=30+vx*tt*scale;
-let y=ground-vy*tt*scale+0.5*g*tt*tt*scale;
-if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y);
+
+function reset(){
+  running=false;
+  paused=false;
+  elapsed=0;
+  angle=initialAngle;
+  omega=0;
+  lastCrossing=null;
+  measuredPeriod=null;
+  previousAngle=angle;
+  motionLabel.textContent="READY";
+  updateUI();
+  draw();
 }
-ctx.stroke();
-let tt=Math.min(t,flight);
-let px=30+vx*tt*scale;
-let py=ground-vy*tt*scale+0.5*g*tt*tt*scale;
-ctx.shadowBlur=20;ctx.shadowColor="#f59e0b";
-ctx.fillStyle="#f59e0b";ctx.beginPath();ctx.arc(px,py,9,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-ctx.fillStyle="#fff";ctx.fillText("Angle: "+values.a+"°",20,30);
-ctx.fillText("Range: "+range.toFixed(2)+" m",20,50);
-if(t>=flight&&running){running=false;document.getElementById("runBtn").textContent="▶ Start"}
+
+function pause(){
+  if(!running)return;
+  paused=!paused;
+  motionLabel.textContent=paused?"PAUSED":"RUNNING";
 }
-function updateMeasures(){
-let data=[];
-if(current.type==="pendulum"){
-let T=2*Math.PI*Math.sqrt(values.L/values.g);
-data=[["Period",T.toFixed(3)+" s"],["Frequency",(1/T).toFixed(3)+" Hz"],["Length",values.L.toFixed(2)+" m"],["Gravity",values.g.toFixed(2)+" m/s²"]];
-history.push([t,T]);
+
+function measure(){
+  if(measuredPeriod!==null){
+    measuredRead.textContent=measuredPeriod.toFixed(3);
+    gRead.textContent=(4*Math.PI*Math.PI*length/(measuredPeriod*measuredPeriod)).toFixed(3);
+    return;
+  }
+  motionLabel.textContent="WAIT FOR CYCLE";
 }
-if(current.type==="newton"){
-let a=values.F/values.m;
-data=[["Acceleration",a.toFixed(3)+" m/s²"],["Velocity",(a*t).toFixed(2)+" m/s"],["Force",values.F+" N"],["Mass",values.m+" kg"]];
-history.push([t,a*t]);
+
+function animate(timestamp){
+  if(!lastFrame)lastFrame=timestamp;
+  let dt=(timestamp-lastFrame)/1000;
+  lastFrame=timestamp;
+
+  if(dt>0.05)dt=0.05;
+
+  if(running&&!paused){
+    dt*=speed;
+    elapsed+=dt;
+
+    // Pendulum equation: angular acceleration = -g/L * sin(theta)
+    // Numerical integration using small steps for stability.
+    const steps=Math.max(1,Math.ceil(dt/0.005));
+    const subdt=dt/steps;
+
+    for(let i=0;i<steps;i++){
+      omega+=(-gravity/length*Math.sin(angle))*subdt;
+      angle+=omega*subdt;
+
+      // Detect successive crossings of the equilibrium angle
+      if(previousAngle<0&&angle>=0&&omega>0){
+        if(lastCrossing!==null){
+          measuredPeriod=elapsed-lastCrossing;
+        }
+        lastCrossing=elapsed;
+      }
+      previousAngle=angle;
+    }
+
+    if(measuredPeriod!==null){
+      measuredRead.textContent=measuredPeriod.toFixed(3);
+      gRead.textContent=(4*Math.PI*Math.PI*length/(measuredPeriod*measuredPeriod)).toFixed(3);
+    }
+  }
+
+  updateUI();
+  draw();
+  requestAnimationFrame(animate);
 }
-if(current.type==="projectile"){
-let rad=values.a*Math.PI/180;
-let vx=values.v*Math.cos(rad),vy=values.v*Math.sin(rad);
-let flight=2*vy/values.g,range=vx*flight,maxH=vy*vy/(2*values.g);
-let tt=Math.min(t,flight);
-data=[["Range",range.toFixed(2)+" m"],["Maximum Height",maxH.toFixed(2)+" m"],["Flight Time",flight.toFixed(2)+" s"],["Time",tt.toFixed(2)+" s"]];
-history.push([tt,vy*tt-0.5*values.g*tt*tt]);
-}
-if(history.length>200)history.shift();
-document.getElementById("measurements").innerHTML=data.map(d=>`<div class="measure"><small>${d[0]}</small><strong>${d[1]}</strong></div>`).join("");
-}
-function drawGraph(){
-let w=graphCanvas.clientWidth,h=graphCanvas.clientHeight;
-gctx.clearRect(0,0,w,h);
-gctx.fillStyle="#030817";gctx.fillRect(0,0,w,h);
-gctx.strokeStyle="#334155";gctx.lineWidth=1;
-gctx.beginPath();gctx.moveTo(35,10);gctx.lineTo(35,h-25);gctx.lineTo(w-10,h-25);gctx.stroke();
-gctx.fillStyle="#94a3b8";gctx.font="12px Arial";
-gctx.fillText("Time",w-45,h-5);
-if(history.length<2)return;
-let maxT=Math.max(...history.map(x=>x[0]),1);
-let minY=Math.min(...history.map(x=>x[1]),0);
-let maxY=Math.max(...history.map(x=>x[1]),1);
-if(maxY===minY)maxY=minY+1;
-gctx.strokeStyle="#38bdf8";gctx.lineWidth=2;
-gctx.beginPath();
-history.forEach((p,i)=>{
-let x=35+(p[0]/maxT)*(w-50);
-let y=10+(1-(p[1]-minY)/(maxY-minY))*(h-40);
-if(i===0)gctx.moveTo(x,y);else gctx.lineTo(x,y);
+
+lengthSlider.addEventListener("input",()=>{
+  length=parseFloat(lengthSlider.value);
+  updateUI();
+  draw();
 });
-gctx.stroke();
-}
-window.addEventListener("resize",()=>{if(current){resize();draw();drawGraph()}});
-document.getElementById("modal").addEventListener("click",e=>{if(e.target===document.getElementById("modal"))closeLab()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLab()});
-search.addEventListener("input",renderCards);
-renderCategories();
-renderCards();
+
+angleSlider.addEventListener("input",()=>{
+  initialAngle=parseFloat(angleSlider.value)*Math.PI/180;
+  if(!running||paused)angle=initialAngle;
+  updateUI();
+  draw();
+});
+
+gravitySlider.addEventListener("input",()=>{
+  gravity=parseFloat(gravitySlider.value);
+  updateUI();
+  draw();
+});
+
+massSlider.addEventListener("input",()=>{
+  mass=parseFloat(massSlider.value);
+  updateUI();
+  draw();
+});
+
+speedSelect.addEventListener("change",()=>{
+  speed=parseFloat(speedSelect.value);
+});
+
+document.getElementById("startBtn").addEventListener("click",release);
+document.getElementById("pauseBtn").addEventListener("click",pause);
+document.getElementById("resetBtn").addEventListener("click",reset);
+document.getElementById("measureBtn").addEventListener("click",measure);
+
+document.getElementById("recordBtn").addEventListener("click",()=>{
+  const tbody=document.getElementById("recordTable");
+
+  if(measuredPeriod===null){
+    alert("Allow the pendulum to swing and complete a cycle before recording. Wait for the period measurement.");
+    return;
+  }
+
+  if(tbody.querySelector(".empty"))tbody.innerHTML="";
+
+  const calculatedG=4*Math.PI*Math.PI*length/(measuredPeriod*measuredPeriod);
+
+  const row=document.createElement("tr");
+  row.innerHTML=
+    "<td></td>"+
+    "<td>"+length.toFixed(2)+"</td>"+
+    "<td>"+measuredPeriod.toFixed(3)+"</td>"+
+    "<td>"+calculatedG.toFixed(3)+"</td>";
+
+  tbody.appendChild(row);
+  row.cells[0].textContent=tbody.rows.length;
+
+  const observation=document.getElementById("observation").value.trim();
+  if(observation){
+    const noteRow=document.createElement("tr");
+    noteRow.innerHTML="<td colspan='4' style='color:#92a7bd'>Observation: "+observation.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</td>";
+    tbody.appendChild(noteRow);
+  }
+});
+
+window.addEventListener("resize",resizeCanvas);
+
+length= parseFloat(lengthSlider.value);
+initialAngle=parseFloat(angleSlider.value)*Math.PI/180;
+angle=initialAngle;
+gravity=parseFloat(gravitySlider.value);
+mass=parseFloat(massSlider.value);
+
+resizeCanvas();
+updateUI();
+requestAnimationFrame(animate);
 </script>
 
 </body>
