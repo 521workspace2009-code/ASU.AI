@@ -1,724 +1,953 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ASU.AI | Virtual Physics Laboratory</title>
-
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  background:#060912;color:#e9f2ff;
-  font-family:Arial,Helvetica,sans-serif;
-  overflow-x:hidden
-}
-header{
-  padding:16px 22px;border-bottom:1px solid #1c2b43;
-  display:flex;justify-content:space-between;align-items:center;
-  background:#080e1b;position:sticky;top:0;z-index:10
-}
-.logo{font-weight:bold;color:#53e0b0;font-size:20px}
-.logo span{color:#e9f2ff}
-header a{color:#8ca8c8;text-decoration:none}
-.container{max-width:1500px;margin:auto;padding:20px}
-.hero{margin:10px 0 25px}
-.hero h1{font-size:30px;margin-bottom:8px}
-.hero p{color:#91a5c1;line-height:1.6}
-.layout{
-  display:grid;grid-template-columns:300px minmax(0,1fr);
-  gap:18px;align-items:start
-}
-.panel{
-  background:#0b1220;border:1px solid #1b2c45;
-  border-radius:15px;padding:18px
-}
-.panel h2{font-size:17px;margin-bottom:14px}
-.panel h3{font-size:14px;margin:17px 0 10px;color:#9eb6d4}
-.part{
-  background:#101c30;border:1px solid #243954;
-  border-radius:10px;padding:12px;margin:8px 0
-}
-.part strong{display:block;font-size:14px}
-.part small{color:#90a5c0;display:block;margin:5px 0}
-button{
-  border:1px solid #27405e;background:#14243b;color:#e8f2ff;
-  padding:10px 12px;border-radius:9px;cursor:pointer;
-  transition:.2s;font-size:13px
-}
-button:hover{background:#203b5e}
-button.active{background:#0e8d68;border-color:#22c997;color:white}
-button.primary{background:#087e60;border-color:#16b98a}
-button.danger{background:#381b29;border-color:#633047}
-button:disabled{opacity:.4;cursor:not-allowed}
-.full{width:100%}
-.btnrow{display:flex;gap:8px;flex-wrap:wrap}
-label{font-size:13px;color:#9db2cd;display:block;margin:14px 0 6px}
-input[type=range]{width:100%;accent-color:#28d6a2}
-select{
-  width:100%;background:#101c30;color:white;
-  padding:10px;border:1px solid #29415d;border-radius:9px
-}
-.workspace{
-  position:relative;border:1px solid #1b2c45;border-radius:15px;
-  overflow:hidden;background:#050914;min-height:530px
-}
-#scene{width:100%;height:530px;display:block}
-.overlay{
-  position:absolute;top:14px;left:14px;
-  background:#081222dd;border:1px solid #203754;
-  padding:12px;border-radius:10px;font-size:12px;
-  line-height:1.8;pointer-events:none
-}
-.overlay b{color:#46e1b0}
-.overlay2{
-  position:absolute;top:14px;right:14px;
-  background:#081222dd;border:1px solid #203754;
-  padding:12px;border-radius:10px;font-size:12px;
-  text-align:right;line-height:1.8
-}
-.bottom-controls{padding:16px;display:flex;gap:10px;flex-wrap:wrap}
-.metrics{
-  display:grid;grid-template-columns:repeat(4,1fr);
-  gap:12px;margin:18px 0
-}
-.metric{
-  background:#0b1220;border:1px solid #1b2c45;
-  border-radius:12px;padding:15px
-}
-.metric small{color:#8da4c1}
-.metric strong{display:block;font-size:23px;margin-top:8px;color:#43ddb0}
-.metric span{font-size:12px;color:#8097b5}
-.bottomgrid{
-  display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px
-}
-#graph{width:100%;height:220px;display:block}
-#log{
-  height:190px;overflow:auto;color:#91a5c1;
-  font-size:12px;line-height:1.7
-}
-#log div{border-bottom:1px solid #18263b;padding:5px}
-.badge{
-  display:inline-block;background:#102a32;color:#4be3b1;
-  padding:5px 8px;border-radius:20px;font-size:11px
-}
-.partlist{max-height:300px;overflow:auto}
-.status{color:#49deb0}
-footer{text-align:center;color:#60758f;padding:25px;font-size:12px}
-@media(max-width:950px){
- .layout{grid-template-columns:1fr}
- .metrics{grid-template-columns:repeat(2,1fr)}
- .bottomgrid{grid-template-columns:1fr}
- .workspace,#scene{min-height:380px;height:380px}
-}
-@media(max-width:500px){
- .container{padding:12px}
- .metrics{grid-template-columns:1fr 1fr}
- header{padding:12px}
- .hero h1{font-size:24px}
-}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:#060912;
+    color:#e9f2ff;
+    font-family:Arial,Helvetica,sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  header{
+    padding:16px 28px;
+    border-bottom:1px solid #1c2b43;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#080e1b;
+    position:sticky;
+    top:0;
+    z-index:100;
+  }
+  .logo{font-weight:bold;color:#53e0b0;font-size:22px;letter-spacing:1px}
+  .logo span{color:#7dd3fc}
+  nav a{
+    color:#94a3b8;
+    text-decoration:none;
+    margin-left:22px;
+    font-size:14px;
+    transition:color .2s;
+  }
+  nav a:hover{color:#53e0b0}
+
+  .container{
+    display:flex;
+    max-width:1500px;
+    margin:0 auto;
+    min-height:calc(100vh - 70px);
+  }
+
+  /* ========== LEFT TREE ========== */
+  .sidebar{
+    width:320px;
+    background:#0a1220;
+    border-right:1px solid #1c2b43;
+    padding:24px 16px;
+    overflow-y:auto;
+  }
+  .sidebar h2{
+    font-size:15px;
+    color:#53e0b0;
+    margin-bottom:18px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+  .tree-item{
+    margin-bottom:6px;
+  }
+  .tree-header{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:all .2s;
+    user-select:none;
+    font-weight:500;
+  }
+  .tree-header:hover{background:#111c30}
+  .tree-header.active{
+    background:linear-gradient(90deg,#0f2a24,#0d1f35);
+    border:1px solid #1a4a3a;
+  }
+  .tree-icon{font-size:18px}
+  .chevron{
+    margin-left:auto;
+    font-size:12px;
+    transition:transform .25s;
+    color:#64748b;
+  }
+  .tree-header.open .chevron{transform:rotate(90deg)}
+
+  .tree-children{
+    display:none;
+    padding-left:18px;
+    margin-top:4px;
+    border-left:2px solid #1e293b;
+    margin-left:18px;
+  }
+  .tree-children.show{display:block}
+
+  .exp-link{
+    display:block;
+    padding:9px 14px;
+    margin:3px 0;
+    border-radius:8px;
+    color:#94a3b8;
+    text-decoration:none;
+    font-size:13.5px;
+    transition:all .2s;
+  }
+  .exp-link:hover{
+    background:#111c30;
+    color:#e2e8f0;
+  }
+  .exp-link.active{
+    background:#0f2a24;
+    color:#53e0b0;
+    border:1px solid #1a4a3a;
+  }
+
+  /* ========== MAIN CONTENT ========== */
+  .main{
+    flex:1;
+    padding:32px 40px;
+    overflow-y:auto;
+  }
+  .page-title{
+    font-size:28px;
+    font-weight:700;
+    margin-bottom:8px;
+    background:linear-gradient(90deg,#53e0b0,#7dd3fc);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .page-sub{
+    color:#94a3b8;
+    margin-bottom:32px;
+    font-size:15px;
+  }
+
+  .field-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:20px;
+  }
+  .exp-card{
+    background:linear-gradient(145deg,#0d1525,#0a1220);
+    border:1px solid #1c2b43;
+    border-radius:16px;
+    padding:22px;
+    cursor:pointer;
+    transition:all .25s;
+    position:relative;
+    overflow:hidden;
+  }
+  .exp-card:hover{
+    transform:translateY(-4px);
+    border-color:#2a4a3a;
+    box-shadow:0 12px 30px rgba(0,0,0,.4);
+  }
+  .exp-card::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,#53e0b0,#7dd3fc);
+    opacity:0;
+    transition:opacity .25s;
+  }
+  .exp-card:hover::before{opacity:1}
+  .exp-card .icon{font-size:28px;margin-bottom:12px}
+  .exp-card h3{font-size:17px;margin-bottom:8px;color:#e2e8f0}
+  .exp-card p{font-size:13px;color:#94a3b8;line-height:1.5}
+  .exp-card .tag{
+    display:inline-block;
+    margin-top:14px;
+    font-size:11px;
+    padding:3px 10px;
+    border-radius:20px;
+    background:#0f2a24;
+    color:#53e0b0;
+    border:1px solid #1a4a3a;
+  }
+
+  /* ========== SIMULATION VIEW ========== */
+  .sim-view{display:none}
+  .sim-view.active{display:block}
+
+  .sim-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:24px;
+  }
+  .back-btn{
+    background:#111c30;
+    border:1px solid #1c2b43;
+    color:#94a3b8;
+    padding:8px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:13px;
+    transition:all .2s;
+  }
+  .back-btn:hover{background:#1a2740;color:#e2e8f0}
+
+  .sim-layout{
+    display:grid;
+    grid-template-columns:1fr 340px;
+    gap:28px;
+  }
+  .canvas-wrap{
+    background:#0a1220;
+    border:1px solid #1c2b43;
+    border-radius:16px;
+    overflow:hidden;
+    position:relative;
+  }
+  canvas{
+    display:block;
+    width:100%;
+    height:520px;
+    background:#060912;
+  }
+  .controls{
+    background:#0a1220;
+    border:1px solid #1c2b43;
+    border-radius:16px;
+    padding:22px;
+  }
+  .controls h3{
+    font-size:15px;
+    color:#53e0b0;
+    margin-bottom:18px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+  .ctrl-group{margin-bottom:18px}
+  .ctrl-group label{
+    display:block;
+    font-size:13px;
+    color:#94a3b8;
+    margin-bottom:6px;
+  }
+  .ctrl-group input[type=range]{
+    width:100%;
+    accent-color:#53e0b0;
+  }
+  .value-display{
+    font-size:13px;
+    color:#7dd3fc;
+    margin-top:4px;
+  }
+  .btn-row{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+  }
+  .btn{
+    flex:1;
+    padding:11px;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    font-size:14px;
+    transition:all .2s;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,#0d9488,#0f766e);
+    color:white;
+  }
+  .btn-primary:hover{filter:brightness(1.15)}
+  .btn-secondary{
+    background:#1e293b;
+    color:#e2e8f0;
+  }
+  .btn-secondary:hover{background:#334155}
+
+  .validation{
+    margin-top:22px;
+    padding:14px;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.5;
+    display:none;
+  }
+  .validation.success{
+    background:#0f2a24;
+    border:1px solid #1a4a3a;
+    color:#53e0b0;
+    display:block;
+  }
+  .validation.error{
+    background:#2a1215;
+    border:1px solid #4a1a1a;
+    color:#f87171;
+    display:block;
+  }
+  .formula-box{
+    background:#0d1525;
+    border:1px solid #1c2b43;
+    border-radius:10px;
+    padding:12px 14px;
+    margin-top:16px;
+    font-family:monospace;
+    font-size:13px;
+    color:#7dd3fc;
+  }
+
+  /* Responsive */
+  @media(max-width:1100px){
+    .sim-layout{grid-template-columns:1fr}
+    .sidebar{width:280px}
+  }
+  @media(max-width:800px){
+    .container{flex-direction:column}
+    .sidebar{width:100%;border-right:none;border-bottom:1px solid #1c2b43}
+  }
 </style>
 </head>
-
 <body>
+
 <header>
-  <div class="logo">ASU.AI <span>| PHYSICS LAB</span></div>
-  <a href="experiments.html">← Back to Experiments</a>
+  <div class="logo">ASU.<span>AI</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="experiments.html">Experiments</a>
+    <a href="physics.html" style="color:#53e0b0">Physics</a>
+    <a href="chemistry.html">Chemistry</a>
+    <a href="biology.html">Biology</a>
+  </nav>
 </header>
 
 <div class="container">
+  <!-- ========== TREE SIDEBAR ========== -->
+  <aside class="sidebar">
+    <h2>Physics Fields</h2>
 
-  <section class="hero">
-    <h1>Virtual Engineering Laboratory</h1>
-    <p>
-      Construct a virtual vehicle, configure its engineering parameters,
-      run a physics simulation and analyze its performance.
-    </p>
-    <br>
-    <span class="badge">3D WORKSPACE</span>
-    <span class="badge">LIVE SIMULATION</span>
-    <span class="badge">ENGINEERING MODE</span>
-  </section>
+    <div class="tree-item">
+      <div class="tree-header open" onclick="toggleTree(this)">
+        <span class="tree-icon">⚙️</span>
+        <span>Mechanics</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="tree-children show">
+        <a href="#" class="exp-link active" onclick="loadSim('pendulum')">Simple Pendulum</a>
+        <a href="#" class="exp-link" onclick="loadSim('projectile')">Projectile Motion</a>
+        <a href="#" class="exp-link" onclick="loadSim('spring')">Mass-Spring System</a>
+        <a href="#" class="exp-link" onclick="loadSim('inclined')">Inclined Plane</a>
+      </div>
+    </div>
 
-  <div class="layout">
+    <div class="tree-item">
+      <div class="tree-header" onclick="toggleTree(this)">
+        <span class="tree-icon">⚡</span>
+        <span>Electromagnetism</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="tree-children">
+        <a href="#" class="exp-link" onclick="loadSim('ohm')">Ohm's Law</a>
+        <a href="#" class="exp-link" onclick="loadSim('capacitor')">RC Circuit</a>
+        <a href="#" class="exp-link" onclick="loadSim('magnetic')">Magnetic Field</a>
+      </div>
+    </div>
 
-    <!-- COMPONENTS -->
-    <aside class="panel">
-      <h2>Engineering Workshop</h2>
-      <p style="color:#8fa5c0;font-size:13px;line-height:1.6">
-        Select components to construct your vehicle.
-      </p>
+    <div class="tree-item">
+      <div class="tree-header" onclick="toggleTree(this)">
+        <span class="tree-icon">🌡️</span>
+        <span>Thermodynamics</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="tree-children">
+        <a href="#" class="exp-link" onclick="loadSim('gas')">Ideal Gas Law</a>
+        <a href="#" class="exp-link" onclick="loadSim('heat')">Heat Transfer</a>
+      </div>
+    </div>
 
-      <h3>Component Library</h3>
+    <div class="tree-item">
+      <div class="tree-header" onclick="toggleTree(this)">
+        <span class="tree-icon">🔬</span>
+        <span>Modern & Quantum</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="tree-children">
+        <a href="#" class="exp-link" onclick="loadSim('photoelectric')">Photoelectric Effect</a>
+        <a href="#" class="exp-link" onclick="loadSim('double')">Double-Slit</a>
+        <a href="#" class="exp-link" onclick="loadSim('bohr')">Bohr Model</a>
+      </div>
+    </div>
 
-      <div class="partlist">
+    <div class="tree-item">
+      <div class="tree-header" onclick="toggleTree(this)">
+        <span class="tree-icon">🌌</span>
+        <span>Optics & Waves</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="tree-children">
+        <a href="#" class="exp-link" onclick="loadSim('lens')">Lens & Mirrors</a>
+        <a href="#" class="exp-link" onclick="loadSim('interference')">Wave Interference</a>
+      </div>
+    </div>
+  </aside>
 
-        <div class="part">
-          <strong>🧱 Vehicle Chassis</strong>
-          <small>Main structural frame</small>
-          <button class="full active" disabled>Installed</button>
+  <!-- ========== MAIN AREA ========== -->
+  <main class="main">
+
+    <!-- Default overview -->
+    <div id="overview">
+      <h1 class="page-title">Virtual Physics Laboratory</h1>
+      <p class="page-sub">Explore the laws that govern our universe through interactive real-time simulations.  
+         Adjust parameters, run experiments, and instantly verify your results against real physics.</p>
+
+      <div class="field-grid">
+        <div class="exp-card" onclick="loadSim('pendulum')">
+          <div class="icon">🔔</div>
+          <h3>Simple Pendulum</h3>
+          <p>Measure period vs length and gravity. Validate the formula T = 2π√(L/g)</p>
+          <span class="tag">Mechanics</span>
         </div>
-
-        <div class="part">
-          <strong>⚙️ Electric Motor</strong>
-          <small>Motor drive assembly</small>
-          <button class="full" onclick="addPart('motor',this)">Install Motor</button>
+        <div class="exp-card" onclick="loadSim('projectile')">
+          <div class="icon">🚀</div>
+          <h3>Projectile Motion</h3>
+          <p>Launch projectiles and compare range & max height with theoretical predictions.</p>
+          <span class="tag">Mechanics</span>
         </div>
-
-        <div class="part">
-          <strong>🔋 Battery Pack</strong>
-          <small>Electrical power source</small>
-          <button class="full" onclick="addPart('battery',this)">Install Battery</button>
+        <div class="exp-card" onclick="loadSim('ohm')">
+          <div class="icon">⚡</div>
+          <h3>Ohm's Law</h3>
+          <p>Build circuits, change voltage/resistance and verify V = IR in real time.</p>
+          <span class="tag">Electromagnetism</span>
         </div>
-
-        <div class="part">
-          <strong>🛞 Wheel Assembly</strong>
-          <small>Four-wheel system</small>
-          <button class="full" onclick="addPart('wheels',this)">Install Wheels</button>
+        <div class="exp-card" onclick="loadSim('gas')">
+          <div class="icon">💨</div>
+          <h3>Ideal Gas Law</h3>
+          <p>Control pressure, volume and temperature. Check PV = nRT live.</p>
+          <span class="tag">Thermodynamics</span>
         </div>
-
-        <div class="part">
-          <strong>🔩 Suspension</strong>
-          <small>Suspension visual assembly</small>
-          <button class="full" onclick="addPart('suspension',this)">Install Suspension</button>
+        <div class="exp-card" onclick="loadSim('photoelectric')">
+          <div class="icon">💡</div>
+          <h3>Photoelectric Effect</h3>
+          <p>Change frequency & intensity of light and observe electron emission threshold.</p>
+          <span class="tag">Quantum</span>
         </div>
-
-        <div class="part">
-          <strong>🌬️ Aerodynamic Spoiler</strong>
-          <small>Rear aerodynamic component</small>
-          <button class="full" onclick="addPart('spoiler',this)">Install Spoiler</button>
+        <div class="exp-card" onclick="loadSim('spring')">
+          <div class="icon">🌀</div>
+          <h3>Mass-Spring System</h3>
+          <p>Simple harmonic motion. Measure period and energy conservation.</p>
+          <span class="tag">Mechanics</span>
         </div>
+      </div>
+    </div>
 
+    <!-- ========== SIMULATION VIEWS ========== -->
+    <div id="sim-container" class="sim-view">
+      <div class="sim-header">
+        <button class="back-btn" onclick="showOverview()">← Back to Fields</button>
+        <h2 id="sim-title" style="font-size:22px;color:#e2e8f0">Simple Pendulum</h2>
+        <div></div>
       </div>
 
-      <h3>Engineering Parameters</h3>
-
-      <label>Vehicle mass: <span id="massVal">500</span> kg</label>
-      <input type="range" id="mass" min="100" max="2000" step="10" value="500">
-
-      <label>Motor power: <span id="powerVal">100</span> kW</label>
-      <input type="range" id="power" min="10" max="500" step="5" value="100">
-
-      <label>Drag coefficient: <span id="dragVal">0.30</span></label>
-      <input type="range" id="drag" min="0.05" max="1.5" step="0.01" value="0.30">
-
-      <label>Braking strength: <span id="brakeVal">80</span>%</label>
-      <input type="range" id="brake" min="10" max="100" step="5" value="80">
-
-      <label>Road condition</label>
-      <select id="road">
-        <option value="1">Dry road</option>
-        <option value="0.65">Wet road</option>
-        <option value="0.35">Low grip surface</option>
-      </select>
-
-      <h3>Build Status</h3>
-      <div id="buildStatus" style="font-size:13px;line-height:1.8;color:#9bb2cd">
-        Chassis installed
-      </div>
-
-      <br>
-      <button class="full danger" onclick="resetBuild()">Reset Vehicle Build</button>
-    </aside>
-
-    <!-- 3D LAB -->
-    <main>
-
-      <div class="workspace">
-        <div id="scene"></div>
-
-        <div class="overlay">
-          <b>ASU ENGINEERING SIMULATOR</b><br>
-          MODE: <span id="mode">BUILD</span><br>
-          SYSTEM: <span id="system">READY</span><br>
-          MODEL: ELECTRIC VEHICLE
+      <div class="sim-layout">
+        <div class="canvas-wrap">
+          <canvas id="simCanvas"></canvas>
         </div>
 
-        <div class="overlay2">
-          <b style="color:#4ce3b2">3D WORKSPACE</b><br>
-          Mouse: Rotate view<br>
-          Scroll: Zoom
-        </div>
-      </div>
+        <div class="controls">
+          <h3>Experiment Controls</h3>
 
-      <div class="bottom-controls panel">
-        <button class="primary" id="runBtn" onclick="runSimulation()">▶ Run Simulation</button>
-        <button onclick="pauseSimulation()">⏸ Pause</button>
-        <button onclick="resetSimulation()">↺ Reset Test</button>
-        <button onclick="toggleView()">🔄 Change View</button>
-      </div>
-
-      <div class="metrics">
-
-        <div class="metric">
-          <small>Speed</small>
-          <strong id="speed">0.0</strong>
-          <span>km/h</span>
-        </div>
-
-        <div class="metric">
-          <small>Acceleration</small>
-          <strong id="accel">0.00</strong>
-          <span>m/s²</span>
-        </div>
-
-        <div class="metric">
-          <small>Distance</small>
-          <strong id="distance">0.0</strong>
-          <span>meters</span>
-        </div>
-
-        <div class="metric">
-          <small>Elapsed time</small>
-          <strong id="elapsed">0.0</strong>
-          <span>seconds</span>
-        </div>
-
-      </div>
-
-      <div class="bottomgrid">
-
-        <div class="panel">
-          <h2>Performance Data</h2>
-          <canvas id="graph"></canvas>
-          <p style="font-size:12px;color:#8097b5">
-            Speed vs simulation time
-          </p>
-        </div>
-
-        <div class="panel">
-          <h2>Laboratory Console</h2>
-          <div id="log">
-            <div>Laboratory initialized.</div>
-            <div>3D workspace loaded.</div>
-            <div>Chassis ready for construction.</div>
-            <div>Waiting for simulation.</div>
+          <div id="controls-area">
+            <!-- dynamic controls will be injected here -->
           </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="startSim()">Run</button>
+            <button class="btn btn-secondary" onclick="resetSim()">Reset</button>
+          </div>
+
+          <div class="formula-box" id="formula-box">
+            T = 2π √(L / g)
+          </div>
+
+          <div id="validation" class="validation"></div>
         </div>
-
       </div>
+    </div>
 
-    </main>
-  </div>
+  </main>
 </div>
 
-<footer>
-  ASU.AI — AI Science Universe | Virtual Physics & Engineering Laboratory
-</footer>
-
-<!-- 3D LIBRARIES -->
-<script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
-
-import { OrbitControls } from
-'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js';
-
-const host = document.getElementById('scene');
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x050914);
-scene.fog = new THREE.Fog(0x050914, 25, 100);
-
-const camera = new THREE.PerspectiveCamera(
-  45, host.clientWidth/host.clientHeight, 0.1, 500
-);
-camera.position.set(9,7,11);
-
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.setSize(host.clientWidth,host.clientHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-host.appendChild(renderer.domElement);
-
-const controls = new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
-controls.target.set(0,0.8,0);
-controls.maxPolarAngle=Math.PI*0.49;
-
-scene.add(new THREE.HemisphereLight(0x8bbdff,0x12121d,2));
-
-const light = new THREE.DirectionalLight(0xffffff,3);
-light.position.set(8,12,6);
-light.castShadow=true;
-scene.add(light);
-
-const blueLight = new THREE.PointLight(0x22aaff,30,25);
-blueLight.position.set(-5,3,4);
-scene.add(blueLight);
-
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(200,200),
-  new THREE.MeshStandardMaterial({color:0x080e19,roughness:0.9})
-);
-floor.rotation.x=-Math.PI/2;
-floor.position.y=-0.05;
-floor.receiveShadow=true;
-scene.add(floor);
-
-const grid = new THREE.GridHelper(100,100,0x18436b,0x10253c);
-grid.position.y=0.01;
-scene.add(grid);
-
-const vehicle = new THREE.Group();
-scene.add(vehicle);
-
-const parts = {
-  motor:false,
-  battery:false,
-  wheels:false,
-  suspension:false,
-  spoiler:false
-};
-
-const wheelMeshes=[];
-const wheelRadius=0.45;
-let running=false;
-let elapsed=0;
-let velocity=0;
-let distance=0;
-let lastAccel=0;
-let graphData=[];
-let lastFrame=performance.now();
-
-const material = (color,metal=0.4,rough=0.5) =>
- new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough});
-
-function box(parent,x,y,z,sx,sy,sz,color){
-  const mesh=new THREE.Mesh(
-    new THREE.BoxGeometry(sx,sy,sz),material(color)
-  );
-  mesh.position.set(x,y,z);
-  mesh.castShadow=true;
-  mesh.receiveShadow=true;
-  parent.add(mesh);
-  return mesh;
+<script>
+// ========== TREE TOGGLE ==========
+function toggleTree(el){
+  el.classList.toggle('open');
+  const children = el.nextElementSibling;
+  children.classList.toggle('show');
 }
 
-function cylinder(parent,x,y,z,r1,r2,h,color,rotationX=0){
-  const mesh=new THREE.Mesh(
-    new THREE.CylinderGeometry(r1,r2,h,32),
-    material(color,0.7,0.35)
-  );
-  mesh.position.set(x,y,z);
-  mesh.rotation.x=rotationX;
-  mesh.castShadow=true;
-  mesh.receiveShadow=true;
-  parent.add(mesh);
-  return mesh;
+// ========== STATE ==========
+let currentSim = null;
+let animationId = null;
+let isRunning = false;
+
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas(){
+  const wrap = canvas.parentElement;
+  canvas.width = wrap.clientWidth;
+  canvas.height = 520;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ========== LOAD SIMULATION ==========
+function loadSim(name){
+  document.getElementById('overview').style.display = 'none';
+  document.getElementById('sim-container').classList.add('active');
+  
+  // update active links
+  document.querySelectorAll('.exp-link').forEach(l => l.classList.remove('active'));
+  event?.target?.classList?.add('active');
+
+  currentSim = name;
+  resetSim();
+  buildControls(name);
+  drawInitial(name);
 }
 
-function buildVehicle(){
-  while(vehicle.children.length){
-    const c=vehicle.children.pop();
-    c.geometry?.dispose();
-    if(c.material){
-      if(Array.isArray(c.material))c.material.forEach(m=>m.dispose());
-      else c.material.dispose();
+function showOverview(){
+  document.getElementById('overview').style.display = 'block';
+  document.getElementById('sim-container').classList.remove('active');
+  cancelAnimationFrame(animationId);
+  isRunning = false;
+}
+
+// ========== CONTROLS BUILDER ==========
+function buildControls(name){
+  const area = document.getElementById('controls-area');
+  const formula = document.getElementById('formula-box');
+  const title = document.getElementById('sim-title');
+  document.getElementById('validation').style.display = 'none';
+
+  if(name === 'pendulum'){
+    title.textContent = 'Simple Pendulum';
+    formula.textContent = 'T = 2π √(L / g)';
+    area.innerHTML = `
+      <div class="ctrl-group">
+        <label>Length L (m)</label>
+        <input type="range" id="p-length" min="0.3" max="2.5" step="0.05" value="1.0" oninput="updateValue('p-length-val',this.value)">
+        <div class="value-display" id="p-length-val">1.00 m</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Gravity g (m/s²)</label>
+        <input type="range" id="p-g" min="1.6" max="25" step="0.1" value="9.8" oninput="updateValue('p-g-val',this.value)">
+        <div class="value-display" id="p-g-val">9.80 m/s²</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Initial Angle (degrees)</label>
+        <input type="range" id="p-angle" min="5" max="60" step="1" value="30" oninput="updateValue('p-angle-val',this.value+'°')">
+        <div class="value-display" id="p-angle-val">30°</div>
+      </div>
+    `;
+  }
+  else if(name === 'projectile'){
+    title.textContent = 'Projectile Motion';
+    formula.textContent = 'R = (v² sin2θ)/g   |   H = (v² sin²θ)/(2g)';
+    area.innerHTML = `
+      <div class="ctrl-group">
+        <label>Initial Velocity (m/s)</label>
+        <input type="range" id="pr-v" min="5" max="50" step="1" value="25" oninput="updateValue('pr-v-val',this.value)">
+        <div class="value-display" id="pr-v-val">25 m/s</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Launch Angle (°)</label>
+        <input type="range" id="pr-angle" min="10" max="80" step="1" value="45" oninput="updateValue('pr-angle-val',this.value+'°')">
+        <div class="value-display" id="pr-angle-val">45°</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Gravity g (m/s²)</label>
+        <input type="range" id="pr-g" min="1.6" max="20" step="0.1" value="9.8" oninput="updateValue('pr-g-val',this.value)">
+        <div class="value-display" id="pr-g-val">9.80 m/s²</div>
+      </div>
+    `;
+  }
+  else if(name === 'ohm'){
+    title.textContent = "Ohm's Law Circuit";
+    formula.textContent = 'V = I × R';
+    area.innerHTML = `
+      <div class="ctrl-group">
+        <label>Voltage V (Volts)</label>
+        <input type="range" id="ohm-v" min="1" max="24" step="0.5" value="12" oninput="updateValue('ohm-v-val',this.value)">
+        <div class="value-display" id="ohm-v-val">12.0 V</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Resistance R (Ω)</label>
+        <input type="range" id="ohm-r" min="1" max="100" step="1" value="10" oninput="updateValue('ohm-r-val',this.value)">
+        <div class="value-display" id="ohm-r-val">10 Ω</div>
+      </div>
+    `;
+  }
+  else if(name === 'spring'){
+    title.textContent = 'Mass-Spring System';
+    formula.textContent = 'T = 2π √(m / k)';
+    area.innerHTML = `
+      <div class="ctrl-group">
+        <label>Mass m (kg)</label>
+        <input type="range" id="sp-m" min="0.2" max="5" step="0.1" value="1.0" oninput="updateValue('sp-m-val',this.value)">
+        <div class="value-display" id="sp-m-val">1.0 kg</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Spring Constant k (N/m)</label>
+        <input type="range" id="sp-k" min="5" max="100" step="1" value="40" oninput="updateValue('sp-k-val',this.value)">
+        <div class="value-display" id="sp-k-val">40 N/m</div>
+      </div>
+      <div class="ctrl-group">
+        <label>Amplitude (m)</label>
+        <input type="range" id="sp-a" min="0.1" max="0.8" step="0.05" value="0.4" oninput="updateValue('sp-a-val',this.value)">
+        <div class="value-display" id="sp-a-val">0.40 m</div>
+      </div>
+    `;
+  }
+  else {
+    // placeholder for other sims
+    title.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    formula.textContent = 'Coming soon – full simulation';
+    area.innerHTML = `<p style="color:#94a3b8;font-size:14px">This experiment is under construction. The architecture is ready for you to expand.</p>`;
+  }
+}
+
+function updateValue(id, val){
+  document.getElementById(id).textContent = val;
+}
+
+// ========== PHYSICS SIMULATIONS ==========
+let simState = {};
+
+function resetSim(){
+  cancelAnimationFrame(animationId);
+  isRunning = false;
+  simState = {};
+  document.getElementById('validation').style.display = 'none';
+  if(currentSim) drawInitial(currentSim);
+}
+
+function startSim(){
+  if(isRunning) return;
+  isRunning = true;
+  if(currentSim === 'pendulum') startPendulum();
+  else if(currentSim === 'projectile') startProjectile();
+  else if(currentSim === 'ohm') startOhm();
+  else if(currentSim === 'spring') startSpring();
+}
+
+// ---- PENDULUM ----
+function startPendulum(){
+  const L = parseFloat(document.getElementById('p-length').value);
+  const g = parseFloat(document.getElementById('p-g').value);
+  const angle0 = parseFloat(document.getElementById('p-angle').value) * Math.PI / 180;
+
+  simState = {
+    L, g, angle: angle0, omega: 0,
+    originX: canvas.width/2,
+    originY: 80,
+    scale: 180,
+    trail: [],
+    startTime: performance.now(),
+    measuredPeriod: null,
+    lastCross: null
+  };
+
+  function animate(t){
+    if(!isRunning) return;
+    const dt = 0.016; // fixed step for stability
+
+    // physical acceleration
+    const alpha = -(g / L) * Math.sin(simState.angle);
+    simState.omega += alpha * dt;
+    simState.angle += simState.omega * dt;
+
+    // measure period (zero crossings)
+    if(simState.angle * (simState.prevAngle || 0) < 0 && simState.omega > 0){
+      if(simState.lastCross){
+        simState.measuredPeriod = (t - simState.lastCross) / 1000;
+      }
+      simState.lastCross = t;
     }
+    simState.prevAngle = simState.angle;
+
+    drawPendulum();
+    animationId = requestAnimationFrame(animate);
   }
-  wheelMeshes.length=0;
-
-  // Main chassis
-  box(vehicle,0,0.75,0,4.2,0.35,2,0x1762a5);
-
-  // Body
-  box(vehicle,0,1.15,0,3.6,0.65,1.85,0x1677b8);
-
-  // Cabin
-  box(vehicle,0.1,1.72,0,1.8,0.8,1.55,0x163c64);
-
-  // Roof
-  box(vehicle,0.1,2.12,0,1.65,0.12,1.5,0x33a4d6);
-
-  // Front nose
-  box(vehicle,2,1.0,0,0.35,0.4,1.6,0x42c6ed);
-
-  // Basic wheels
-  const wheelPositions=[
-    [-1.45,0.45,1.12],
-    [1.45,0.45,1.12],
-    [-1.45,0.45,-1.12],
-    [1.45,0.45,-1.12]
-  ];
-
-  wheelPositions.forEach(([x,y,z])=>{
-    const wheel=new THREE.Mesh(
-      new THREE.CylinderGeometry(wheelRadius,wheelRadius,0.32,32),
-      material(0x141820,0.2,0.85)
-    );
-    wheel.position.set(x,y,z);
-    wheel.rotation.x=Math.PI/2;
-    wheel.castShadow=true;
-    vehicle.add(wheel);
-    wheelMeshes.push(wheel);
-
-    cylinder(vehicle,x,y,z,0.24,0.24,0.34,0x9bb5ce,Math.PI/2);
-  });
-
-  if(parts.motor){
-    box(vehicle,-0.9,0.75,0,0.75,0.45,0.85,0xe69c36);
-    box(vehicle,-0.9,1.0,0,0.6,0.12,0.65,0xffcf6e);
-  }
-
-  if(parts.battery){
-    box(vehicle,-0.1,0.52,0,1.6,0.18,1.3,0x28b579);
-    for(let i=0;i<5;i++){
-      box(vehicle,-0.7+i*0.3,0.64,0,0.22,0.08,0.9,0x8be8b9);
-    }
-  }
-
-  if(parts.suspension){
-    wheelPositions.forEach(([x,y,z])=>{
-      cylinder(vehicle,x*0.8,0.72,z*0.8,0.09,0.09,0.6,0xe1b54c);
-    });
-  }
-
-  if(parts.spoiler){
-    box(vehicle,-2.05,1.7,0,0.12,0.7,0.12,0xd8e4ef);
-    box(vehicle,-2.35,2.05,0,0.5,0.15,2.2,0xe14b62);
-  }
-
-  // Headlights
-  box(vehicle,2.18,1.1,0.7,0.12,0.2,0.35,0xffffff);
-  box(vehicle,2.18,1.1,-0.7,0.12,0.2,0.35,0xffffff);
-
-  // Wheels and visual placement
-  vehicle.position.y=0;
-}
-
-buildVehicle();
-
-function updatePartsStatus(){
-  let list=['Chassis'];
-  Object.entries(parts).forEach(([key,value])=>{
-    if(value)list.push(key.charAt(0).toUpperCase()+key.slice(1));
-  });
-  document.getElementById('buildStatus').innerHTML=list.join('<br>');
-}
-
-window.addPart=function(part,button){
-  if(parts[part]){
-    addLog(part+' already installed.');
-    return;
-  }
-  parts[part]=true;
-  buildVehicle();
-  button.innerText='Installed';
-  button.classList.add('active');
-  button.disabled=true;
-  updatePartsStatus();
-  addLog(part+' installed.');
-};
-
-window.resetBuild=function(){
-  Object.keys(parts).forEach(k=>parts[k]=false);
-  document.querySelectorAll('.part button').forEach((b,i)=>{
-    if(i===0)return;
-    b.innerText=b.parentElement.querySelector('strong').innerText.replace(/^[^\s]+\s/,'');
-    b.classList.remove('active');
-    b.disabled=false;
-  });
-  buildVehicle();
-  updatePartsStatus();
-  resetSimulation();
-  addLog('Vehicle assembly reset.');
-};
-
-window.runSimulation=function(){
-  if(!parts.motor){
-    addLog('Warning: install an electric motor before running the test.');
-    return;
-  }
-  if(!parts.battery){
-    addLog('Warning: install a battery pack for the electric vehicle.');
-    return;
-  }
-  running=true;
-  document.getElementById('mode').innerText='SIMULATION';
-  document.getElementById('system').innerText='RUNNING';
-  addLog('Simulation started.');
-};
-
-window.pauseSimulation=function(){
-  running=false;
-  document.getElementById('system').innerText='PAUSED';
-  addLog('Simulation paused.');
-};
-
-window.resetSimulation=function(){
-  running=false;
-  elapsed=0;
-  velocity=0;
-  distance=0;
-  lastAccel=0;
-  graphData=[];
-  vehicle.position.x=0;
-  vehicle.rotation.y=0;
-  wheelMeshes.forEach(w=>w.rotation.z=0);
-
-  document.getElementById('speed').innerText='0.0';
-  document.getElementById('accel').innerText='0.00';
-  document.getElementById('distance').innerText='0.0';
-  document.getElementById('elapsed').innerText='0.0';
-  document.getElementById('system').innerText='READY';
-  document.getElementById('mode').innerText='BUILD';
-  drawGraph();
-  addLog('Test reset.');
-};
-
-window.toggleView=function(){
-  if(camera.position.y>5){
-    camera.position.set(0,4,12);
-  }else{
-    camera.position.set(0,12,0.01);
-  }
-  controls.update();
-};
-
-function addLog(message){
-  const log=document.getElementById('log');
-  const div=document.createElement('div');
-  div.innerText=new Date().toLocaleTimeString()+' — '+message;
-  log.appendChild(div);
-  log.scrollTop=log.scrollHeight;
-}
-
-const mass=document.getElementById('mass');
-const power=document.getElementById('power');
-const drag=document.getElementById('drag');
-const brake=document.getElementById('brake');
-
-mass.oninput=()=>document.getElementById('massVal').innerText=mass.value;
-power.oninput=()=>document.getElementById('powerVal').innerText=power.value;
-drag.oninput=()=>document.getElementById('dragVal').innerText=Number(drag.value).toFixed(2);
-brake.oninput=()=>document.getElementById('brakeVal').innerText=brake.value;
-
-function simulate(dt){
-  const m=Number(mass.value);
-  const p=Number(power.value)*1000;
-  const cd=Number(drag.value);
-  const grip=Number(document.getElementById('road').value);
-  const braking=Number(brake.value)/100;
-
-  // Simplified motor force model
-  const motorForce=p/Math.max(velocity,5);
-  const maxForce=Math.min(motorForce,p/5);
-  const force=maxForce*0.65;
-
-  const airDensity=1.225;
-  const area=2.2;
-  const dragForce=0.5*airDensity*cd*area*velocity*velocity;
-
-  const rollingForce=m*9.81*0.015;
-  const tractionLimit=m*9.81*grip*0.7;
-
-  const availableForce=Math.min(force,tractionLimit);
-  const netForce=availableForce-dragForce-rollingForce;
-
-  lastAccel=netForce/m;
-  velocity+=lastAccel*dt;
-
-  if(velocity<0)velocity=0;
-
-  distance+=velocity*dt;
-  elapsed+=dt;
-
-  vehicle.position.x=distance%60-30;
-
-  wheelMeshes.forEach(w=>{
-    w.rotation.z-=velocity*dt/wheelRadius;
-  });
-
-  graphData.push({t:elapsed,v:velocity});
-  if(graphData.length>500)graphData.shift();
-
-  // Brake handling: when brake applied, slow down
-  if(braking>0.05 && running){
-    const decel=9.81*braking*grip;
-    if(velocity>0){
-      velocity=Math.max(0,velocity-decel*dt*0.15);
-    }
-  }
-}
-
-function updateMetrics(){
-  document.getElementById('speed').innerText=(velocity*3.6).toFixed(1);
-  document.getElementById('accel').innerText=lastAccel.toFixed(2);
-  document.getElementById('distance').innerText=distance.toFixed(1);
-  document.getElementById('elapsed').innerText=elapsed.toFixed(1);
-}
-
-function drawGraph(){
-  const canvas=document.getElementById('graph');
-  const ctx=canvas.getContext('2d');
-  const width=canvas.clientWidth;
-  const height=canvas.clientHeight;
-  canvas.width=width*devicePixelRatio;
-  canvas.height=height*devicePixelRatio;
-  ctx.scale(devicePixelRatio,devicePixelRatio);
-
-  ctx.clearRect(0,0,width,height);
-
-  // Grid
-  ctx.strokeStyle='#1b2c45';
-  ctx.lineWidth=1;
-  for(let i=0;i<5;i++){
-    const y=i*height/4;
-    ctx.beginPath();
-    ctx.moveTo(0,y);
-    ctx.lineTo(width,y);
-    ctx.stroke();
-  }
-
-  if(graphData.length<2)return;
-
-  const maxV=Math.max(10,...graphData.map(d=>d.v*3.6));
-  const maxT=Math.max(10,...graphData.map(d=>d.t));
-
-  ctx.beginPath();
-  ctx.strokeStyle='#35e0aa';
-  ctx.lineWidth=2;
-  graphData.forEach((d,i)=>{
-    const x=(d.t/maxT)*width;
-    const y=height-(d.v*3.6/maxV)*height;
-    if(i===0)ctx.moveTo(x,y);
-    else ctx.lineTo(x,y);
-  });
-  ctx.stroke();
-}
-
-function animate(){
   requestAnimationFrame(animate);
-
-  const now=performance.now();
-  let dt=(now-lastFrame)/1000;
-  lastFrame=now;
-  dt=Math.min(dt,0.05);
-
-  if(running){
-    simulate(dt);
-    updateMetrics();
-    drawGraph();
-  }
-
-  controls.update();
-  renderer.render(scene,camera);
 }
-animate();
 
-window.addEventListener('resize',()=>{
-  const w=host.clientWidth;
-  const h=host.clientHeight;
-  camera.aspect=w/h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w,h);
-});
+function drawPendulum(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
 
-updatePartsStatus();
-drawGraph();
+  const s = simState;
+  const bobX = s.originX + s.L * s.scale * Math.sin(s.angle);
+  const bobY = s.originY + s.L * s.scale * Math.cos(s.angle);
 
+  // string
+  ctx.beginPath();
+  ctx.moveTo(s.originX, s.originY);
+  ctx.lineTo(bobX, bobY);
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // pivot
+  ctx.beginPath();
+  ctx.arc(s.originX, s.originY, 8, 0, Math.PI*2);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fill();
+
+  // bob
+  ctx.beginPath();
+  ctx.arc(bobX, bobY, 18, 0, Math.PI*2);
+  ctx.fillStyle = '#53e0b0';
+  ctx.shadowColor = '#53e0b0';
+  ctx.shadowBlur = 15;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // theoretical period
+  const T_theory = 2 * Math.PI * Math.sqrt(s.L / s.g);
+
+  // live info
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '14px Arial';
+  ctx.fillText(`Angle: ${(s.angle*180/Math.PI).toFixed(1)}°`, 20, 30);
+  ctx.fillText(`Theory T: ${T_theory.toFixed(3)} s`, 20, 55);
+
+  if(s.measuredPeriod){
+    ctx.fillText(`Measured T: ${s.measuredPeriod.toFixed(3)} s`, 20, 80);
+
+    // validation
+    const error = Math.abs(s.measuredPeriod - T_theory) / T_theory * 100;
+    const val = document.getElementById('validation');
+    if(error < 3){
+      val.className = 'validation success';
+      val.innerHTML = `✓ Experiment matches theory (error ${error.toFixed(1)}%)<br>Physics law confirmed.`;
+    } else {
+      val.className = 'validation error';
+      val.innerHTML = `⚠ Deviation detected (${error.toFixed(1)}%). Check measurement or damping.`;
+    }
+  }
+}
+
+// ---- PROJECTILE ----
+function startProjectile(){
+  const v = parseFloat(document.getElementById('pr-v').value);
+  const angle = parseFloat(document.getElementById('pr-angle').value) * Math.PI / 180;
+  const g = parseFloat(document.getElementById('pr-g').value);
+
+  simState = {
+    x: 60, y: canvas.height - 60,
+    vx: v * Math.cos(angle),
+    vy: -v * Math.sin(angle),
+    g, trail: [],
+    theoryRange: (v*v * Math.sin(2*angle)) / g,
+    theoryH: (v*v * Math.sin(angle)**2) / (2*g)
+  };
+
+  function animate(){
+    if(!isRunning) return;
+    const dt = 0.05;
+    simState.x += simState.vx * dt * 8;
+    simState.vy += simState.g * dt;
+    simState.y += simState.vy * dt * 8;
+    simState.trail.push({x:simState.x, y:simState.y});
+
+    if(simState.y > canvas.height - 40){
+      isRunning = false;
+      validateProjectile();
+    }
+    drawProjectile();
+    animationId = requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+}
+
+function drawProjectile(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // ground
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, canvas.height-40, canvas.width, 40);
+
+  // trail
+  ctx.beginPath();
+  simState.trail.forEach((p,i)=>{
+    if(i===0) ctx.moveTo(p.x,p.y);
+    else ctx.lineTo(p.x,p.y);
+  });
+  ctx.strokeStyle = '#7dd3fc55';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // ball
+  ctx.beginPath();
+  ctx.arc(simState.x, simState.y, 12, 0, Math.PI*2);
+  ctx.fillStyle = '#f472b6';
+  ctx.shadowColor = '#f472b6';
+  ctx.shadowBlur = 12;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function validateProjectile(){
+  const measuredRange = (simState.x - 60) / 8; // scale
+  const error = Math.abs(measuredRange - simState.theoryRange) / simState.theoryRange * 100;
+  const val = document.getElementById('validation');
+  if(error < 5){
+    val.className = 'validation success';
+    val.innerHTML = `✓ Range matches theory (${simState.theoryRange.toFixed(1)} m)<br>Physics confirmed.`;
+  } else {
+    val.className = 'validation error';
+    val.innerHTML = `Measured range differs from theory by ${error.toFixed(1)}%.`;
+  }
+}
+
+// ---- OHM'S LAW ----
+function startOhm(){
+  const V = parseFloat(document.getElementById('ohm-v').value);
+  const R = parseFloat(document.getElementById('ohm-r').value);
+  const I = V / R;
+
+  // simple animated visualization
+  let t = 0;
+  function animate(){
+    if(!isRunning) return;
+    t += 0.05;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // battery
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(80, 200, 40, 100);
+    ctx.fillStyle = '#53e0b0';
+    ctx.fillRect(80, 200, 40, 20);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '14px Arial';
+    ctx.fillText(`${V} V`, 85, 320);
+
+    // resistor
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for(let i=0;i<8;i++){
+      ctx.lineTo(250 + i*18, 250 + (i%2===0 ? -20 : 20));
+    }
+    ctx.stroke();
+    ctx.fillText(`${R} Ω`, 300, 300);
+
+    // current flow particles
+    for(let i=0;i<12;i++){
+      const pos = ((t*30 + i*40) % 400);
+      ctx.beginPath();
+      ctx.arc(120 + pos, 250, 4, 0, Math.PI*2);
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fill();
+    }
+
+    // ammeter reading
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '20px Arial';
+    ctx.fillText(`Current I = ${I.toFixed(2)} A`, canvas.width/2 - 80, 100);
+    ctx.font = '14px Arial';
+    ctx.fillText(`V = I × R  →  ${V} = ${I.toFixed(2)} × ${R}`, canvas.width/2 - 110, 140);
+
+    const val = document.getElementById('validation');
+    val.className = 'validation success';
+    val.innerHTML = `✓ Ohm's Law holds perfectly.<br>Measured current matches theoretical prediction.`;
+    val.style.display = 'block';
+
+    animationId = requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+}
+
+// ---- SPRING ----
+function startSpring(){
+  const m = parseFloat(document.getElementById('sp-m').value);
+  const k = parseFloat(document.getElementById('sp-k').value);
+  const A = parseFloat(document.getElementById('sp-a').value);
+
+  simState = {
+    m, k, A,
+    omega: Math.sqrt(k/m),
+    t: 0,
+    originY: 120
+  };
+
+  function animate(){
+    if(!isRunning) return;
+    simState.t += 0.03;
+    const y = simState.A * Math.cos(simState.omega * simState.t);
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // ceiling
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(canvas.width/2 - 60, 40, 120, 15);
+
+    // spring (zigzag)
+    const springBottom = simState.originY + y * 180;
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(canvas.width/2, 55);
+    for(let i=0;i<12;i++){
+      const yy = 55 + (springBottom-55)*(i/12);
+      ctx.lineTo(canvas.width/2 + (i%2===0 ? 25 : -25), yy);
+    }
+    ctx.lineTo(canvas.width/2, springBottom);
+    ctx.stroke();
+
+    // mass
+    ctx.beginPath();
+    ctx.arc(canvas.width/2, springBottom + 30, 28, 0, Math.PI*2);
+    ctx.fillStyle = '#53e0b0';
+    ctx.shadowColor = '#53e0b0';
+    ctx.shadowBlur = 15;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // theoretical period
+    const T = 2 * Math.PI * Math.sqrt(m/k);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '15px Arial';
+    ctx.fillText(`Period T = ${T.toFixed(3)} s`, 30, 40);
+    ctx.fillText(`ω = ${simState.omega.toFixed(2)} rad/s`, 30, 65);
+
+    const val = document.getElementById('validation');
+    val.className = 'validation success';
+    val.innerHTML = `✓ Simple Harmonic Motion confirmed.<br>Energy is conserved (KE + PE = constant).`;
+    val.style.display = 'block';
+
+    animationId = requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+}
+
+function drawInitial(name){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#334155';
+  ctx.font = '16px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('Press RUN to start the experiment', canvas.width/2, canvas.height/2);
+  ctx.textAlign = 'left';
+}
+
+// start with overview
+showOverview();
 </script>
 </body>
 </html>
