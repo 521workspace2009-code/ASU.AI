@@ -4,1928 +4,721 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Physics Virtual Universe | ASU.AI</title>
+<title>ASU.AI | Virtual Physics Laboratory</title>
 
 <style>
-:root {
-  --bg:#060912;
-  --panel:#0e1522;
-  --line:#243349;
-  --text:#e8f1ff;
-  --muted:#8ba0bb;
-  --green:#35e6a1;
-  --blue:#59a9ff;
-}
-
-* { box-sizing:border-box; margin:0; padding:0; }
-
-body {
-  background:var(--bg);
-  color:var(--text);
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#060912;color:#e9f2ff;
   font-family:Arial,Helvetica,sans-serif;
-  overflow-x:hidden;
+  overflow-x:hidden
 }
-
-header {
-  position:sticky;
-  top:0;
-  z-index:10;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:16px 24px;
-  background:rgba(6,9,18,.92);
-  border-bottom:1px solid var(--line);
-  backdrop-filter:blur(14px);
+header{
+  padding:16px 22px;border-bottom:1px solid #1c2b43;
+  display:flex;justify-content:space-between;align-items:center;
+  background:#080e1b;position:sticky;top:0;z-index:10
 }
-
-.logo {
-  font-size:22px;
-  font-weight:800;
-  color:var(--green);
+.logo{font-weight:bold;color:#53e0b0;font-size:20px}
+.logo span{color:#e9f2ff}
+header a{color:#8ca8c8;text-decoration:none}
+.container{max-width:1500px;margin:auto;padding:20px}
+.hero{margin:10px 0 25px}
+.hero h1{font-size:30px;margin-bottom:8px}
+.hero p{color:#91a5c1;line-height:1.6}
+.layout{
+  display:grid;grid-template-columns:300px minmax(0,1fr);
+  gap:18px;align-items:start
 }
-
-.logo small {
-  color:var(--muted);
-  font-size:11px;
-  display:block;
-  margin-top:4px;
+.panel{
+  background:#0b1220;border:1px solid #1b2c45;
+  border-radius:15px;padding:18px
 }
-
-.header-right {
-  display:flex;
-  align-items:center;
-  gap:14px;
+.panel h2{font-size:17px;margin-bottom:14px}
+.panel h3{font-size:14px;margin:17px 0 10px;color:#9eb6d4}
+.part{
+  background:#101c30;border:1px solid #243954;
+  border-radius:10px;padding:12px;margin:8px 0
 }
-
-.status {
-  font-size:12px;
-  color:var(--green);
+.part strong{display:block;font-size:14px}
+.part small{color:#90a5c0;display:block;margin:5px 0}
+button{
+  border:1px solid #27405e;background:#14243b;color:#e8f2ff;
+  padding:10px 12px;border-radius:9px;cursor:pointer;
+  transition:.2s;font-size:13px
 }
-
-button,select {
-  background:#111c2c;
-  color:var(--text);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:10px 13px;
-  cursor:pointer;
+button:hover{background:#203b5e}
+button.active{background:#0e8d68;border-color:#22c997;color:white}
+button.primary{background:#087e60;border-color:#16b98a}
+button.danger{background:#381b29;border-color:#633047}
+button:disabled{opacity:.4;cursor:not-allowed}
+.full{width:100%}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+label{font-size:13px;color:#9db2cd;display:block;margin:14px 0 6px}
+input[type=range]{width:100%;accent-color:#28d6a2}
+select{
+  width:100%;background:#101c30;color:white;
+  padding:10px;border:1px solid #29415d;border-radius:9px
 }
-
-button:hover {
-  border-color:var(--green);
-  color:var(--green);
+.workspace{
+  position:relative;border:1px solid #1b2c45;border-radius:15px;
+  overflow:hidden;background:#050914;min-height:530px
 }
-
-.hero {
-  padding:32px 24px 20px;
+#scene{width:100%;height:530px;display:block}
+.overlay{
+  position:absolute;top:14px;left:14px;
+  background:#081222dd;border:1px solid #203754;
+  padding:12px;border-radius:10px;font-size:12px;
+  line-height:1.8;pointer-events:none
 }
-
-.hero h1 {
-  font-size:clamp(27px,4vw,46px);
-  margin-bottom:10px;
+.overlay b{color:#46e1b0}
+.overlay2{
+  position:absolute;top:14px;right:14px;
+  background:#081222dd;border:1px solid #203754;
+  padding:12px;border-radius:10px;font-size:12px;
+  text-align:right;line-height:1.8
 }
-
-.hero h1 span { color:var(--green); }
-
-.hero p {
-  color:var(--muted);
-  line-height:1.7;
-  max-width:850px;
+.bottom-controls{padding:16px;display:flex;gap:10px;flex-wrap:wrap}
+.metrics{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;margin:18px 0
 }
-
-.fields {
-  display:flex;
-  gap:10px;
-  padding:10px 24px 22px;
-  overflow-x:auto;
+.metric{
+  background:#0b1220;border:1px solid #1b2c45;
+  border-radius:12px;padding:15px
 }
-
-.field {
-  flex-shrink:0;
-  padding:12px 17px;
-  border:1px solid var(--line);
-  background:var(--panel);
-  border-radius:10px;
-  cursor:pointer;
-  font-size:13px;
+.metric small{color:#8da4c1}
+.metric strong{display:block;font-size:23px;margin-top:8px;color:#43ddb0}
+.metric span{font-size:12px;color:#8097b5}
+.bottomgrid{
+  display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px
 }
-
-.field.active {
-  border-color:var(--green);
-  color:var(--green);
-  background:#11271f;
+#graph{width:100%;height:220px;display:block}
+#log{
+  height:190px;overflow:auto;color:#91a5c1;
+  font-size:12px;line-height:1.7
 }
-
-.main {
-  display:grid;
-  grid-template-columns:260px minmax(0,1fr) 280px;
-  gap:16px;
-  padding:0 24px 30px;
+#log div{border-bottom:1px solid #18263b;padding:5px}
+.badge{
+  display:inline-block;background:#102a32;color:#4be3b1;
+  padding:5px 8px;border-radius:20px;font-size:11px
 }
-
-.panel {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  overflow:hidden;
+.partlist{max-height:300px;overflow:auto}
+.status{color:#49deb0}
+footer{text-align:center;color:#60758f;padding:25px;font-size:12px}
+@media(max-width:950px){
+ .layout{grid-template-columns:1fr}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .bottomgrid{grid-template-columns:1fr}
+ .workspace,#scene{min-height:380px;height:380px}
 }
-
-.panel-head {
-  padding:16px;
-  border-bottom:1px solid var(--line);
-}
-
-.panel-head h3 { font-size:15px; }
-
-.panel-head p {
-  color:var(--muted);
-  font-size:12px;
-  margin-top:6px;
-  line-height:1.5;
-}
-
-.projects {
-  padding:12px;
-}
-
-.project {
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:13px;
-  margin-bottom:10px;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.project:hover,.project.active {
-  border-color:var(--green);
-  background:#13231e;
-}
-
-.project h4 {
-  font-size:14px;
-  margin-bottom:6px;
-}
-
-.project p {
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.5;
-}
-
-.tag {
-  display:inline-block;
-  margin-top:8px;
-  font-size:10px;
-  color:var(--green);
-  border:1px solid #245b46;
-  padding:4px 7px;
-  border-radius:20px;
-}
-
-.lab {
-  min-width:0;
-}
-
-.lab-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  padding:14px;
-  border-bottom:1px solid var(--line);
-}
-
-.lab-top h3 { font-size:15px; }
-
-.lab-top small {
-  color:var(--muted);
-}
-
-.scene-wrap {
-  height:480px;
-  position:relative;
-  background:
-    radial-gradient(ellipse at center,#13233b 0%,#080e19 70%);
-}
-
-#scene {
-  width:100%;
-  height:100%;
-  display:block;
-}
-
-.scene-hint {
-  position:absolute;
-  bottom:12px;
-  left:12px;
-  background:rgba(5,10,20,.8);
-  padding:8px 10px;
-  border-radius:8px;
-  font-size:11px;
-  color:var(--muted);
-  pointer-events:none;
-}
-
-.scene-buttons {
-  position:absolute;
-  top:12px;
-  right:12px;
-  display:flex;
-  gap:7px;
-}
-
-.scene-buttons button {
-  padding:8px 10px;
-  font-size:11px;
-}
-
-.bottom-lab {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-  padding:14px;
-}
-
-.subpanel {
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:14px;
-}
-
-.subpanel h4 {
-  font-size:13px;
-  margin-bottom:12px;
-}
-
-.part {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:10px 0;
-  border-bottom:1px solid #1e2a3c;
-  font-size:12px;
-}
-
-.part:last-child { border-bottom:none; }
-
-.part button {
-  font-size:11px;
-  padding:7px 10px;
-}
-
-.part.on button {
-  border-color:var(--green);
-  color:var(--green);
-}
-
-.control {
-  margin:14px 0;
-}
-
-.control label {
-  display:flex;
-  justify-content:space-between;
-  font-size:12px;
-  margin-bottom:8px;
-}
-
-.control label span {
-  color:var(--green);
-}
-
-input[type=range] {
-  width:100%;
-  accent-color:var(--green);
-}
-
-.metrics {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px;
-}
-
-.metric {
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:12px;
-}
-
-.metric small {
-  color:var(--muted);
-  display:block;
-  margin-bottom:8px;
-  font-size:11px;
-}
-
-.metric strong {
-  color:var(--green);
-  font-size:19px;
-}
-
-.metric span {
-  font-size:11px;
-  color:var(--muted);
-}
-
-.full {
-  width:100%;
-  margin-top:12px;
-}
-
-.console {
-  background:#070c15;
-  border:1px solid var(--line);
-  border-radius:9px;
-  padding:12px;
-  font-size:11px;
-  color:#a7bdd7;
-  line-height:1.7;
-  margin-top:14px;
-  max-height:180px;
-  overflow:auto;
-}
-
-.console div { margin-bottom:5px; }
-
-.console .success { color:var(--green); }
-
-.section {
-  margin:0 24px 30px;
-  border:1px solid var(--line);
-  background:var(--panel);
-  padding:20px;
-  border-radius:14px;
-}
-
-.section h2 {
-  font-size:20px;
-  margin-bottom:12px;
-}
-
-.section p {
-  font-size:13px;
-  color:var(--muted);
-  line-height:1.7;
-}
-
-.blueprint {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-  gap:12px;
-  margin-top:18px;
-}
-
-.blueprint-card {
-  border:1px solid var(--line);
-  padding:15px;
-  border-radius:10px;
-}
-
-.blueprint-card h4 {
-  font-size:13px;
-  margin-bottom:8px;
-  color:var(--green);
-}
-
-.blueprint-card p {
-  font-size:12px;
-}
-
-footer {
-  text-align:center;
-  padding:25px;
-  color:var(--muted);
-  font-size:12px;
-  border-top:1px solid var(--line);
-}
-
-@media(max-width:1150px) {
-  .main {
-    grid-template-columns:240px minmax(0,1fr);
-  }
-  .right {
-    grid-column:1/-1;
-  }
-}
-
-@media(max-width:750px) {
-  header { padding:14px; }
-  .hero { padding:25px 14px; }
-  .fields { padding:10px 14px 20px; }
-  .main { grid-template-columns:1fr; padding:0 14px 25px; }
-  .right { grid-column:auto; }
-  .scene-wrap { height:360px; }
-  .bottom-lab { grid-template-columns:1fr; }
-  .section { margin:0 14px 25px; }
+@media(max-width:500px){
+ .container{padding:12px}
+ .metrics{grid-template-columns:1fr 1fr}
+ header{padding:12px}
+ .hero h1{font-size:24px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <div class="logo">
-    ASU.AI
-    <small>PHYSICS VIRTUAL UNIVERSE</small>
-  </div>
-
-  <div class="header-right">
-    <span class="status" id="systemStatus">● SYSTEM READY</span>
-    <button onclick="location.href='experiments.html'">← Back</button>
-  </div>
+  <div class="logo">ASU.AI <span>| PHYSICS LAB</span></div>
+  <a href="experiments.html">← Back to Experiments</a>
 </header>
 
-<div class="hero">
-  <h1>Physics <span>Engineering Universe</span></h1>
-  <p>
-    Build, test, analyze and improve physical systems inside
-    an interactive laboratory. Explore physics through engineering,
-    simulation and practical experimentation.
-  </p>
-</div>
+<div class="container">
 
-<div class="fields" id="fieldNav">
-  <button class="field active" data-field="Mechanics">⚙ Mechanics</button>
-  <button class="field" data-field="Electricity">⚡ Electricity</button>
-  <button class="field" data-field="Thermodynamics">♨ Thermodynamics</button>
-  <button class="field" data-field="Fluid Mechanics">🌊 Fluid Mechanics</button>
-  <button class="field" data-field="Optics">🔭 Optics</button>
-  <button class="field" data-field="Waves">〰 Waves</button>
-  <button class="field" data-field="Modern Physics">⚛ Modern Physics</button>
-  <button class="field" data-field="Astrophysics">🌌 Astrophysics</button>
-  <button class="field" data-field="Materials">🧱 Materials</button>
-</div>
+  <section class="hero">
+    <h1>Virtual Engineering Laboratory</h1>
+    <p>
+      Construct a virtual vehicle, configure its engineering parameters,
+      run a physics simulation and analyze its performance.
+    </p>
+    <br>
+    <span class="badge">3D WORKSPACE</span>
+    <span class="badge">LIVE SIMULATION</span>
+    <span class="badge">ENGINEERING MODE</span>
+  </section>
 
-<div class="main">
+  <div class="layout">
 
-<!-- PROJECT PANEL -->
+    <!-- COMPONENTS -->
+    <aside class="panel">
+      <h2>Engineering Workshop</h2>
+      <p style="color:#8fa5c0;font-size:13px;line-height:1.6">
+        Select components to construct your vehicle.
+      </p>
 
-<div class="panel">
-  <div class="panel-head">
-    <h3 id="projectTitle">Engineering Projects</h3>
-    <p>Select a project to enter its workspace.</p>
+      <h3>Component Library</h3>
+
+      <div class="partlist">
+
+        <div class="part">
+          <strong>🧱 Vehicle Chassis</strong>
+          <small>Main structural frame</small>
+          <button class="full active" disabled>Installed</button>
+        </div>
+
+        <div class="part">
+          <strong>⚙️ Electric Motor</strong>
+          <small>Motor drive assembly</small>
+          <button class="full" onclick="addPart('motor',this)">Install Motor</button>
+        </div>
+
+        <div class="part">
+          <strong>🔋 Battery Pack</strong>
+          <small>Electrical power source</small>
+          <button class="full" onclick="addPart('battery',this)">Install Battery</button>
+        </div>
+
+        <div class="part">
+          <strong>🛞 Wheel Assembly</strong>
+          <small>Four-wheel system</small>
+          <button class="full" onclick="addPart('wheels',this)">Install Wheels</button>
+        </div>
+
+        <div class="part">
+          <strong>🔩 Suspension</strong>
+          <small>Suspension visual assembly</small>
+          <button class="full" onclick="addPart('suspension',this)">Install Suspension</button>
+        </div>
+
+        <div class="part">
+          <strong>🌬️ Aerodynamic Spoiler</strong>
+          <small>Rear aerodynamic component</small>
+          <button class="full" onclick="addPart('spoiler',this)">Install Spoiler</button>
+        </div>
+
+      </div>
+
+      <h3>Engineering Parameters</h3>
+
+      <label>Vehicle mass: <span id="massVal">500</span> kg</label>
+      <input type="range" id="mass" min="100" max="2000" step="10" value="500">
+
+      <label>Motor power: <span id="powerVal">100</span> kW</label>
+      <input type="range" id="power" min="10" max="500" step="5" value="100">
+
+      <label>Drag coefficient: <span id="dragVal">0.30</span></label>
+      <input type="range" id="drag" min="0.05" max="1.5" step="0.01" value="0.30">
+
+      <label>Braking strength: <span id="brakeVal">80</span>%</label>
+      <input type="range" id="brake" min="10" max="100" step="5" value="80">
+
+      <label>Road condition</label>
+      <select id="road">
+        <option value="1">Dry road</option>
+        <option value="0.65">Wet road</option>
+        <option value="0.35">Low grip surface</option>
+      </select>
+
+      <h3>Build Status</h3>
+      <div id="buildStatus" style="font-size:13px;line-height:1.8;color:#9bb2cd">
+        Chassis installed
+      </div>
+
+      <br>
+      <button class="full danger" onclick="resetBuild()">Reset Vehicle Build</button>
+    </aside>
+
+    <!-- 3D LAB -->
+    <main>
+
+      <div class="workspace">
+        <div id="scene"></div>
+
+        <div class="overlay">
+          <b>ASU ENGINEERING SIMULATOR</b><br>
+          MODE: <span id="mode">BUILD</span><br>
+          SYSTEM: <span id="system">READY</span><br>
+          MODEL: ELECTRIC VEHICLE
+        </div>
+
+        <div class="overlay2">
+          <b style="color:#4ce3b2">3D WORKSPACE</b><br>
+          Mouse: Rotate view<br>
+          Scroll: Zoom
+        </div>
+      </div>
+
+      <div class="bottom-controls panel">
+        <button class="primary" id="runBtn" onclick="runSimulation()">▶ Run Simulation</button>
+        <button onclick="pauseSimulation()">⏸ Pause</button>
+        <button onclick="resetSimulation()">↺ Reset Test</button>
+        <button onclick="toggleView()">🔄 Change View</button>
+      </div>
+
+      <div class="metrics">
+
+        <div class="metric">
+          <small>Speed</small>
+          <strong id="speed">0.0</strong>
+          <span>km/h</span>
+        </div>
+
+        <div class="metric">
+          <small>Acceleration</small>
+          <strong id="accel">0.00</strong>
+          <span>m/s²</span>
+        </div>
+
+        <div class="metric">
+          <small>Distance</small>
+          <strong id="distance">0.0</strong>
+          <span>meters</span>
+        </div>
+
+        <div class="metric">
+          <small>Elapsed time</small>
+          <strong id="elapsed">0.0</strong>
+          <span>seconds</span>
+        </div>
+
+      </div>
+
+      <div class="bottomgrid">
+
+        <div class="panel">
+          <h2>Performance Data</h2>
+          <canvas id="graph"></canvas>
+          <p style="font-size:12px;color:#8097b5">
+            Speed vs simulation time
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>Laboratory Console</h2>
+          <div id="log">
+            <div>Laboratory initialized.</div>
+            <div>3D workspace loaded.</div>
+            <div>Chassis ready for construction.</div>
+            <div>Waiting for simulation.</div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
   </div>
-
-  <div class="projects" id="projects"></div>
-</div>
-
-<!-- 3D WORKSPACE -->
-
-<div class="panel lab">
-
-  <div class="lab-top">
-    <div>
-      <h3 id="labTitle">Vehicle Engineering Lab</h3>
-      <small id="labSubtitle">Interactive vehicle assembly</small>
-    </div>
-
-    <span class="status" id="labState">ASSEMBLY MODE</span>
-  </div>
-
-  <div class="scene-wrap">
-    <canvas id="scene"></canvas>
-
-    <div class="scene-buttons">
-      <button id="rotateBtn">Rotate View</button>
-      <button id="resetView">Reset View</button>
-    </div>
-
-    <div class="scene-hint">
-      Drag to rotate • Scroll to zoom
-    </div>
-  </div>
-
-  <div class="bottom-lab">
-
-    <div class="subpanel">
-      <h4>Assembly Components</h4>
-
-      <div id="parts"></div>
-
-      <button class="full" id="buildBtn">
-        Assemble Vehicle
-      </button>
-
-      <button class="full" id="resetBuild">
-        Reset Assembly
-      </button>
-    </div>
-
-    <div class="subpanel">
-      <h4>Simulation Parameters</h4>
-
-      <div class="control">
-        <label>Motor Power <span id="powerValue">500 W</span></label>
-        <input id="power" type="range" min="100" max="2000" step="50" value="500">
-      </div>
-
-      <div class="control">
-        <label>Vehicle Mass <span id="massValue">800 kg</span></label>
-        <input id="mass" type="range" min="200" max="2500" step="50" value="800">
-      </div>
-
-      <div class="control">
-        <label>Surface Friction <span id="frictionValue">0.70</span></label>
-        <input id="friction" type="range" min="0.1" max="1.5" step="0.05" value="0.7">
-      </div>
-
-      <div class="control">
-        <label>Throttle <span id="throttleValue">0%</span></label>
-        <input id="throttle" type="range" min="0" max="100" step="1" value="0">
-      </div>
-
-      <button class="full" id="runSimulation">
-        ▶ Run Simulation
-      </button>
-
-      <button class="full" id="stopSimulation">
-        ■ Stop Simulation
-      </button>
-
-      <button class="full" id="testBtn">
-        ⚡ Test System
-      </button>
-    </div>
-
-  </div>
-</div>
-
-<!-- METRICS PANEL -->
-
-<div class="panel right">
-  <div class="panel-head">
-    <h3>Engineering Telemetry</h3>
-    <p>Live simulated measurements</p>
-  </div>
-
-  <div style="padding:14px">
-
-    <div class="metrics">
-      <div class="metric">
-        <small>Speed</small>
-        <strong id="speed">0.0</strong>
-        <span>km/h</span>
-      </div>
-
-      <div class="metric">
-        <small>Acceleration</small>
-        <strong id="acceleration">0.00</strong>
-        <span>m/s²</span>
-      </div>
-
-      <div class="metric">
-        <small>Power</small>
-        <strong id="powerRead">0</strong>
-        <span>W</span>
-      </div>
-
-      <div class="metric">
-        <small>Energy</small>
-        <strong id="energy">0</strong>
-        <span>kJ</span>
-      </div>
-
-      <div class="metric">
-        <small>Distance</small>
-        <strong id="distance">0.0</strong>
-        <span>m</span>
-      </div>
-
-      <div class="metric">
-        <small>Simulation Time</small>
-        <strong id="time">0.0</strong>
-        <span>s</span>
-      </div>
-    </div>
-
-    <div class="console" id="console">
-      <div>ASU.AI Physics System</div>
-      <div>3D environment initialization...</div>
-      <div class="success">Workspace ready.</div>
-    </div>
-
-    <button class="full" id="saveBtn">
-      Save Experiment Report
-    </button>
-
-  </div>
-</div>
-
-</div>
-
-<!-- PROJECT ARCHITECTURE -->
-
-<div class="section">
-  <h2 id="architectureTitle">Vehicle Engineering Blueprint</h2>
-
-  <p id="architectureText">
-    Build a vehicle from components, adjust its physical properties,
-    test its motion and analyze its performance.
-  </p>
-
-  <div class="blueprint" id="blueprint"></div>
 </div>
 
 <footer>
-  ASU.AI — AI Science Universe | Physics Virtual Laboratory
+  ASU.AI — AI Science Universe | Virtual Physics & Engineering Laboratory
 </footer>
 
+<!-- 3D LIBRARIES -->
 <script type="module">
-
 import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
 
-/* ====================================
-   PROJECT DATABASE
-==================================== */
+import { OrbitControls } from
+'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js';
 
-const database = {
-
-  Mechanics: [
-    ["Build a Car","Vehicle construction and motion","ACTIVE"],
-    ["Build a Robot","Mechanical structures and motion","PLANNED"],
-    ["Gear Systems","Gear ratios and torque","PLANNED"],
-    ["Pendulum Lab","Oscillation and gravity","PLANNED"],
-    ["Bridge Builder","Force and structural mechanics","PLANNED"],
-    ["Engine Lab","Engine mechanism and energy","PLANNED"],
-    ["Projectile Motion","Trajectory and motion","PLANNED"],
-    ["Collision Lab","Momentum and impact","PLANNED"]
-  ],
-
-  Electricity: [
-    ["Build an Electric Motor","Motor construction and operation","PLANNED"],
-    ["Circuit Builder","Electrical circuit construction","PLANNED"],
-    ["Battery Lab","Battery characteristics","PLANNED"],
-    ["Generator Lab","Electromagnetic induction","PLANNED"],
-    ["Electromagnet","Magnetic field experiments","PLANNED"],
-    ["Power System","Electrical power networks","PLANNED"]
-  ],
-
-  Thermodynamics: [
-    ["Heat Engine","Heat to mechanical energy","PLANNED"],
-    ["Refrigerator","Cooling cycle","PLANNED"],
-    ["Steam System","Pressure and temperature","PLANNED"],
-    ["Thermal Conduction","Heat transfer","PLANNED"],
-    ["Solar Thermal","Solar energy","PLANNED"]
-  ],
-
-  "Fluid Mechanics": [
-    ["Hydraulic Machine","Pressure and hydraulic systems","PLANNED"],
-    ["Water Pump","Flow and pumping","PLANNED"],
-    ["Wind Turbine","Fluid and energy","PLANNED"],
-    ["Aircraft Wing","Aerodynamic forces","PLANNED"],
-    ["Pipe Flow","Fluid flow","PLANNED"]
-  ],
-
-  Optics: [
-    ["Build a Telescope","Optical assembly","PLANNED"],
-    ["Microscope Lab","Lens combinations","PLANNED"],
-    ["Lens Laboratory","Focal length experiments","PLANNED"],
-    ["Laser Lab","Light propagation","PLANNED"],
-    ["Optical Instruments","Optical engineering","PLANNED"]
-  ],
-
-  Waves: [
-    ["Sound Laboratory","Sound and resonance","PLANNED"],
-    ["Wave Generator","Wave propagation","PLANNED"],
-    ["Speaker Builder","Acoustic systems","PLANNED"],
-    ["Resonance Lab","Oscillation and resonance","PLANNED"]
-  ],
-
-  "Modern Physics": [
-    ["Atomic Model","Atomic structure","PLANNED"],
-    ["Quantum Laboratory","Quantum concepts","PLANNED"],
-    ["Electron Experiment","Electron behavior","PLANNED"],
-    ["Radiation Lab","Radiation physics","PLANNED"]
-  ],
-
-  Astrophysics: [
-    ["Solar System Builder","Planetary orbits","PLANNED"],
-    ["Rocket Lab","Rocket physics","PLANNED"],
-    ["Orbital Laboratory","Gravity and orbit","PLANNED"],
-    ["Star Simulator","Stellar physics","PLANNED"]
-  ],
-
-  Materials: [
-    ["Stress Testing","Material strength","PLANNED"],
-    ["Beam Builder","Structural mechanics","PLANNED"],
-    ["Material Lab","Material properties","PLANNED"],
-    ["Fracture Laboratory","Failure and fracture","PLANNED"]
-  ]
-
-};
-
-/* ====================================
-   COMPONENTS
-==================================== */
-
-const componentDB = {
-
-  chassis: {
-    name:"Vehicle Chassis",
-    required:true
-  },
-
-  wheels: {
-    name:"Four Wheels",
-    required:false
-  },
-
-  motor: {
-    name:"Electric Motor",
-    required:false
-  },
-
-  battery: {
-    name:"Battery Pack",
-    required:false
-  },
-
-  suspension: {
-    name:"Suspension",
-    required:false
-  },
-
-  body: {
-    name:"Vehicle Body",
-    required:false
-  }
-};
-
-const assembly = {
-  chassis:true,
-  wheels:true,
-  motor:true,
-  battery:true,
-  suspension:false,
-  body:false
-};
-
-/* ====================================
-   THREE.JS SCENE
-==================================== */
-
-const canvas = document.getElementById("scene");
+const host = document.getElementById('scene');
 
 const scene = new THREE.Scene();
-
-scene.background = new THREE.Color("#08101c");
-
-scene.fog = new THREE.Fog("#08101c",15,45);
+scene.background = new THREE.Color(0x050914);
+scene.fog = new THREE.Fog(0x050914, 25, 100);
 
 const camera = new THREE.PerspectiveCamera(
-  45,
-  1,
-  0.1,
-  100
+  45, host.clientWidth/host.clientHeight, 0.1, 500
 );
+camera.position.set(9,7,11);
 
-camera.position.set(8,6,9);
-
-const renderer = new THREE.WebGLRenderer({
-  canvas,
-  antialias:true
-});
-
-renderer.setPixelRatio(
-  Math.min(window.devicePixelRatio,2)
-);
-
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(host.clientWidth,host.clientHeight);
 renderer.shadowMap.enabled=true;
-
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
 
-renderer.outputColorSpace=THREE.SRGBColorSpace;
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.target.set(0,0.8,0);
+controls.maxPolarAngle=Math.PI*0.49;
 
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
+scene.add(new THREE.HemisphereLight(0x8bbdff,0x12121d,2));
 
-renderer.toneMappingExposure=1.15;
-
-const ambient = new THREE.HemisphereLight(
-  0xb8d7ff,
-  0x18202c,
-  2
-);
-
-scene.add(ambient);
-
-const light = new THREE.DirectionalLight(
-  0xffffff,
-  3
-);
-
-light.position.set(5,10,6);
-
+const light = new THREE.DirectionalLight(0xffffff,3);
+light.position.set(8,12,6);
 light.castShadow=true;
-
 scene.add(light);
+
+const blueLight = new THREE.PointLight(0x22aaff,30,25);
+blueLight.position.set(-5,3,4);
+scene.add(blueLight);
 
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(200,200),
-  new THREE.MeshStandardMaterial({
-    color:"#101927",
-    roughness:0.85
-  })
+  new THREE.MeshStandardMaterial({color:0x080e19,roughness:0.9})
 );
-
 floor.rotation.x=-Math.PI/2;
-
-floor.position.y=-0.12;
-
+floor.position.y=-0.05;
 floor.receiveShadow=true;
-
 scene.add(floor);
 
-const grid = new THREE.GridHelper(
-  200,
-  100,
-  "#345270",
-  "#1c2c41"
-);
-
-grid.position.y=0;
-
+const grid = new THREE.GridHelper(100,100,0x18436b,0x10253c);
+grid.position.y=0.01;
 scene.add(grid);
 
-/* ====================================
-   VEHICLE MODEL
-==================================== */
+const vehicle = new THREE.Group();
+scene.add(vehicle);
 
-const car = new THREE.Group();
-
-scene.add(car);
-
-const materials = {
-
-  chassis:new THREE.MeshStandardMaterial({
-    color:"#54aaff",
-    metalness:0.65,
-    roughness:0.35
-  }),
-
-  body:new THREE.MeshStandardMaterial({
-    color:"#16dca0",
-    metalness:0.5,
-    roughness:0.3
-  }),
-
-  wheel:new THREE.MeshStandardMaterial({
-    color:"#161b25",
-    roughness:0.85
-  }),
-
-  rim:new THREE.MeshStandardMaterial({
-    color:"#91a9c8",
-    metalness:0.8,
-    roughness:0.3
-  }),
-
-  motor:new THREE.MeshStandardMaterial({
-    color:"#f59e0b",
-    metalness:0.7,
-    roughness:0.35
-  }),
-
-  battery:new THREE.MeshStandardMaterial({
-    color:"#c084fc",
-    metalness:0.5,
-    roughness:0.35
-  }),
-
-  suspension:new THREE.MeshStandardMaterial({
-    color:"#e5e7eb",
-    metalness:0.9,
-    roughness:0.25
-  })
+const parts = {
+  motor:false,
+  battery:false,
+  wheels:false,
+  suspension:false,
+  spoiler:false
 };
 
-const wheels=[];
-
-function box(parent,w,h,d,mat,x,y,z){
-
-  const mesh=new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,d),
-    mat
-  );
-
-  mesh.position.set(x,y,z);
-
-  mesh.castShadow=true;
-
-  mesh.receiveShadow=true;
-
-  parent.add(mesh);
-
-  return mesh;
-}
-
-function cylinder(parent,radius,width,mat,x,y,z){
-
-  const mesh=new THREE.Mesh(
-    new THREE.CylinderGeometry(
-      radius,
-      radius,
-      width,
-      32
-    ),
-    mat
-  );
-
-  mesh.rotation.z=Math.PI/2;
-
-  mesh.position.set(x,y,z);
-
-  mesh.castShadow=true;
-
-  mesh.receiveShadow=true;
-
-  parent.add(mesh);
-
-  return mesh;
-}
-
-function makeWheel(x,z){
-
-  const wheel=new THREE.Group();
-
-  wheel.position.set(x,0.45,z);
-
-  car.add(wheel);
-
-  const tire=cylinder(
-    wheel,
-    0.42,
-    0.26,
-    materials.wheel,
-    0,0,0
-  );
-
-  const rim=cylinder(
-    wheel,
-    0.23,
-    0.28,
-    materials.rim,
-    0,0,0
-  );
-
-  wheels.push(wheel);
-
-  return wheel;
-}
-
-function buildCar(){
-
-  car.clear();
-
-  wheels.length=0;
-
-  // Main chassis
-
-  box(
-    car,
-    3.5,
-    0.35,
-    1.7,
-    materials.chassis,
-    0,
-    0.65,
-    0
-  );
-
-  // Four wheels
-
-  if(assembly.wheels){
-
-    makeWheel(-1.1,0.95);
-
-    makeWheel(1.1,0.95);
-
-    makeWheel(-1.1,-0.95);
-
-    makeWheel(1.1,-0.95);
-
-  }
-
-  // Motor
-
-  if(assembly.motor){
-
-    box(
-      car,
-      0.8,
-      0.6,
-      0.7,
-      materials.motor,
-      -0.9,
-      1.15,
-      0
-    );
-
-  }
-
-  // Battery
-
-  if(assembly.battery){
-
-    box(
-      car,
-      0.9,
-      0.55,
-      0.65,
-      materials.battery,
-      0.65,
-      1.1,
-      0
-    );
-
-  }
-
-  // Suspension
-
-  if(assembly.suspension){
-
-    for(let x of [-1.1,1.1]){
-
-      for(let z of [-0.95,0.95]){
-
-        const spring=new THREE.Mesh(
-          new THREE.CylinderGeometry(
-            0.07,
-            0.07,
-            0.5,
-            12
-          ),
-          materials.suspension
-        );
-
-        spring.position.set(x,0.75,z);
-
-        spring.castShadow=true;
-
-        car.add(spring);
-
-      }
-
-    }
-
-  }
-
-  // Body
-
-  if(assembly.body){
-
-    box(
-      car,
-      2.4,
-      0.65,
-      1.5,
-      materials.body,
-      0.2,
-      1.45,
-      0
-    );
-
-    box(
-      car,
-      1.2,
-      0.45,
-      1.2,
-      materials.chassis,
-      0.5,
-      1.95,
-      0
-    );
-
-  }
-
-  car.position.set(0,0,0);
-
-  updateConsole("Vehicle assembly updated.");
-
-}
-
-/* ====================================
-   CAMERA CONTROLS
-==================================== */
-
-let orbit={
-  theta:0.7,
-  phi:1.1,
-  radius:12
-};
-
-function updateCamera(){
-
-  orbit.phi=Math.max(
-    0.2,
-    Math.min(2.8,orbit.phi)
-  );
-
-  camera.position.set(
-
-    orbit.radius*
-    Math.sin(orbit.phi)*
-    Math.sin(orbit.theta),
-
-    orbit.radius*
-    Math.cos(orbit.phi),
-
-    orbit.radius*
-    Math.sin(orbit.phi)*
-    Math.cos(orbit.theta)
-
-  );
-
-  camera.lookAt(0,1,0);
-
-}
-
-updateCamera();
-
-let dragging=false;
-
-let px=0,py=0;
-
-canvas.addEventListener("pointerdown",e=>{
-
-  dragging=true;
-
-  px=e.clientX;
-
-  py=e.clientY;
-
-  canvas.setPointerCapture(e.pointerId);
-
-});
-
-canvas.addEventListener("pointerup",()=>{
-
-  dragging=false;
-
-});
-
-canvas.addEventListener("pointermove",e=>{
-
-  if(!dragging)return;
-
-  orbit.theta-=(e.clientX-px)*0.008;
-
-  orbit.phi+=(e.clientY-py)*0.008;
-
-  px=e.clientX;
-
-  py=e.clientY;
-
-  updateCamera();
-
-});
-
-canvas.addEventListener("wheel",e=>{
-
-  orbit.radius=Math.max(
-    4,
-    Math.min(25,orbit.radius+e.deltaY*0.01)
-  );
-
-  updateCamera();
-
-},{passive:true});
-
-document.getElementById("resetView")
-.addEventListener("click",()=>{
-
-  orbit={
-    theta:0.7,
-    phi:1.1,
-    radius:12
-  };
-
-  updateCamera();
-
-});
-
-document.getElementById("rotateBtn")
-.addEventListener("click",()=>{
-
-  orbit.theta+=Math.PI/4;
-
-  updateCamera();
-
-});
-
-/* ====================================
-   RESIZE
-==================================== */
-
-function resize(){
-
-  const rect=canvas.getBoundingClientRect();
-
-  if(rect.width===0||rect.height===0)return;
-
-  renderer.setSize(
-    rect.width,
-    rect.height,
-    false
-  );
-
-  camera.aspect=rect.width/rect.height;
-
-  camera.updateProjectionMatrix();
-
-}
-
-window.addEventListener("resize",resize);
-
-resize();
-
-/* ====================================
-   COMPONENT UI
-==================================== */
-
-function renderParts(){
-
-  const root=document.getElementById("parts");
-
-  root.innerHTML="";
-
-  for(const key in componentDB){
-
-    const item=componentDB[key];
-
-    const div=document.createElement("div");
-
-    div.className="part "+(
-      assembly[key]?"on":""
-    );
-
-    div.innerHTML=`
-
-      <span>${item.name}</span>
-
-      <button>
-        ${item.required?"Installed":assembly[key]?"Remove":"Add"}
-      </button>
-
-    `;
-
-    const btn=div.querySelector("button");
-
-    if(item.required){
-
-      btn.disabled=true;
-
-    }else{
-
-      btn.addEventListener("click",()=>{
-
-        assembly[key]=!assembly[key];
-
-        renderParts();
-
-        buildCar();
-
-      });
-
-    }
-
-    root.appendChild(div);
-
-  }
-
-}
-
-renderParts();
-
-buildCar();
-
-/* ====================================
-   FIELD AND PROJECT NAVIGATION
-==================================== */
-
-let currentField="Mechanics";
-
-let currentProject="Build a Car";
-
-function renderProjects(field){
-
-  const root=document.getElementById("projects");
-
-  root.innerHTML="";
-
-  const list=database[field]||[];
-
-  document.getElementById("projectTitle")
-  .textContent=field+" Projects";
-
-  list.forEach((item,index)=>{
-
-    const div=document.createElement("div");
-
-    div.className="project";
-
-    if(field==="Mechanics"&&index===0){
-
-      div.classList.add("active");
-
-    }
-
-    div.innerHTML=`
-
-      <h4>${item[0]}</h4>
-
-      <p>${item[1]}</p>
-
-      <span class="tag">${item[2]}</span>
-
-    `;
-
-    div.addEventListener("click",()=>{
-
-      document.querySelectorAll(".project")
-      .forEach(p=>p.classList.remove("active"));
-
-      div.classList.add("active");
-
-      selectProject(field,item[0]);
-
-    });
-
-    root.appendChild(div);
-
-  });
-
-}
-
-function selectProject(field,name){
-
-  currentField=field;
-
-  currentProject=name;
-
-  document.getElementById("labTitle")
-  .textContent=name+" Laboratory";
-
-  document.getElementById("architectureTitle")
-  .textContent=name+" Blueprint";
-
-  if(field==="Mechanics"&&name==="Build a Car"){
-
-    document.getElementById("labSubtitle")
-    .textContent="Interactive vehicle assembly and motion simulation";
-
-    document.getElementById("labState")
-    .textContent="ASSEMBLY MODE";
-
-    document.getElementById("architectureText")
-    .textContent="Assemble a vehicle, configure its components and parameters, and run a simplified motion simulation.";
-
-    renderBlueprint([
-
-      ["Chassis","Vehicle structural base."],
-
-      ["Wheels","Rolling components."],
-
-      ["Motor","Drive power source."],
-
-      ["Battery","Energy supply."],
-
-      ["Suspension","Vehicle suspension assembly."],
-
-      ["Body","Body structure."]
-    ]);
-
-    buildCar();
-
-    document.getElementById("systemStatus")
-    .textContent="● VEHICLE LAB ACTIVE";
-
-    return;
-
-  }
-
-  document.getElementById("labSubtitle")
-  .textContent="Project preview — simulation module not yet implemented";
-
-  document.getElementById("labState")
-  .textContent="MODULE PREVIEW";
-
-  document.getElementById("architectureText")
-  .textContent="This project is registered in the ASU.AI Physics project library. Its interactive 3D model, apparatus, experimental procedures and physics calculations will be developed as an individual simulation module.";
-
-  renderBlueprint([
-
-    ["Project","Registered in the project library."],
-
-    ["Simulation","Dedicated simulation module pending."],
-
-    ["Equipment","Equipment definition pending."],
-
-    ["Experiments","Experiment procedures pending."]
-
-  ]);
-
-  document.getElementById("systemStatus")
-  .textContent="● PROJECT PREVIEW";
-
-}
-
-function renderBlueprint(items){
-
-  const root=document.getElementById("blueprint");
-
-  root.innerHTML="";
-
-  items.forEach(item=>{
-
-    const div=document.createElement("div");
-
-    div.className="blueprint-card";
-
-    div.innerHTML=`
-
-      <h4>${item[0]}</h4>
-
-      <p>${item[1]}</p>
-
-    `;
-
-    root.appendChild(div);
-
-  });
-
-}
-
-document.querySelectorAll(".field")
-.forEach(btn=>{
-
-  btn.addEventListener("click",()=>{
-
-    document.querySelectorAll(".field")
-    .forEach(f=>f.classList.remove("active"));
-
-    btn.classList.add("active");
-
-    currentField=btn.dataset.field;
-
-    renderProjects(currentField);
-
-    selectProject(
-      currentField,
-      database[currentField][0][0]
-    );
-
-  });
-
-});
-
-renderProjects("Mechanics");
-
-selectProject("Mechanics","Build a Car");
-
-renderBlueprint([
-
-  ["Chassis","Vehicle structural base."],
-
-  ["Wheels","Rolling components."],
-
-  ["Motor","Drive power source."],
-
-  ["Battery","Energy supply."],
-
-  ["Suspension","Vehicle suspension assembly."],
-
-  ["Body","Body structure."]
-
-]);
-
-/* ====================================
-   VEHICLE PARAMETERS
-==================================== */
-
-const powerSlider=document.getElementById("power");
-
-const massSlider=document.getElementById("mass");
-
-const frictionSlider=document.getElementById("friction");
-
-const throttleSlider=document.getElementById("throttle");
-
-powerSlider.addEventListener("input",()=>{
-
-  document.getElementById("powerValue")
-  .textContent=powerSlider.value+" W";
-
-});
-
-massSlider.addEventListener("input",()=>{
-
-  document.getElementById("massValue")
-  .textContent=massSlider.value+" kg";
-
-});
-
-frictionSlider.addEventListener("input",()=>{
-
-  document.getElementById("frictionValue")
-  .textContent=Number(frictionSlider.value).toFixed(2);
-
-});
-
-throttleSlider.addEventListener("input",()=>{
-
-  document.getElementById("throttleValue")
-  .textContent=throttleSlider.value+"%";
-
-});
-
-/* ====================================
-   SIMULATION ENGINE
-==================================== */
-
-let sim={
-
-  running:false,
-
-  speed:0,
-
-  acceleration:0,
-
-  distance:0,
-
-  time:0,
-
-  energy:0
-
-};
-
+const wheelMeshes=[];
+const wheelRadius=0.45;
+let running=false;
+let elapsed=0;
+let velocity=0;
+let distance=0;
+let lastAccel=0;
+let graphData=[];
 let lastFrame=performance.now();
 
-function resetSim(){
+const material = (color,metal=0.4,rough=0.5) =>
+ new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough});
 
-  sim={
+function box(parent,x,y,z,sx,sy,sz,color){
+  const mesh=new THREE.Mesh(
+    new THREE.BoxGeometry(sx,sy,sz),material(color)
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  parent.add(mesh);
+  return mesh;
+}
 
-    running:false,
+function cylinder(parent,x,y,z,r1,r2,h,color,rotationX=0){
+  const mesh=new THREE.Mesh(
+    new THREE.CylinderGeometry(r1,r2,h,32),
+    material(color,0.7,0.35)
+  );
+  mesh.position.set(x,y,z);
+  mesh.rotation.x=rotationX;
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  parent.add(mesh);
+  return mesh;
+}
 
-    speed:0,
+function buildVehicle(){
+  while(vehicle.children.length){
+    const c=vehicle.children.pop();
+    c.geometry?.dispose();
+    if(c.material){
+      if(Array.isArray(c.material))c.material.forEach(m=>m.dispose());
+      else c.material.dispose();
+    }
+  }
+  wheelMeshes.length=0;
 
-    acceleration:0,
+  // Main chassis
+  box(vehicle,0,0.75,0,4.2,0.35,2,0x1762a5);
 
-    distance:0,
+  // Body
+  box(vehicle,0,1.15,0,3.6,0.65,1.85,0x1677b8);
 
-    time:0,
+  // Cabin
+  box(vehicle,0.1,1.72,0,1.8,0.8,1.55,0x163c64);
 
-    energy:0
+  // Roof
+  box(vehicle,0.1,2.12,0,1.65,0.12,1.5,0x33a4d6);
 
-  };
+  // Front nose
+  box(vehicle,2,1.0,0,0.35,0.4,1.6,0x42c6ed);
 
-  car.position.x=0;
+  // Basic wheels
+  const wheelPositions=[
+    [-1.45,0.45,1.12],
+    [1.45,0.45,1.12],
+    [-1.45,0.45,-1.12],
+    [1.45,0.45,-1.12]
+  ];
 
-  car.position.z=0;
+  wheelPositions.forEach(([x,y,z])=>{
+    const wheel=new THREE.Mesh(
+      new THREE.CylinderGeometry(wheelRadius,wheelRadius,0.32,32),
+      material(0x141820,0.2,0.85)
+    );
+    wheel.position.set(x,y,z);
+    wheel.rotation.x=Math.PI/2;
+    wheel.castShadow=true;
+    vehicle.add(wheel);
+    wheelMeshes.push(wheel);
 
-  wheels.forEach(w=>w.rotation.x=0);
+    cylinder(vehicle,x,y,z,0.24,0.24,0.34,0x9bb5ce,Math.PI/2);
+  });
 
-  updateMetrics();
+  if(parts.motor){
+    box(vehicle,-0.9,0.75,0,0.75,0.45,0.85,0xe69c36);
+    box(vehicle,-0.9,1.0,0,0.6,0.12,0.65,0xffcf6e);
+  }
 
+  if(parts.battery){
+    box(vehicle,-0.1,0.52,0,1.6,0.18,1.3,0x28b579);
+    for(let i=0;i<5;i++){
+      box(vehicle,-0.7+i*0.3,0.64,0,0.22,0.08,0.9,0x8be8b9);
+    }
+  }
+
+  if(parts.suspension){
+    wheelPositions.forEach(([x,y,z])=>{
+      cylinder(vehicle,x*0.8,0.72,z*0.8,0.09,0.09,0.6,0xe1b54c);
+    });
+  }
+
+  if(parts.spoiler){
+    box(vehicle,-2.05,1.7,0,0.12,0.7,0.12,0xd8e4ef);
+    box(vehicle,-2.35,2.05,0,0.5,0.15,2.2,0xe14b62);
+  }
+
+  // Headlights
+  box(vehicle,2.18,1.1,0.7,0.12,0.2,0.35,0xffffff);
+  box(vehicle,2.18,1.1,-0.7,0.12,0.2,0.35,0xffffff);
+
+  // Wheels and visual placement
+  vehicle.position.y=0;
+}
+
+buildVehicle();
+
+function updatePartsStatus(){
+  let list=['Chassis'];
+  Object.entries(parts).forEach(([key,value])=>{
+    if(value)list.push(key.charAt(0).toUpperCase()+key.slice(1));
+  });
+  document.getElementById('buildStatus').innerHTML=list.join('<br>');
+}
+
+window.addPart=function(part,button){
+  if(parts[part]){
+    addLog(part+' already installed.');
+    return;
+  }
+  parts[part]=true;
+  buildVehicle();
+  button.innerText='Installed';
+  button.classList.add('active');
+  button.disabled=true;
+  updatePartsStatus();
+  addLog(part+' installed.');
+};
+
+window.resetBuild=function(){
+  Object.keys(parts).forEach(k=>parts[k]=false);
+  document.querySelectorAll('.part button').forEach((b,i)=>{
+    if(i===0)return;
+    b.innerText=b.parentElement.querySelector('strong').innerText.replace(/^[^\s]+\s/,'');
+    b.classList.remove('active');
+    b.disabled=false;
+  });
+  buildVehicle();
+  updatePartsStatus();
+  resetSimulation();
+  addLog('Vehicle assembly reset.');
+};
+
+window.runSimulation=function(){
+  if(!parts.motor){
+    addLog('Warning: install an electric motor before running the test.');
+    return;
+  }
+  if(!parts.battery){
+    addLog('Warning: install a battery pack for the electric vehicle.');
+    return;
+  }
+  running=true;
+  document.getElementById('mode').innerText='SIMULATION';
+  document.getElementById('system').innerText='RUNNING';
+  addLog('Simulation started.');
+};
+
+window.pauseSimulation=function(){
+  running=false;
+  document.getElementById('system').innerText='PAUSED';
+  addLog('Simulation paused.');
+};
+
+window.resetSimulation=function(){
+  running=false;
+  elapsed=0;
+  velocity=0;
+  distance=0;
+  lastAccel=0;
+  graphData=[];
+  vehicle.position.x=0;
+  vehicle.rotation.y=0;
+  wheelMeshes.forEach(w=>w.rotation.z=0);
+
+  document.getElementById('speed').innerText='0.0';
+  document.getElementById('accel').innerText='0.00';
+  document.getElementById('distance').innerText='0.0';
+  document.getElementById('elapsed').innerText='0.0';
+  document.getElementById('system').innerText='READY';
+  document.getElementById('mode').innerText='BUILD';
+  drawGraph();
+  addLog('Test reset.');
+};
+
+window.toggleView=function(){
+  if(camera.position.y>5){
+    camera.position.set(0,4,12);
+  }else{
+    camera.position.set(0,12,0.01);
+  }
+  controls.update();
+};
+
+function addLog(message){
+  const log=document.getElementById('log');
+  const div=document.createElement('div');
+  div.innerText=new Date().toLocaleTimeString()+' — '+message;
+  log.appendChild(div);
+  log.scrollTop=log.scrollHeight;
+}
+
+const mass=document.getElementById('mass');
+const power=document.getElementById('power');
+const drag=document.getElementById('drag');
+const brake=document.getElementById('brake');
+
+mass.oninput=()=>document.getElementById('massVal').innerText=mass.value;
+power.oninput=()=>document.getElementById('powerVal').innerText=power.value;
+drag.oninput=()=>document.getElementById('dragVal').innerText=Number(drag.value).toFixed(2);
+brake.oninput=()=>document.getElementById('brakeVal').innerText=brake.value;
+
+function simulate(dt){
+  const m=Number(mass.value);
+  const p=Number(power.value)*1000;
+  const cd=Number(drag.value);
+  const grip=Number(document.getElementById('road').value);
+  const braking=Number(brake.value)/100;
+
+  // Simplified motor force model
+  const motorForce=p/Math.max(velocity,5);
+  const maxForce=Math.min(motorForce,p/5);
+  const force=maxForce*0.65;
+
+  const airDensity=1.225;
+  const area=2.2;
+  const dragForce=0.5*airDensity*cd*area*velocity*velocity;
+
+  const rollingForce=m*9.81*0.015;
+  const tractionLimit=m*9.81*grip*0.7;
+
+  const availableForce=Math.min(force,tractionLimit);
+  const netForce=availableForce-dragForce-rollingForce;
+
+  lastAccel=netForce/m;
+  velocity+=lastAccel*dt;
+
+  if(velocity<0)velocity=0;
+
+  distance+=velocity*dt;
+  elapsed+=dt;
+
+  vehicle.position.x=distance%60-30;
+
+  wheelMeshes.forEach(w=>{
+    w.rotation.z-=velocity*dt/wheelRadius;
+  });
+
+  graphData.push({t:elapsed,v:velocity});
+  if(graphData.length>500)graphData.shift();
+
+  // Brake handling: when brake applied, slow down
+  if(braking>0.05 && running){
+    const decel=9.81*braking*grip;
+    if(velocity>0){
+      velocity=Math.max(0,velocity-decel*dt*0.15);
+    }
+  }
 }
 
 function updateMetrics(){
-
-  document.getElementById("speed")
-  .textContent=(sim.speed*3.6).toFixed(1);
-
-  document.getElementById("acceleration")
-  .textContent=sim.acceleration.toFixed(2);
-
-  document.getElementById("powerRead")
-  .textContent=Math.round(
-    Number(powerSlider.value)*
-    Number(throttleSlider.value)/100
-  );
-
-  document.getElementById("energy")
-  .textContent=(sim.energy/1000).toFixed(2);
-
-  document.getElementById("distance")
-  .textContent=sim.distance.toFixed(1);
-
-  document.getElementById("time")
-  .textContent=sim.time.toFixed(1);
-
+  document.getElementById('speed').innerText=(velocity*3.6).toFixed(1);
+  document.getElementById('accel').innerText=lastAccel.toFixed(2);
+  document.getElementById('distance').innerText=distance.toFixed(1);
+  document.getElementById('elapsed').innerText=elapsed.toFixed(1);
 }
 
-function simulationStep(dt){
+function drawGraph(){
+  const canvas=document.getElementById('graph');
+  const ctx=canvas.getContext('2d');
+  const width=canvas.clientWidth;
+  const height=canvas.clientHeight;
+  canvas.width=width*devicePixelRatio;
+  canvas.height=height*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
 
-  const mass=Number(massSlider.value);
+  ctx.clearRect(0,0,width,height);
 
-  const power=Number(powerSlider.value);
-
-  const throttle=Number(throttleSlider.value)/100;
-
-  const friction=Number(frictionSlider.value);
-
-  if(!assembly.chassis||!assembly.wheels||
-     !assembly.motor||!assembly.battery){
-
-    sim.acceleration=0;
-
-    sim.speed=0;
-
-    updateMetrics();
-
-    return;
-
+  // Grid
+  ctx.strokeStyle='#1b2c45';
+  ctx.lineWidth=1;
+  for(let i=0;i<5;i++){
+    const y=i*height/4;
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(width,y);
+    ctx.stroke();
   }
 
-  const availablePower=power*throttle;
+  if(graphData.length<2)return;
 
-  const maxSpeed=25;
+  const maxV=Math.max(10,...graphData.map(d=>d.v*3.6));
+  const maxT=Math.max(10,...graphData.map(d=>d.t));
 
-  let driveForce=0;
-
-  if(sim.speed<maxSpeed&&sim.speed>=0.05){
-
-    driveForce=availablePower/sim.speed;
-
-  }else if(sim.speed<0.05){
-
-    driveForce=availablePower/0.05;
-
-  }
-
-  driveForce=Math.min(driveForce,4000);
-
-  const rollingResistance=
-    mass*9.81*friction*0.015;
-
-  const airResistance=
-    0.5*1.225*0.35*2.2*sim.speed*sim.speed;
-
-  sim.acceleration=
-    (driveForce-rollingResistance-airResistance)/mass;
-
-  sim.speed+=sim.acceleration*dt;
-
-  sim.speed=Math.max(0,sim.speed);
-
-  sim.speed=Math.min(sim.speed,maxSpeed);
-
-  sim.distance+=sim.speed*dt;
-
-  sim.time+=dt;
-
-  sim.energy+=availablePower*dt;
-
-  car.position.x+=sim.speed*dt;
-
-  wheels.forEach(w=>{
-
-    w.rotation.x+=sim.speed*dt/0.42;
-
+  ctx.beginPath();
+  ctx.strokeStyle='#35e0aa';
+  ctx.lineWidth=2;
+  graphData.forEach((d,i)=>{
+    const x=(d.t/maxT)*width;
+    const y=height-(d.v*3.6/maxV)*height;
+    if(i===0)ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
   });
-
-  if(car.position.x>40){
-
-    car.position.x=-40;
-
-  }
-
-  updateMetrics();
-
+  ctx.stroke();
 }
 
-/* ====================================
-   SIMULATION BUTTONS
-==================================== */
-
-document.getElementById("runSimulation")
-.addEventListener("click",()=>{
-
-  if(currentField!=="Mechanics"||
-     currentProject!=="Build a Car"){
-
-    updateConsole(
-      "This project does not yet have a simulation engine."
-    );
-
-    return;
-
-  }
-
-  if(!assembly.chassis||
-     !assembly.wheels||
-     !assembly.motor||
-     !assembly.battery){
-
-    updateConsole(
-      "Install chassis, wheels, motor and battery first."
-    );
-
-    return;
-
-  }
-
-  sim.running=true;
-
-  document.getElementById("labState")
-  .textContent="SIMULATION RUNNING";
-
-  document.getElementById("systemStatus")
-  .textContent="● SIMULATION ACTIVE";
-
-  updateConsole("Simulation started.");
-
-});
-
-document.getElementById("stopSimulation")
-.addEventListener("click",()=>{
-
-  sim.running=false;
-
-  document.getElementById("labState")
-  .textContent="SIMULATION STOPPED";
-
-  updateConsole("Simulation stopped.");
-
-});
-
-document.getElementById("resetBuild")
-.addEventListener("click",()=>{
-
-  assembly.chassis=true;
-
-  assembly.wheels=true;
-
-  assembly.motor=true;
-
-  assembly.battery=true;
-
-  assembly.suspension=false;
-
-  assembly.body=false;
-
-  renderParts();
-
-  buildCar();
-
-  resetSim();
-
-  updateConsole("Assembly reset.");
-
-});
-
-document.getElementById("buildBtn")
-.addEventListener("click",()=>{
-
-  buildCar();
-
-  updateConsole(
-    "Vehicle assembly refreshed."
-  );
-
-});
-
-document.getElementById("testBtn")
-.addEventListener("click",()=>{
-
-  if(!assembly.chassis||
-     !assembly.wheels||
-     !assembly.motor||
-     !assembly.battery){
-
-    updateConsole(
-      "System test failed: required components missing."
-    );
-
-    return;
-
-  }
-
-  updateConsole(
-    "System test passed. Components installed. Ready to simulate."
-  );
-
-});
-
-/* ====================================
-   EXPERIMENT REPORT
-==================================== */
-
-document.getElementById("saveBtn")
-.addEventListener("click",()=>{
-
-  const report={
-
-    project:currentProject,
-
-    field:currentField,
-
-    time:sim.time,
-
-    speed:sim.speed*3.6,
-
-    acceleration:sim.acceleration,
-
-    distance:sim.distance,
-
-    mass:Number(massSlider.value),
-
-    motorPower:Number(powerSlider.value),
-
-    throttle:Number(throttleSlider.value),
-
-    friction:Number(frictionSlider.value),
-
-    components:{...assembly},
-
-    energy:sim.energy,
-
-    date:new Date().toISOString()
-
-  };
-
-  const blob=new Blob(
-
-    [JSON.stringify(report,null,2)],
-
-    {type:"application/json"}
-
-  );
-
-  const url=URL.createObjectURL(blob);
-
-  const a=document.createElement("a");
-
-  a.href=url;
-
-  a.download="ASU-Physics-Experiment.json";
-
-  a.click();
-
-  URL.revokeObjectURL(url);
-
-  updateConsole(
-    "Experiment report exported."
-  );
-
-});
-
-/* ====================================
-   CONSOLE
-==================================== */
-
-function updateConsole(message){
-
-  const root=document.getElementById("console");
-
-  const line=document.createElement("div");
-
-  line.className="success";
-
-  line.textContent=
-    "["+new Date().toLocaleTimeString()+"] "+message;
-
-  root.prepend(line);
-
-  while(root.children.length>30){
-
-    root.removeChild(root.lastChild);
-
-  }
-
-}
-
-/* ====================================
-   MAIN LOOP
-==================================== */
-
-function animate(now){
-
+function animate(){
   requestAnimationFrame(animate);
 
+  const now=performance.now();
   let dt=(now-lastFrame)/1000;
-
   lastFrame=now;
-
   dt=Math.min(dt,0.05);
 
-  if(sim.running){
-
-    simulationStep(dt);
-
+  if(running){
+    simulate(dt);
+    updateMetrics();
+    drawGraph();
   }
 
+  controls.update();
   renderer.render(scene,camera);
-
 }
+animate();
 
-requestAnimationFrame(animate);
+window.addEventListener('resize',()=>{
+  const w=host.clientWidth;
+  const h=host.clientHeight;
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+});
+
+updatePartsStatus();
+drawGraph();
 
 </script>
-
 </body>
 </html>
