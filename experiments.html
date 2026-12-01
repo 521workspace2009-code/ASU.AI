@@ -3,26 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Learn by Experiment | ASU.AI</title>
-<meta name="description" content="Explore physics, chemistry, biology and engineering through scientific experimentation with ASU.AI.">
 
 <style>
-/* =========================================
-   ASU.AI - LEARN BY EXPERIMENT
-   FUTURISTIC SCIENCE LAB
-========================================= */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
     background: #030812;
     color: #ffffff;
@@ -30,392 +15,131 @@ body {
     overflow-x: hidden;
 }
 
-/* BACKGROUND */
-
 #labCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    pointer-events: none;
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
 }
 
 .glow {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(110px);
-    opacity: .17;
-    pointer-events: none;
-    z-index: 0;
+    position: fixed; border-radius: 50%;
+    filter: blur(110px); opacity: .17; pointer-events: none; z-index: 0;
 }
-
-.glow-one {
-    width: 500px;
-    height: 500px;
-    background: #059669;
-    top: -200px;
-    left: -150px;
-}
-
-.glow-two {
-    width: 500px;
-    height: 500px;
-    background: #2563eb;
-    bottom: -200px;
-    right: -150px;
-}
-
-.glow-three {
-    width: 350px;
-    height: 350px;
-    background: #06b6d4;
-    top: 40%;
-    right: 30%;
-}
-
-/* HEADER */
+.glow-one { width: 500px; height: 500px; background: #059669; top: -200px; left: -150px; }
+.glow-two { width: 500px; height: 500px; background: #2563eb; bottom: -200px; right: -150px; }
+.glow-three { width: 350px; height: 350px; background: #06b6d4; top: 40%; right: 30%; }
 
 header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    position: sticky; top: 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center;
     padding: 20px 7%;
     background: rgba(3,8,18,.8);
     backdrop-filter: blur(15px);
     border-bottom: 1px solid rgba(255,255,255,.08);
 }
-
-.logo {
-    color: white;
-    font-size: 26px;
-    font-weight: bold;
-    text-decoration: none;
-    letter-spacing: 2px;
-}
-
-.logo span {
-    color: #34d399;
-}
-
-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-nav a {
-    color: #cbd5e1;
-    font-size: 13px;
-    text-decoration: none;
-    transition: .3s;
-}
-
-nav a:hover {
-    color: #34d399;
-}
-
-/* HERO */
+.logo { color: white; font-size: 26px; font-weight: bold; text-decoration: none; letter-spacing: 2px; }
+.logo span { color: #34d399; }
+nav { display: flex; flex-wrap: wrap; gap: 20px; }
+nav a { color: #cbd5e1; font-size: 13px; text-decoration: none; transition: .3s; }
+nav a:hover { color: #34d399; }
 
 .hero {
-    min-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 90px 20px;
-    position: relative;
+    min-height: 70vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    padding: 80px 20px 40px; position: relative;
 }
-
 .hero-tag {
     border: 1px solid rgba(52,211,153,.4);
     background: rgba(16,185,129,.1);
-    color: #6ee7b7;
-    padding: 10px 22px;
-    border-radius: 40px;
-    letter-spacing: 2px;
-    font-size: 12px;
-    margin-bottom: 25px;
+    color: #6ee7b7; padding: 10px 22px; border-radius: 40px;
+    letter-spacing: 2px; font-size: 12px; margin-bottom: 25px;
 }
-
 .hero h1 {
-    font-size: clamp(40px,7vw,85px);
-    line-height: 1.15;
-    max-width: 1000px;
-    width: 100%;
-    padding: 0 10px;
-    text-align: center;
-    overflow-wrap: break-word;
-    font-weight: 900;
-
-    background: linear-gradient(
-        90deg,
-        #ffffff,
-        #6ee7b7,
-        #22d3ee,
-        #ffffff
-    );
-
+    font-size: clamp(36px,6vw,70px); line-height: 1.15;
+    max-width: 900px; font-weight: 900;
+    background: linear-gradient(90deg,#ffffff,#6ee7b7,#22d3ee,#ffffff);
     background-size: 200%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-
+    -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: titleFlow 7s linear infinite;
 }
+@keyframes titleFlow { to { background-position: 200%; } }
+.hero p { max-width: 700px; margin-top: 20px; color: #a7b7c9; font-size: 16px; line-height: 1.8; }
 
-@keyframes titleFlow {
-    to {
-        background-position: 200%;
-    }
+.section { padding: 60px 7% 100px; }
+.section-heading { text-align: center; margin-bottom: 50px; }
+.section-heading h2 { font-size: 36px; margin-bottom: 12px; }
+.section-heading p { color: #94a3b8; line-height: 1.7; }
+
+/* ===== TREE STRUCTURE ===== */
+.tree-container {
+    max-width: 800px;
+    margin: 0 auto;
 }
 
-.hero p {
-    max-width: 750px;
-    margin-top: 25px;
-    color: #a7b7c9;
-    font-size: 17px;
-    line-height: 1.9;
+.lab-group {
+    background: rgba(7,14,26,.85);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 16px;
+    margin-bottom: 28px;
+    overflow: hidden;
 }
 
-.buttons {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: 35px;
-}
-
-.btn {
-    padding: 14px 28px;
-    border-radius: 30px;
-    text-decoration: none;
-    font-size: 14px;
-    transition: .3s;
-}
-
-.btn-primary {
-    color: white;
-    background: linear-gradient(135deg,#059669,#0891b2);
-    box-shadow: 0 0 25px rgba(16,185,129,.2);
-}
-
-.btn-primary:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 0 35px rgba(16,185,129,.4);
-}
-
-.btn-secondary {
-    color: white;
-    border: 1px solid rgba(255,255,255,.2);
-    background: rgba(255,255,255,.04);
-}
-
-.btn-secondary:hover {
-    background: rgba(255,255,255,.12);
-}
-
-/* EXPERIMENT CHAMBER */
-
-.chamber {
-    width: 300px;
-    height: 300px;
-    margin: 60px auto 10px;
-    position: relative;
+.lab-title {
+    background: rgba(16,185,129,.12);
+    padding: 18px 24px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #6ee7b7;
+    border-bottom: 1px solid rgba(52,211,153,.2);
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 12px;
 }
 
-.chamber-core {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    background: radial-gradient(
-        circle at 30% 30%,
-        #ffffff,
-        #6ee7b7,
-        #059669,
-        #042f2e
-    );
-    box-shadow:
-        0 0 20px #34d399,
-        0 0 60px rgba(16,185,129,.5),
-        0 0 120px rgba(6,182,212,.25);
-
-    animation: corePulse 3s ease-in-out infinite;
+.lab-title span {
+    font-size: 24px;
 }
 
-.orbit {
+.experiment-list {
+    list-style: none;
+    padding: 10px 0;
+}
+
+.experiment-list li {
+    padding: 14px 24px 14px 50px;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    transition: 0.25s;
+}
+
+.experiment-list li:last-child {
+    border-bottom: none;
+}
+
+.experiment-list li::before {
+    content: "├──";
     position: absolute;
-    width: 250px;
-    height: 250px;
-    border: 1px solid rgba(52,211,153,.4);
-    border-radius: 50%;
-    transform: rotateX(70deg);
-    animation: orbitSpin 8s linear infinite;
-}
-
-.orbit-two {
-    width: 220px;
-    height: 220px;
-    border-color: rgba(34,211,238,.5);
-    transform: rotateY(65deg);
-    animation: orbitSpinTwo 12s linear infinite;
-}
-
-.orbit-three {
-    width: 280px;
-    height: 280px;
-    border-color: rgba(167,243,208,.2);
-    transform: rotateX(65deg);
-    animation: orbitSpin 18s linear infinite reverse;
-}
-
-.orbit-dot {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #a7f3d0;
-    box-shadow: 0 0 20px #34d399;
-    top: 20px;
-    left: 50%;
-}
-
-.orbit-two .orbit-dot {
-    background: #67e8f9;
-    box-shadow: 0 0 20px #22d3ee;
-    top: 40px;
-}
-
-@keyframes orbitSpin {
-    to {
-        transform: rotateX(70deg) rotateZ(360deg);
-    }
-}
-
-@keyframes orbitSpinTwo {
-    to {
-        transform: rotateY(65deg) rotateZ(360deg);
-    }
-}
-
-@keyframes corePulse {
-    0%,100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.15);
-    }
-}
-
-/* LAB STATUS */
-
-.lab-status {
-    position: absolute;
-    left: 7%;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 220px;
-    padding: 22px;
-    border-radius: 15px;
-    background: rgba(5,12,25,.8);
-    border: 1px solid rgba(52,211,153,.25);
-    backdrop-filter: blur(12px);
-    text-align: left;
-    font-family: monospace;
-}
-
-.status-title {
+    left: 24px;
     color: #34d399;
-    letter-spacing: 2px;
-    font-size: 12px;
-    margin-bottom: 20px;
+    font-family: monospace;
+    font-size: 14px;
 }
 
-.status-line {
-    color: #94a3b8;
-    font-size: 12px;
-    margin: 12px 0;
+.experiment-list li:last-child::before {
+    content: "└──";
 }
 
-.status-line span {
+.experiment-list a {
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 16px;
+    transition: 0.25s;
+    display: block;
+}
+
+.experiment-list a:hover {
     color: #6ee7b7;
+    padding-left: 6px;
 }
-
-.status-indicator {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    background: #34d399;
-    border-radius: 50%;
-    box-shadow: 0 0 12px #34d399;
-    margin-right: 8px;
-    animation: blink 1.5s infinite;
-}
-
-@keyframes blink {
-    50% {
-        opacity: .2;
-    }
-}
-
-/* SECTION */
-
-.section {
-    padding: 80px 7% 100px;
-}
-
-.section-heading {
-    text-align: center;
-    margin-bottom: 50px;
-}
-
-.section-heading h2 {
-    font-size: 38px;
-    margin-bottom: 15px;
-}
-
-.section-heading p {
-    color: #94a3b8;
-    line-height: 1.8;
-}
-
-/* LAB BANNER */
-
-.banner {
-    margin: 0 7% 100px;
-    padding: 65px 30px;
-    border-radius: 25px;
-    border: 1px solid rgba(52,211,153,.2);
-    background: linear-gradient(
-        135deg,
-        rgba(5,150,105,.12),
-        rgba(3,8,18,.85),
-        rgba(8,145,178,.12)
-    );
-    text-align: center;
-    backdrop-filter: blur(12px);
-}
-
-.banner h2 {
-    font-size: 34px;
-    margin-bottom: 20px;
-}
-
-.banner p {
-    max-width: 750px;
-    margin: auto;
-    color: #cbd5e1;
-    line-height: 1.9;
-}
-
-/* FOOTER */
 
 footer {
     padding: 30px 20px;
@@ -424,151 +148,27 @@ footer {
     border-top: 1px solid rgba(255,255,255,.08);
     font-size: 14px;
 }
-
-footer a {
-    color: #6ee7b7;
-    text-decoration: none;
-}
-
-/* =========================================
-   VRLab Academy Style Cards
-========================================= */
-
-.vrlab-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 28px;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.vrlab-card {
-    background: #ffffff;
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s ease;
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    border: 1px solid #e5e7eb;
-}
-
-.vrlab-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-}
-
-.vrlab-content {
-    padding: 22px 24px 16px;
-}
-
-.vrlab-content h3 {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1e293b;
-    margin-bottom: 8px;
-    line-height: 1.4;
-}
-
-.vrlab-category {
-    font-size: 14px;
-    color: #3b82f6;
-    font-weight: 500;
-    margin: 0;
-}
-
-.vrlab-image {
-    height: 190px;
-    background: #f1f5f9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-top: 1px solid #f1f5f9;
-}
-
-.vrlab-icon {
-    font-size: 48px;
-}
-
-/* MOBILE */
-
-@media(max-width:1050px) {
-    .lab-status {
-        display: none;
-    }
-
-    .vrlab-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
+footer a { color: #6ee7b7; text-decoration: none; }
 
 @media(max-width:650px) {
-    header {
-        flex-direction: column;
-        gap: 15px;
-        padding: 18px 5%;
-    }
-
-    nav {
-        justify-content: center;
-        gap: 12px;
-    }
-
-    nav a {
-        font-size: 11px;
-    }
-
-    .hero {
-        padding: 80px 15px;
-    }
-
-    .hero p {
-        font-size: 15px;
-    }
-
-    .chamber {
-        transform: scale(.85);
-        margin: 30px auto;
-    }
-
-    .vrlab-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .section-heading h2 {
-        font-size: 30px;
-    }
-
-    .banner {
-        margin: 0 5% 70px;
-        padding: 45px 20px;
-    }
-
-    .banner h2 {
-        font-size: 27px;
-    }
+    header { flex-direction: column; gap: 15px; padding: 18px 5%; }
+    nav { justify-content: center; gap: 12px; }
+    nav a { font-size: 11px; }
+    .section { padding: 50px 5% 80px; }
+    .lab-title { font-size: 18px; }
+    .experiment-list li { padding-left: 45px; }
 }
 </style>
 </head>
-
 <body>
 
 <canvas id="labCanvas"></canvas>
-
 <div class="glow glow-one"></div>
 <div class="glow glow-two"></div>
 <div class="glow glow-three"></div>
 
-<!-- HEADER -->
-
 <header>
-
-    <a href="index.html" class="logo">
-        ASU<span>.AI</span>
-    </a>
-
+    <a href="index.html" class="logo">ASU<span>.AI</span></a>
     <nav>
         <a href="index.html">Home</a>
         <a href="unknown.html">Unknown</a>
@@ -578,320 +178,104 @@ footer a {
         <a href="inventions.html">Invent</a>
         <a href="future.html">Future</a>
     </nav>
-
 </header>
 
-<!-- HERO -->
-
 <section class="hero">
-
-    <div class="hero-tag">
-        DISCOVER THROUGH EXPERIMENTATION
-    </div>
-
+    <div class="hero-tag">DISCOVER THROUGH EXPERIMENTATION</div>
     <h1>Learn by Experiment</h1>
-
     <p>
         Science becomes real when ideas are tested.
-        Explore experimental physics, chemistry, biology and
-        engineering through investigation, observation and discovery.
+        Explore experimental physics and chemistry through investigation.
     </p>
-
-    <div class="buttons">
-
-        <a href="#laboratory" class="btn btn-primary">
-            Explore Experiments
-        </a>
-
-        <a href="#laboratory" class="btn btn-secondary">
-            Enter Laboratory
-        </a>
-
-    </div>
-
-    <!-- EXPERIMENT CHAMBER -->
-
-    <div class="chamber">
-
-        <div class="orbit-three"></div>
-
-        <div class="orbit">
-            <div class="orbit-dot"></div>
-        </div>
-
-        <div class="orbit-two">
-            <div class="orbit-dot"></div>
-        </div>
-
-        <div class="chamber-core"></div>
-
-    </div>
-
-    <!-- LAB STATUS -->
-
-    <div class="lab-status">
-
-        <div class="status-title">
-            EXPERIMENTAL SYSTEM
-        </div>
-
-        <div class="status-line">
-            <span class="status-indicator"></span>
-            SYSTEM ACTIVE
-        </div>
-
-        <div class="status-line">
-            MODE: <span>DISCOVERY</span>
-        </div>
-
-        <div class="status-line">
-            PARTICLES: <span>SIMULATED</span>
-        </div>
-
-        <div class="status-line">
-            LAB: <span>ONLINE</span>
-        </div>
-
-    </div>
-
 </section>
 
-<!-- LABORATORY - Individual Experiments (VRLab Academy Style) -->
+<!-- TREE STRUCTURE SECTION -->
 <section class="section" id="laboratory">
-
     <div class="section-heading">
         <h2>Enter the Laboratory</h2>
-        <p>Investigate different scientific fields through experimentation.</p>
+        <p>Select a laboratory and choose an experiment</p>
     </div>
 
-    <div class="vrlab-grid">
+    <div class="tree-container">
 
-        <!-- Physics -->
-        <a href="hookes-law.html" class="vrlab-card">
-            <div class="vrlab-content">
-                <h3>Hooke's Law and Springs</h3>
-                <p class="vrlab-category">Physics Laboratory</p>
+        <!-- Physics Laboratory -->
+        <div class="lab-group">
+            <div class="lab-title">
+                <span>⚛️</span> Physics Laboratory
             </div>
-            <div class="vrlab-image">
-                <span class="vrlab-icon">⚛️</span>
-            </div>
-        </a>
+            <ul class="experiment-list">
+                <li><a href="hookes-law.html">Hooke's Law and Springs</a></li>
+                <li><a href="pendulum.html">Simple and Damped Pendulum</a></li>
+                <li><a href="#">Ohm's Law</a></li>
+            </ul>
+        </div>
 
-        <a href="pendulum.html" class="vrlab-card">
-            <div class="vrlab-content">
-                <h3>Simple and Damped Pendulum</h3>
-                <p class="vrlab-category">Physics Laboratory</p>
+        <!-- Chemistry Laboratory -->
+        <div class="lab-group">
+            <div class="lab-title">
+                <span>🧪</span> Chemistry Laboratory
             </div>
-            <div class="vrlab-image">
-                <span class="vrlab-icon">⏱️</span>
-            </div>
-        </a>
-
-        <a href="#" class="vrlab-card">
-            <div class="vrlab-content">
-                <h3>Ohm's Law</h3>
-                <p class="vrlab-category">Physics Laboratory</p>
-            </div>
-            <div class="vrlab-image">
-                <span class="vrlab-icon">⚡</span>
-            </div>
-        </a>
-
-        <!-- Chemistry -->
-        <a href="chemistry.html" class="vrlab-card">
-            <div class="vrlab-content">
-                <h3>Acid Base Titration Experiment</h3>
-                <p class="vrlab-category">Chemistry Laboratory</p>
-            </div>
-            <div class="vrlab-image">
-                <span class="vrlab-icon">🧪</span>
-            </div>
-        </a>
-
-        <a href="#" class="vrlab-card">
-            <div class="vrlab-content">
-                <h3>Acid Base Titration with Indicators</h3>
-                <p class="vrlab-category">Chemistry Laboratory</p>
-            </div>
-            <div class="vrlab-image">
-                <span class="vrlab-icon">🧴</span>
-            </div>
-        </a>
-
-        <a href="#" class="vrlab-card">
-            <div class="vrlab-content">
-                <h3>Acid or Base</h3>
-                <p class="vrlab-category">Chemistry Laboratory</p>
-            </div>
-            <div class="vrlab-image">
-                <span class="vrlab-icon">🔬</span>
-            </div>
-        </a>
+            <ul class="experiment-list">
+                <li><a href="chemistry.html">Acid Base Titration Experiment</a></li>
+                <li><a href="#">Acid Base Titration with Indicators</a></li>
+                <li><a href="#">Acid or Base</a></li>
+            </ul>
+        </div>
 
     </div>
 </section>
-
-<!-- BANNER -->
-
-<section class="banner">
-
-    <h2>Question. Test. Observe. Discover.</h2>
-
-    <p>
-        Every experiment begins with a question.
-        Through observation, investigation and testing,
-        we transform curiosity into scientific understanding.
-        The laboratory is where imagination meets evidence.
-    </p>
-
-</section>
-
-<!-- FOOTER -->
 
 <footer>
-
     <p>© 2026 ASU.AI — AI Science Universe</p>
-
-    <p style="margin-top:10px;">
-        <a href="index.html">Return to Home</a>
-    </p>
-
+    <p style="margin-top:10px;"><a href="index.html">Return to Home</a></p>
 </footer>
 
-<!-- PARTICLE ANIMATION -->
-
 <script>
-
 const canvas = document.getElementById("labCanvas");
 const ctx = canvas.getContext("2d");
-
-let particles = [];
-let width, height;
-let mouseX = 0;
-let mouseY = 0;
+let particles = [], width, height, mouseX = 0, mouseY = 0;
 
 function resizeCanvas() {
-
     width = window.innerWidth;
     height = window.innerHeight;
-
     canvas.width = width;
     canvas.height = height;
-
     createParticles();
-
 }
 
 function createParticles() {
-
     particles = [];
-
-    const count = Math.min(
-        180,
-        Math.floor(width * height / 5500)
-    );
-
+    const count = Math.min(120, Math.floor(width * height / 7000));
     for(let i = 0; i < count; i++) {
-
         particles.push({
-
             x: Math.random() * width,
             y: Math.random() * height,
-
-            vx: (Math.random() - .5) * .6,
-            vy: (Math.random() - .5) * .6,
-
-            radius: Math.random() * 2 + .5
-
+            vx: (Math.random() - .5) * .5,
+            vy: (Math.random() - .5) * .5,
+            radius: Math.random() * 2 + .4
         });
-
     }
-
 }
 
 function drawParticles() {
-
     ctx.clearRect(0,0,width,height);
-
     for(let i = 0; i < particles.length; i++) {
-
         const p = particles[i];
-
-        p.x += p.vx;
-        p.y += p.vy;
-
+        p.x += p.vx; p.y += p.vy;
         if(p.x < 0 || p.x > width) p.vx *= -1;
         if(p.y < 0 || p.y > height) p.vy *= -1;
 
-        const dx = p.x - mouseX;
-        const dy = p.y - mouseY;
-        const distance = Math.sqrt(dx*dx + dy*dy);
-
-        if(distance < 120 && distance > 0) {
-
-            p.x += dx / distance * .15;
-            p.y += dy / distance * .15;
-
-        }
-
         ctx.beginPath();
-
-        ctx.arc(
-            p.x,
-            p.y,
-            p.radius,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fillStyle = "rgba(110,231,183,.8)";
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(110,231,183,.7)";
         ctx.fill();
-
-        for(let j = i + 1; j < particles.length; j++) {
-
-            const q = particles[j];
-
-            const lx = p.x - q.x;
-            const ly = p.y - q.y;
-
-            const d = Math.sqrt(lx*lx + ly*ly);
-
-            if(d < 110) {
-
-                ctx.beginPath();
-
-                ctx.moveTo(p.x,p.y);
-                ctx.lineTo(q.x,q.y);
-
-                ctx.strokeStyle =
-                    `rgba(52,211,153,${.15 * (1-d/110)})`;
-
-                ctx.lineWidth = .7;
-
-                ctx.stroke();
-
-            }
-
-        }
-
     }
-
     requestAnimationFrame(drawParticles);
-
 }
 
-window.addEventListener("resize",resizeCanvas);
-
-window.addEventListener("mousemove",function(e){
-
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-
-});
-
+window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 drawParticles();
-
 </script>
 
 </body>
