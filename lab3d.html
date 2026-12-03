@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Virtual Lab - Acid Base Titration</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe8ef;font-family:system-ui,"Noto Sans Bengali","Segoe UI",Arial,sans-serif}
+canvas{display:block}
+#cross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 4px #000a;pointer-events:none;transition:.1s}
+#cross.hot{background:#2f9bff;border-color:#2f9bff;transform:scale(1.5)}
+#tip{position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);background:#000b;color:#fff;padding:5px 12px;border-radius:6px;font-size:14px;pointer-events:none;display:none}
+.panel{position:fixed;background:#ffffffee;border-radius:12px;box-shadow:0 4px 18px #0004;padding:14px 16px}
+#steps{left:16px;top:16px;width:310px;max-height:70vh;overflow:auto}
+#steps h3{margin:0 0 8px;font-size:16px}
+#steps ol{list-style:none;margin:0;padding:0;counter-reset:s}
+#steps li{counter-increment:s;position:relative;padding:8px 8px 8px 36px;font-size:13px;line-height:1.45;color:#889;border-radius:6px}
+#steps li::before{content:counter(s);position:absolute;left:6px;top:7px;width:22px;height:22px;border-radius:50%;background:#dde3ea;color:#556;text-align:center;line-height:22px;font-size:12px;font-weight:700}
+#steps li.active{background:#e6f3fe;color:#112;font-weight:600}#steps li.active::before{background:#0b8fe0;color:#fff}
+#steps li.done{color:#2a8a4a}#steps li.done::before{content:"✓";background:#2a8a4a;color:#fff}
+#reading{right:16px;top:16px;font-family:monospace;font-size:15px;line-height:1.7;min-width:190px}
+#reading b{font-size:20px;color:#0b6fb0}
+#calc{right:16px;top:130px;width:260px;display:none;font-size:13px}
+#calc input{padding:6px;width:110px;border:1px solid #aab;border-radius:6px}
+button{background:#0b8fe0;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600;margin-top:6px}
+button.alt{background:#5b6672}
+#msg{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:#fff8e1;border-left:4px solid #f5b400;padding:10px 16px;border-radius:6px;font-size:14px;display:none;box-shadow:0 3px 12px #0003}
+#help{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#000a;color:#fff;font-size:12px;padding:6px 14px;border-radius:20px;white-space:nowrap}
+#start{position:fixed;inset:0;background:#0d2a4acc;display:flex;align-items:center;justify-content:center;z-index:10}
+#start .box{background:#fff;border-radius:16px;padding:30px 36px;max-width:480px;text-align:center}
+#start h2{margin:0 0 10px}#start p{color:#445;line-height:1.7;font-size:14px}
+#start button{font-size:17px;padding:12px 34px;border-radius:30px}
+kbd{background:#eef;border:1px solid #bbc;border-radius:4px;padding:1px 6px;font-size:12px}
+a.back{position:fixed;left:16px;bottom:14px;color:#fff;background:#000a;padding:6px 12px;border-radius:20px;text-decoration:none;font-size:12px}
+</style>
+</head>
+<body>
+<div id="cross"></div><div id="tip"></div>
+<div class="panel" id="steps"><h3>🧪 Acid Base Titration</h3><ol id="stepList"></ol><button class="alt" id="reset">আবার শুরু করুন</button></div>
+<div class="panel" id="reading">বুরেট রিডিং<br><b id="rv">-- mL</b></div>
+<div class="panel" id="calc">
+  <div style="margin-bottom:6px"><b>হিসাব:</b> M<sub>acid</sub> × 25 = 0.1 × V<sub>NaOH</sub></div>
+  HCl-এর ঘনমাত্রা (M):<br><input type="number" id="ans" step="0.001" min="0" max="1"> <button id="chk">যাচাই করুন</button>
+  <div id="res" style="margin-top:8px;line-height:1.6"></div>
+</div>
+<div id="msg"></div>
+<div id="help"><kbd>W A S D</kbd> চলুন &nbsp; মাউস দিয়ে চারদিকে দেখুন &nbsp; ক্লিক = ধরুন/ব্যবহার &nbsp; <kbd>F</kbd> ফ্লাস্ক ঘোরান &nbsp; <kbd>G</kbd> এক ফোঁটা &nbsp; <kbd>Esc</kbd> মাউস মুক্ত</div>
+<a class="back" href="experiments.html">← Experiments</a>
+
+<div id="start"><div class="box">
+  <h2>🔬 ভার্চুয়াল ল্যাবে স্বাগতম</h2>
+  <p>আপনি এখন ল্যাবের ভেতরে। বেঞ্চের কাছে গিয়ে বোতল, বুরেট আর ফ্লাস্ক ব্যবহার করে নিজে টাইট্রেশন করুন।<br>
+  <b>ডান পাশে অজানা ঘনমাত্রার HCl</b> আছে, আপনার কাজ সেটা বের করা।</p>
+  <button id="go">ল্যাবে ঢুকুন</button>
+  <p style="font-size:12px;color:#889">ডেস্কটপ কম্পিউটার ও ইন্টারনেট (Three.js লোড হতে) দরকার</p>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= SCENE ================= */
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe8ef);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.05,50);camera.rotation.order='YXZ';
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb5c3d0,1.15));
+const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(2,5,3);scene.add(sun);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o));
+const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m};
+
+/* room */
+box(8,.1,8,M(0xe9eef2),0,-.05,0);                       // floor
+box(8,3.3,.1,M(0xf4f7fa),0,1.6,-4);                     // back wall
+box(.1,3.3,8,M(0xf1f5f8),-4,1.6,0);box(.1,3.3,8,M(0xf1f5f8),4,1.6,0);box(8,3.3,.1,M(0xf4f7fa),0,1.6,4);
+box(8,.1,8,M(0xffffff),0,3.25,0);                       // ceiling
+for(let i=0;i<5;i++)box(.5,.04,6,M(0x1e9bff,{emissive:0x1e9bff,emissiveIntensity:.8}),-3.2+i*1.6,3.18,0);
+box(8,.12,.12,M(0x1e9bff,{emissive:0x1e9bff,emissiveIntensity:.5}),0,1.0,-3.93); // wall stripe
+// cabinets along back wall
+for(let i=0;i<6;i++){box(1.1,.85,.5,M(0xffffff),-3.2+i*1.28,.43,-3.7);box(1.1,.04,.5,M(0x1e9bff),-3.2+i*1.28,.87,-3.7)}
+// side shelf
+box(.4,1.8,3,M(0xffffff),-3.75,.9,-0.5);
+
+/* wall info screen (live clock) */
+const scr=document.createElement('canvas');scr.width=512;scr.height=256;const sctx=scr.getContext('2d');const scrTex=new THREE.CanvasTexture(scr);
+function drawScreen(){sctx.fillStyle='#1c2430';sctx.fillRect(0,0,512,256);sctx.fillStyle='#8fd0ff';sctx.font='bold 26px sans-serif';sctx.fillText('LABORATORY CONDITIONS',40,50);
+ sctx.fillStyle='#fff';sctx.font='34px monospace';const d=new Date();sctx.fillText(d.toLocaleTimeString('en-GB'),40,110);sctx.fillText(d.toLocaleDateString('en-GB'),40,160);
+ sctx.font='26px monospace';sctx.fillText('Temp 24.5 C   Humid 50 %',40,215);scrTex.needsUpdate=true}
+drawScreen();setInterval(drawScreen,1000);
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:scrTex}));screen.position.set(-2,2.1,-3.93);scene.add(screen);
+
+/* main bench */
+const BZ=-1.5,TOP=.9;
+box(3.4,.05,.9,M(0xffffff),0,TOP-.025,BZ);
+box(3.4,.04,.9,M(0x1e9bff,{emissive:0x1e9bff,emissiveIntensity:.25}),0,TOP-.07,BZ);
+box(3.2,.82,.8,M(0xe4ebf1),0,.4,BZ);
+
+/* decoration on bench: balance + beaker */
+const bal=box(.3,.06,.25,M(0xdfe6ec),1.2,TOP+.03,BZ);box(.18,.01,.16,M(0x333c46),1.2,TOP+.065,BZ);
+const bk=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.1,24,1,true),new THREE.MeshPhysicalMaterial({color:0xcfe8ff,transparent:true,opacity:.3,side:THREE.DoubleSide}));bk.position.set(-1.3,TOP+.05,BZ+.1);scene.add(bk);
+
+/* instructor (simple low-poly figure) */
+const inst=new THREE.Group();
+const coat=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,1.0,16),M(0xffffff));coat.position.y=.95;inst.add(coat);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.15,18,18),M(0xf2c9a5));head.position.y=1.65;inst.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.16,18,12,0,Math.PI*2,0,Math.PI/2),M(0xd9a84a));hair.position.y=1.68;inst.add(hair);
+[-.28,.28].forEach(x=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.7,10),M(0xffffff));a.position.set(x,1.05,0);inst.add(a);const h=new THREE.Mesh(new THREE.SphereGeometry(.06,10,10),M(0x2faa5a));h.position.set(x,.68,0);inst.add(h)});
+const legs=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.45,12),M(0x3a4a60));legs.position.y=.22;inst.add(legs);
+inst.position.set(-2.4,0,-0.6);inst.rotation.y=.5;scene.add(inst);
+
+/* ================= EQUIPMENT ================= */
+const pick=[];  // meshes that can be clicked
+function tag(g,id,name){g.traverse(o=>{if(o.isMesh){o.userData.id=id;o.userData.name=name;pick.push(o)}})}
+function label(txt,sub,bg){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,160);x.fillStyle='#fff';x.fillRect(8,8,240,144);x.fillStyle='#10223a';x.textAlign='center';x.font='bold 54px sans-serif';x.fillText(txt,128,78);x.font='34px sans-serif';x.fillText(sub,128,125);return new THREE.CanvasTexture(c)}
+function mkBottle(x,txt,sub,col,small){
+  const g=new THREE.Group();const s=small?.75:1;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.05*s,.05*s,.14*s,24),new THREE.MeshPhysicalMaterial({color:col,transparent:true,opacity:.75,roughness:.2}));body.position.y=.07*s;g.add(body);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.02*s,.03*s,.04*s,16),body.material);neck.position.y=.16*s;g.add(neck);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.024*s,.024*s,.025*s,16),M(small?0x222a33:0x2f3b48));cap.position.y=.195*s;g.add(cap);
+  const lb=new THREE.Mesh(new THREE.PlaneGeometry(.075*s,.05*s),new THREE.MeshBasicMaterial({map:label(txt,sub,'#'+col.toString(16).padStart(6,'0'))}));lb.position.set(0,.075*s,.0505*s);g.add(lb);
+  g.position.set(x,TOP,BZ+.2);scene.add(g);return g}
+const bHCl=mkBottle(-.95,'HCl','? M',0xf2d79a);tag(bHCl,'hcl','HCl (অজানা ঘনমাত্রা)');
+const bNaOH=mkBottle(-.6,'NaOH','0.1 M',0x9fcbf2);tag(bNaOH,'naoh','NaOH 0.1 M');
+const bInd=mkBottle(.85,'Phth','indicator',0xf3b6d8,true);tag(bInd,'ind','ফেনলফথ্যালিন ইন্ডিকেটর');
+
+/* stand + burette */
+const stand=new THREE.Group();
+stand.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.3,.02,.2),M(0x56616c)),{position:new THREE.Vector3(-.12,TOP+.01,BZ)}));
+stand.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,1.2,10),M(0x9aa5b1)),{position:new THREE.Vector3(-.15,TOP+.6,BZ)}));
+[1.55,1.85].forEach(y=>stand.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.18,.012,.02),M(0x8a95a1)),{position:new THREE.Vector3(-.065,y,BZ)})));
+scene.add(stand);
+const BU0=1.25,BUH=.7;
+const buret=new THREE.Mesh(new THREE.CylinderGeometry(.0125,.0125,BUH,16,1,true),new THREE.MeshPhysicalMaterial({color:0xdff0ff,transparent:true,opacity:.28,side:THREE.DoubleSide}));buret.position.set(0,BU0+BUH/2,BZ);scene.add(buret);
+// graduation marks
+for(let i=0;i<=50;i+=2){const m=new THREE.Mesh(new THREE.BoxGeometry(i%10?.012:.022,.0012,.001),new THREE.MeshBasicMaterial({color:0x223}));m.position.set(.0,BU0+BUH-(i/50)*BUH,BZ+.0128);scene.add(m)}
+const bLiq=new THREE.Mesh(new THREE.CylinderGeometry(.0115,.0115,1,16),new THREE.MeshStandardMaterial({color:0x7fb8f5,transparent:true,opacity:.7}));bLiq.visible=false;scene.add(bLiq);
+const cockG=new THREE.Group();
+const cb=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.05,12),M(0x6b7782));cb.rotation.z=Math.PI/2;cockG.add(cb);
+const hnd=new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.012),M(0x2f9bff));hnd.position.set(.03,0,0);cockG.add(hnd);
+const tip=new THREE.Mesh(new THREE.CylinderGeometry(.004,.01,.07,10),new THREE.MeshPhysicalMaterial({color:0xdff0ff,transparent:true,opacity:.5}));tip.position.set(0,-.045,0);cockG.add(tip);
+cockG.position.set(0,BU0-.03,BZ);scene.add(cockG);tag(cockG,'cock','স্টপকক (চেপে ধরে রাখুন)');
+const TIPY=BU0-.03-.08;
+
+/* flask */
+const FH=.18;
+function prof(h,inset,close){const r=y=>y<=.12?.08-.055*(y/.12):.025;const p=[new THREE.Vector2(.0001,0)];const hh=Math.min(h,FH);for(let i=0;i<=14;i++){const y=hh*i/14;p.push(new THREE.Vector2(Math.max(.002,r(y)-inset),y))}if(close)p.push(new THREE.Vector2(.0001,hh));return p}
+const flask=new THREE.Group();
+const glass=new THREE.Mesh(new THREE.LatheGeometry(prof(FH,0,false),36),new THREE.MeshPhysicalMaterial({color:0xe6f3ff,transparent:true,opacity:.22,side:THREE.DoubleSide,roughness:.05}));flask.add(glass);
+const liq=new THREE.Mesh(new THREE.LatheGeometry(prof(.05,.004,true),32),new THREE.MeshStandardMaterial({color:0xcfe6f7,transparent:true,opacity:.6}));liq.visible=false;flask.add(liq);
+flask.position.set(0,TOP,BZ);scene.add(flask);tag(flask,'flask','ফ্লাস্ক (F = ঘোরান)');
+// falling drops
+const drops=[0,1,2].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.0045,10,10),new THREE.MeshBasicMaterial({color:0x6fb6ff}));d.visible=false;scene.add(d);return d});
+
+/* guide arrow */
+const arrow=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,12),new THREE.MeshBasicMaterial({color:0xffc400}));arrow.rotation.x=Math.PI;scene.add(arrow);
+
+/* ================= EXPERIMENT STATE ================= */
+const STEPS=['NaOH বোতলে ক্লিক করে বুরেটে 0.1 M NaOH ভরুন','HCl (অজানা ঘনমাত্রা) বোতলে ক্লিক করে ফ্লাস্কে 25 mL নিন','ইন্ডিকেটর (ফেনলফথ্যালিন) বোতলে ক্লিক করে 2 ফোঁটা দিন','স্টপকক চেপে ধরে NaOH ছাড়ুন। মাঝে মাঝে ফ্লাস্ক ঘোরান (F)। প্রথম স্থায়ী হালকা গোলাপি রঙে থামুন','বুরেট রিডিং দেখে HCl-এর ঘনমাত্রা হিসাব করুন'];
+const $=id=>document.getElementById(id);
+$('stepList').innerHTML=STEPS.map((t,i)=>`<li id="s${i}">${t}</li>`).join('');
+let cur=0;function setStep(n){cur=n;STEPS.forEach((_,i)=>$('s'+i).className=i<n?'done':i==n?'active':'')}
+const CONC=Math.round((.08+Math.random()*.04)*1000)/1000;
+let st;
+function init(){st={filled:false,flask:false,ind:false,used:0,flow:false,flash:0,swirl:0};setStep(0);$('calc').style.display='none';$('res').textContent='';$('ans').value='';refreshLiquids()}
+function pH(){const na=CONC*25,nb=st.used*.1,tot=25+st.used;if(Math.abs(na-nb)<1e-9)return 7;return nb<na?-Math.log10((na-nb)/tot):14+Math.log10((nb-na)/tot)}
+let msgT;function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',3200)}
+function add(v){if(!(st.filled&&st.flask&&st.ind)){msg('আগে বুরেট ভরুন, ফ্লাস্কে অ্যাসিড নিন আর ইন্ডিকেটর দিন।');st.flow=false;return}
+  if(st.used>=50)return;const before=pH();st.used=Math.min(50,st.used+v);
+  if(before<8.2){const prox=Math.max(0,Math.min(1,1-(CONC*25-st.used*.1)/.6));st.flash=Math.max(st.flash,.12+.55*prox)}
+  if(cur<3)setStep(3)}
+const clearC=new THREE.Color(0xcfe6f7),pinkC=new THREE.Color(0xec40a0);
+let lastVol=-1;
+function refreshLiquids(){
+  if(st.filled){const h=Math.max(.001,BUH*(1-st.used/50));bLiq.visible=true;bLiq.scale.set(1,h,1);bLiq.position.set(0,BU0+h/2,BZ)}else bLiq.visible=false;
+  liq.visible=st.flask;
+  if(st.flask){const vol=25+st.used;if(vol!==lastVol){const h=.03+vol*.0014;liq.geometry.dispose();liq.geometry=new THREE.LatheGeometry(prof(h,.004,true),32);lastVol=vol}}
+  let a=0;if(st.ind){const p=pH();a=p<8.2?0:Math.min(.85,(p-8.2)/1.6*.85);a=Math.max(a,st.flash)}
+  liq.material.color.copy(clearC).lerp(pinkC,a);liq.material.opacity=.55+.3*a;
+  $('rv').textContent=st.filled?st.used.toFixed(2)+' mL':'-- mL';
+}
+const wig=new Map();function wiggle(g){wig.set(g,1)}
+function press(id){
+  if(id=='naoh'){if(st.filled)return msg('বুরেট ইতিমধ্যে ভরা আছে।');st.filled=true;wiggle(bNaOH);setStep(1)}
+  else if(id=='hcl'){if(!st.filled)return msg('আগে NaOH বোতল দিয়ে বুরেট ভরুন।');if(st.flask)return;st.flask=true;wiggle(bHCl);setStep(2)}
+  else if(id=='ind'){if(!st.flask)return msg('আগে ফ্লাস্কে HCl নিন।');if(st.ind)return;st.ind=true;wiggle(bInd);setStep(3)}
+  else if(id=='cock'){if(st.filled&&st.flask&&st.ind)st.flow=true;else msg('স্টপকক খোলার আগে ধাপ ১-৩ শেষ করুন।')}
+  else if(id=='flask'){doSwirl()}
+}
+function doSwirl(){if(st.flask){st.swirl=1.4;st.flash=0}}
+$('reset').onclick=init;
+$('chk').onclick=()=>{const a=parseFloat($('ans').value);if(isNaN(a))return;const exp=.1*st.used/25,ep=250*CONC,ok=Math.abs(a-exp)<=.0015,good=Math.abs(st.used-ep)<=.4;
+  $('res').innerHTML=ok?`✅ হিসাব সঠিক: ${exp.toFixed(4)} M<br>`+(good?`আপনার endpoint খুব নিখুঁত! আসল ঘনমাত্রা: ${CONC.toFixed(3)} M`:`endpoint একটু ${st.used>ep?'বেশি':'কম'} হয়েছে। আসল ঘনমাত্রা: ${CONC.toFixed(3)} M। আবার চেষ্টা করুন।`):`❌ আবার চেষ্টা করুন: M<sub>acid</sub> = (0.1 × V<sub>NaOH</sub>) / 25`};
+
+/* ================= CONTROLS ================= */
+let yaw=0,pitch=-.15,locked=false,free=false;const keys={};
+const pos=new THREE.Vector3(0,1.6,.5);
+$('go').onclick=()=>{$('start').style.display='none';renderer.domElement.requestPointerLock?.()};
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&!free)$('start').style.display='flex'});
+document.addEventListener('pointerlockerror',()=>{free=true;$('start').style.display='none'});
+document.addEventListener('mousemove',e=>{
+  if(locked){yaw-=e.movementX*.0022;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0022))}
+  mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight*2-1)});
+const mouse=new THREE.Vector2();
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code=='KeyF')doSwirl();if(e.code=='KeyG')add(.05)});
+addEventListener('keyup',e=>keys[e.code]=false);
+const rc=new THREE.Raycaster();rc.far=3.2;let hover=null;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(hover)press(hover.userData.id)});
+const stopFlow=()=>st.flow=false;addEventListener('pointerup',stopFlow);document.addEventListener('pointerlockchange',stopFlow);
+
+/* ================= LOOP ================= */
+const clock=new THREE.Clock();let t=0;
+function loop(){
+  const dt=Math.min(.05,clock.getDelta());t+=dt;
+  // look (arrow keys always, mouse when locked)
+  if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
+  // move
+  const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+  const sp=2.0*dt;pos.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp;pos.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
+  pos.x=Math.max(-3.5,Math.min(3.5,pos.x));pos.z=Math.max(-3.4,Math.min(3.5,pos.z));
+  if(Math.abs(pos.x)<2.0&&pos.z<-.6&&pos.z>-2.3)pos.z=-.6;                     // bench
+  if(Math.abs(pos.x)<1.0&&pos.z<=-2.3)pos.z=-2.3;                                // (not behind bench)
+  camera.position.copy(pos);camera.rotation.set(pitch,yaw,0);
+  // hover
+  rc.setFromCamera(locked?new THREE.Vector2(0,0):mouse,camera);const h=rc.intersectObjects(pick,false);hover=h.length?h[0].object:null;
+  $('cross').classList.toggle('hot',!!hover);const tp=$('tip');if(hover){tp.style.display='block';tp.textContent=hover.userData.name}else tp.style.display='none';
+  // experiment dynamics
+  if(st.flow&&st.filled&&st.flask&&st.ind)add(.9*dt);
+  if(st.swirl>0){st.swirl-=dt;st.flash=Math.max(0,st.flash-dt*3)}else st.flash=Math.max(0,st.flash-dt*.7);
+  refreshLiquids();
+  // drops
+  const surf=st.flask?TOP+.03+(25+st.used)*.0014:TOP+.02;
+  drops.forEach((d,i)=>{if(st.flow&&st.filled&&st.used<50){d.visible=true;const k=((t*1.5+i/3)%1);d.position.set(0,TIPY-k*(TIPY-surf),BZ)}else d.visible=false});
+  cockG.children[1].rotation.z=st.flow?Math.PI/2:0;
+  // swirl wobble
+  flask.rotation.z=st.swirl>0?Math.sin(t*28)*.05:0;flask.position.x=st.swirl>0?Math.sin(t*28+1)*.006:0;
+  // bottle tilt animation
+  wig.forEach((v,g)=>{v-=dt*1.4;if(v<=0){g.rotation.z=0;g.position.y=TOP;wig.delete(g)}else{wig.set(g,v);const a=Math.sin((1-v)*Math.PI);g.rotation.z=-a*.9;g.position.y=TOP+a*.05}});
+  // guide arrow
+  const target=[bNaOH,bHCl,bInd,cockG][cur];
+  if(target&&cur<4){const p=new THREE.Vector3();target.getWorldPosition(p);arrow.visible=true;arrow.position.set(p.x,p.y+(cur==3?.12:.32)+Math.sin(t*4)*.02,p.z)}else arrow.visible=false;
+  // endpoint detection -> show calculator
+  if(st.filled&&st.flask&&st.ind&&pH()>=8.2&&st.swirl<=0&&st.flash<.02&&st.used>0){if(cur<4)setStep(4);$('calc').style.display='block'}
+  inst.rotation.y=.5+Math.sin(t*.6)*.12;
+  renderer.render(scene,camera);requestAnimationFrame(loop)}
+init();loop();
+</script>
+</body>
+</html>
