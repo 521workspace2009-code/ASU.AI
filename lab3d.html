@@ -50,7 +50,7 @@ a.back{position:fixed;left:16px;bottom:14px;color:#fff;background:#000a;padding:
 <div id="start"><div class="box">
   <h2>🔬 ভার্চুয়াল ল্যাবে স্বাগতম</h2>
   <p>আপনি এখন ল্যাবের ভেতরে। বেঞ্চের কাছে গিয়ে বোতল, বুরেট আর ফ্লাস্ক ব্যবহার করে নিজে টাইট্রেশন করুন।<br>
-  <b>ডান পাশে অজানা ঘনমাত্রার HCl</b> আছে, আপনার কাজ সেটা বের করা।</p>
+  <b>বেঞ্চের বাঁ দিকে অজানা ঘনমাত্রার HCl</b> আছে, আপনার কাজ সেটা বের করা।</p>
   <button id="go">ল্যাবে ঢুকুন</button>
   <p style="font-size:12px;color:#889">ডেস্কটপ কম্পিউটার ও ইন্টারনেট (Three.js লোড হতে) দরকার</p>
 </div></div>
@@ -127,9 +127,10 @@ const bInd=mkBottle(.85,'Phth','indicator',0xf3b6d8,true);tag(bInd,'ind','ফে
 
 /* stand + burette */
 const stand=new THREE.Group();
-stand.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.3,.02,.2),M(0x56616c)),{position:new THREE.Vector3(-.12,TOP+.01,BZ)}));
-stand.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,1.2,10),M(0x9aa5b1)),{position:new THREE.Vector3(-.15,TOP+.6,BZ)}));
-[1.55,1.85].forEach(y=>stand.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.18,.012,.02),M(0x8a95a1)),{position:new THREE.Vector3(-.065,y,BZ)})));
+const sm=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);stand.add(m)};
+sm(new THREE.BoxGeometry(.3,.02,.2),M(0x56616c),-.12,TOP+.01,BZ);
+sm(new THREE.CylinderGeometry(.009,.009,1.2,10),M(0x9aa5b1),-.15,TOP+.6,BZ);
+[1.55,1.85].forEach(y=>sm(new THREE.BoxGeometry(.18,.012,.02),M(0x8a95a1),-.065,y,BZ));
 scene.add(stand);
 const BU0=1.25,BUH=.7;
 const buret=new THREE.Mesh(new THREE.CylinderGeometry(.0125,.0125,BUH,16,1,true),new THREE.MeshPhysicalMaterial({color:0xdff0ff,transparent:true,opacity:.28,side:THREE.DoubleSide}));buret.position.set(0,BU0+BUH/2,BZ);scene.add(buret);
