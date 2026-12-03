@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Lab - Experiments</title>
+<style>
+:root{--blue:#0b8fe0;--navy:#17325c;--text:#222;--muted:#6b7782;--bg:#f7f7f8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+/* NAV */
+nav{background:#fff;height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 6%;box-shadow:0 2px 10px #0001;position:sticky;top:0;z-index:50}
+.logo{font-weight:800;font-size:26px;color:var(--blue);text-decoration:none;letter-spacing:1px}
+.logo span{color:var(--navy)}
+.menu{display:flex;align-items:center;gap:30px}
+.menu a,.dd>span{font-size:14px;font-weight:700;color:#333;text-decoration:none;letter-spacing:.5px;cursor:pointer;text-transform:uppercase}
+.menu a:hover,.dd:hover>span{color:var(--blue)}
+.dd{position:relative;padding:28px 0}
+.dd-list{display:none;position:absolute;top:70px;left:-20px;width:290px;background:#fff;box-shadow:0 6px 20px #0003;padding:6px 0}
+.dd:hover .dd-list{display:block}
+.dd-list a{display:block;padding:11px 18px;font-size:12px;font-weight:600;color:#444}
+.dd-list a:hover{background:#eef6fd;color:var(--blue)}
+.btn{border-radius:30px;padding:10px 24px;font-weight:700;font-size:14px;text-decoration:none;color:#fff!important}
+.btn.l{background:var(--blue)}.btn.t{background:var(--navy)}
+/* LISTING */
+main{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:10px 0 18px}
+.count{font-size:20px;font-weight:600}
+select{padding:7px 10px;border:1px solid #ccd;border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:26px}
+.card{background:#fff;box-shadow:0 2px 12px #0002;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:.15s}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 20px #0003}
+.thumb{height:210px;position:relative;display:flex;align-items:center;justify-content:center;font-size:76px;background-size:cover;background-position:center;overflow:hidden}
+.thumb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(#fff0,#ffffffd0);}
+.soon{position:absolute;inset:0;background:#ffffffb8;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:34px;color:#fff;text-shadow:0 0 2px #0006;background:linear-gradient(135deg,#e8edf2,#f9fbfc)}
+.soon b{color:#555}.soon b i{color:#d00;font-style:normal}
+.name{text-align:center;font-weight:700;font-size:19px;padding:18px 16px 6px;min-height:84px;display:flex;align-items:center;justify-content:center}
+.labname{text-align:center;color:var(--blue);padding:0 0 16px;font-size:15px}
+.empty{padding:40px;color:var(--muted)}
+/* EXPERIMENT PAGE */
+.crumbs{font-size:14px;color:var(--muted);margin-bottom:10px}.crumbs a{color:var(--blue);text-decoration:none}
+.lab{display:grid;grid-template-columns:1fr 330px;gap:18px}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.stage{background:#fff;border-radius:10px;box-shadow:0 2px 12px #0002;padding:8px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;touch-action:none;user-select:none}
+.side{background:#fff;border-radius:10px;box-shadow:0 2px 12px #0002;padding:16px}
+.side h3{margin:0 0 4px;font-size:18px}.side .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+.steps{padding-left:0;margin:0 0 12px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;font-size:14px;padding:8px 8px 8px 38px;position:relative;border-radius:6px;color:#889}
+.steps li::before{content:counter(s);position:absolute;left:8px;top:7px;width:22px;height:22px;border-radius:50%;background:#dde3ea;color:#556;text-align:center;line-height:22px;font-size:12px;font-weight:700}
+.steps li.active{background:#e8f4fe;color:#123;font-weight:600}.steps li.active::before{background:var(--blue);color:#fff}
+.steps li.done{color:#2a8a4a}.steps li.done::before{content:"✓";background:#2a8a4a;color:#fff}
+.msg{min-height:38px;font-size:13px;background:#fff8e1;border-left:4px solid #f5b400;padding:8px 10px;margin:8px 0;display:none}
+.b{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:8px 12px;margin:4px 4px 0 0;cursor:pointer;font-size:13px;font-weight:600}
+.b:disabled{background:#c5ccd3;cursor:not-allowed}.b.alt{background:#5b6672}
+.read{background:#101820;color:#8fe3a2;border-radius:8px;padding:10px;margin-top:10px;font-family:monospace;font-size:14px;line-height:1.7}
+.ctl{margin:10px 0}.ctl label{display:flex;justify-content:space-between;font-size:13px}.ctl input[type=range]{width:100%}
+input[type=number]{padding:6px;width:110px;border:1px solid #bbc;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{border:1px solid #dde;padding:5px;text-align:center}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html">VIRTUAL<span>LAB</span></a>
+  <div class="menu">
+    <a href="index.html">Home</a>
+    <div class="dd"><span style="color:var(--blue)">Laboratories ▾</span><div class="dd-list" id="ddlist"></div></div>
+    <a href="#">All Experiments</a>
+    <a class="btn l" href="login.html">LOGIN</a>
+  </div>
+</nav>
+<main id="view"></main>
+
+<script>
+/* ===================== DATA =====================
+ img: "images/titration.jpg" dile oi pic card-e dekhabe (apnar nijer lab screenshot/photo).
+ sim: SIMS-er key. sim:null hole "COMING SOON" dekhabe. */
+const LABS=[
+ {id:"biology",name:"Biology Laboratory",experiments:[]},
+ {id:"chemistry",name:"Chemistry Laboratory",experiments:[
+  {id:"titration",name:"Acid Base Titration Experiment",emoji:"🧪",color:"linear-gradient(135deg,#dfe9f3,#b9d4ee)",img:"",sim:"titration",href:"lab3d.html"},
+  {id:"boiling",name:"Boiling Point Elevation",emoji:"♨️",color:"linear-gradient(135deg,#e6edf2,#c3d6e6)",img:"",sim:"boiling"},
+  {id:"acidbase",name:"Acid or Base",emoji:"⚗️",color:"",img:"",sim:null},
+  {id:"beverages",name:"Acid Base Titration with Indicators: The Acidity of Beverages",emoji:"🥤",color:"",img:"",sim:null}
+ ]},
+ {id:"electromagnetism",name:"Electromagnetism Laboratory",experiments:[
+  {id:"ohm",name:"Ohm's Law",emoji:"⚡",color:"linear-gradient(135deg,#f6ecd0,#ecd79a)",img:"",sim:"ohm"}
+ ]},
+ {id:"mechanics",name:"Mechanics Laboratory",experiments:[
+  {id:"pendulum",name:"Simple Pendulum",emoji:"🕰️",color:"linear-gradient(135deg,#d7efe6,#a8d6c5)",img:"",sim:"pendulum"},
+  {id:"angular",name:"Angular Momentum",emoji:"🌀",color:"",img:"",sim:null},
+  {id:"ballistic",name:"Ballistic Pendulum",emoji:"🎯",color:"",img:"",sim:null}
+ ]},
+ {id:"modern",name:"Modern Physics Laboratory",experiments:[]},
+ {id:"optics",name:"Optics and Waves Laboratory",experiments:[]},
+ {id:"thermo",name:"Thermodynamics Laboratory",experiments:[]},
+ {id:"molbio",name:"Molecular Biology Laboratory",experiments:[]}
+];
+
+/* ===================== HELPERS ===================== */
+const SIMS={};
+const W=900,H=520;
+function Steps(side,list){
+  side.querySelector('.steps').innerHTML=list.map((t,i)=>`<li id="s${i}">${t}</li>`).join('');
+  let cur=0;const upd=()=>list.forEach((_,i)=>{side.querySelector('#s'+i).className=i<cur?'done':i==cur?'active':''});upd();
+  return{set(n){cur=n;upd()},get cur(){return cur}};
+}
+function toast(side,t){const m=side.querySelector('.msg');m.style.display='block';m.textContent=t;clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',3500)}
+function pt(cv,e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function inR(p,r){return p[0]>=r[0]&&p[0]<=r[0]+r[2]&&p[1]>=r[1]&&p[1]<=r[1]+r[3]}
+function pulse(ctx,r,t){const a=.5+.5*Math.sin(t*5);ctx.save();ctx.strokeStyle=`rgba(11,143,224,${.4+.6*a})`;ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.strokeRect(r[0]-6,r[1]-6,r[2]+12,r[3]+12);ctx.restore()}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+/* lab room background */
+function room(ctx,cond){
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f3f6f9');g.addColorStop(1,'#dfe6ec');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#1e9bff';for(let i=0;i<7;i++){rr(ctx,40+i*125,0,70,16,6);ctx.fill()}
+  ctx.fillStyle='#2a3340';rr(ctx,30,70,170,70,6);ctx.fill();ctx.fillStyle='#8fd0ff';ctx.font='bold 11px sans-serif';ctx.fillText('LABORATORY CONDITIONS',42,88);
+  ctx.fillStyle='#fff';ctx.font='13px monospace';ctx.fillText('Temp  24.5 °C',42,108);ctx.fillText('Humid 50 %   1 atm',42,126);
+  ctx.fillStyle='#fff';ctx.fillRect(0,400,W,H-400);ctx.fillStyle='#1e9bff';ctx.fillRect(0,400,W,7);ctx.fillStyle='#c9d3dc';ctx.fillRect(0,407,W,4);
+  ctx.fillStyle='#e8eef3';ctx.fillRect(0,411,W,H-411);
+  if(cond){ctx.fillStyle='#556';ctx.font='bold 13px sans-serif';ctx.fillText(cond,W-250,28)}
+}
+function bottle(ctx,x,y,w,h,col,label,lab2){
+  ctx.fillStyle=col;rr(ctx,x,y,w,h,8);ctx.fill();ctx.strokeStyle='#5a6672';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillRect(x+4,y+h*.35,w-8,h*.35);ctx.fillStyle='#223';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+w/2,y+h*.35+14);ctx.font='10px sans-serif';ctx.fillText(lab2||'',x+w/2,y+h*.35+26);ctx.textAlign='left';
+  ctx.fillStyle='#34404c';rr(ctx,x+w*.25,y-12,w*.5,14,3);ctx.fill();
+}
+
+/* ===================== SIM 1: ACID-BASE TITRATION ===================== */
+SIMS.titration={start(stage,side){
+  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d');
+  const S=Steps(side,['Fill the burette with 0.1 M NaOH (click the NaOH bottle)','Pipette 25 mL of HCl (unknown concentration) into the flask (click the HCl bottle)','Add 2 drops of phenolphthalein indicator (click the indicator)','Titrate: hold the stopcock to release NaOH, swirl, and stop at the first faint pink that stays','Read the burette and calculate the HCl concentration']);
+  const C=Math.round((0.08+Math.random()*0.04)*1000)/1000;
+  let st,raf,last=performance.now(),t=0;
+  const R={naoh:[205,330,60,70],hcl:[105,330,60,70],ind:[690,350,40,50],cock:[425,262,50,22]};
+  const extra=side.querySelector('.extra');
+  extra.innerHTML=`<button class="b" id="fine">Fine drop (0.05 mL)</button><button class="b alt" id="swirl">Swirl flask</button><button class="b alt" id="reset">Reset</button>
+   <div class="read" id="rd"></div>
+   <div id="calc" style="display:none;margin-top:10px"><div style="font-size:13px;margin-bottom:4px">M<sub>acid</sub> × V<sub>acid</sub> = M<sub>base</sub> × V<sub>base</sub><br>Your HCl concentration (M):</div><input type="number" id="ans" step="0.001" min="0" max="1"> <button class="b" id="chk">Check</button><div id="res" style="font-size:13px;margin-top:8px"></div></div>`;
+  const $=id=>side.querySelector('#'+id);
+  function init(){st={filled:false,flask:false,ind:false,used:0,flow:false,flash:0,swirl:0,done:false};S.set(0);$('calc').style.display='none';$('res').textContent='';$('ans').value=''}
+  function pH(){const na=C*25,nb=st.used*.1,tot=25+st.used;if(Math.abs(na-nb)<1e-9)return 7;return nb<na?-Math.log10((na-nb)/tot):14+Math.log10((nb-na)/tot)}
+  function add(v){if(!st.filled||!st.flask||!st.ind){toast(side,'Pehle burette, acid ar indicator ready korun.');return}
+    if(st.used>=50)return;const before=pH();st.used=Math.min(50,st.used+v);
+    if(before<8.2){const prox=Math.max(0,Math.min(1,1-(C*25-st.used*.1)/.6));st.flash=Math.max(st.flash,.12+.55*prox)}
+    if(S.cur<4)S.set(3);if(pH()>=8.2&&st.swirl>0)S.set(4)}
+  cv.onpointerdown=e=>{const p=pt(cv,e);
+    if(inR(p,R.naoh)&&!st.filled){st.filled=true;S.set(1)}
+    else if(inR(p,R.hcl)&&st.filled&&!st.flask){st.flask=true;S.set(2)}
+    else if(inR(p,R.hcl)&&!st.filled)toast(side,'Age NaOH diye burette bhorun.');
+    else if(inR(p,R.ind)&&st.flask&&!st.ind){st.ind=true;S.set(3)}
+    else if(inR(p,R.ind)&&!st.flask)toast(side,'Age flask-e acid dhalun.');
+    else if(inR(p,R.cock)){if(st.filled&&st.flask&&st.ind)st.flow=true;else toast(side,'Stopcock kholar age step 1-3 sesh korun.')}};
+  const stop=()=>st.flow=false;cv.onpointerup=stop;cv.onpointerleave=stop;
+  $('fine').onclick=()=>add(.05);
+  $('swirl').onclick=()=>{if(st.flask){st.swirl=1.4;st.flash=0}};
+  $('reset').onclick=init;
+  $('chk').onclick=()=>{const a=parseFloat($('ans').value);if(isNaN(a))return;
+    const exp=.1*st.used/25,ep=250*C,good=Math.abs(st.used-ep)<=.4;
+    $('res').innerHTML=(Math.abs(a-exp)<=.0015?'✅ Calculation sothik: '+exp.toFixed(4)+' M.<br>':'❌ Abar try korun: M<sub>acid</sub> = (0.1 × V<sub>NaOH</sub>) / 25.<br>')+(Math.abs(a-exp)<=.0015?(good?'Apnar endpoint khub nikhut chilo! Asol concentration: '+C.toFixed(3)+' M.':'Endpoint ektu '+(st.used>ep?'beshi':'kom')+' hoyeche. Asol concentration: '+C.toFixed(3)+' M. Reset diye abar try korun.'):'')};
+  function draw(){
+    room(ctx,'Acid–Base Titration');
+    ctx.fillStyle='#9aa5b1';ctx.fillRect(340,40,8,365);rr(ctx,300,402,110,10,3);ctx.fill();ctx.fillRect(340,60,100,6);ctx.fillRect(340,120,100,6);
+    // burette
+    ctx.strokeStyle='#4a5560';ctx.lineWidth=2;ctx.strokeRect(435,40,30,230);
+    if(st.filled){const top=40+st.used*4.6;ctx.fillStyle='rgba(120,180,255,.55)';ctx.fillRect(436,top,28,270-top)}
+    ctx.fillStyle='#334';ctx.font='10px sans-serif';for(let i=0;i<=50;i+=5){const y=40+i*4.6;ctx.fillRect(465,y,i%10?5:9,1);if(i%10==0)ctx.fillText(i,477,y+3)}
+    ctx.fillStyle=st.flow?'#0b8fe0':'#6b7782';ctx.fillRect(425,266,50,14);ctx.fillRect(445,280,10,24);
+    ctx.fillStyle='#223';ctx.font='bold 12px sans-serif';ctx.fillText('0.1 M NaOH',415,30);
+    // flask
+    const pts=[[435,320],[435,350],[375,400],[525,400],[465,350],[465,320]];
+    const vol=25+st.used,yL=396-vol*.95;
+    if(st.flask){ctx.save();ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.clip();
+      ctx.fillStyle='rgba(200,225,245,.65)';ctx.fillRect(360,yL,180,400-yL);
+      if(st.ind){const p=pH();let a=p<8.2?0:Math.min(.85,(p-8.2)/1.6*.85);a=Math.max(a,st.flash);
+        ctx.fillStyle=`rgba(236,64,160,${a})`;ctx.fillRect(360,yL+(st.swirl>0?Math.sin(t*30)*2:0),180,400-yL)}
+      ctx.restore()}
+    ctx.strokeStyle='#4a5560';ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.stroke();
+    // falling drop
+    if(st.flow&&st.filled&&st.used<50){ctx.fillStyle='#69b4ff';const top=st.flask?yL:395;for(let k=0;k<3;k++){const y=306+((t*260+k*40)%Math.max(20,top-306));ctx.beginPath();ctx.arc(450,y,3,0,7);ctx.fill()}}
+    // bottles
+    bottle(ctx,R.hcl[0],R.hcl[1],60,70,st.flask?'#e8eef3':'#f2e6c9','HCl','? M');
+    bottle(ctx,R.naoh[0],R.naoh[1],60,70,st.filled?'#e8eef3':'#d6e8f8','NaOH','0.1 M');
+    bottle(ctx,R.ind[0],R.ind[1],40,50,st.ind?'#e8eef3':'#f3c6e0','Phth','');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,0,0);
+    // guide highlight
+    const tg=[R.naoh,R.hcl,R.ind,R.cock][S.cur];if(tg&&S.cur<4)pulse(ctx,tg,t);
+    ctx.fillStyle='#223';ctx.font='bold 14px monospace';ctx.fillText('Burette: '+(st.filled?(st.used).toFixed(2):'--')+' mL',620,60);
+  }
+  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+    if(st.flow&&st.filled&&st.flask&&st.ind&&st.used<50){add(.9*dt)}
+    if(st.swirl>0){st.swirl-=dt;st.flash=Math.max(0,st.flash-dt*3)}else st.flash=Math.max(0,st.flash-dt*.7);
+    draw();
+    const p=pH(),tr=st.filled&&st.flask&&st.ind;
+    $('rd').innerHTML='Added NaOH: '+st.used.toFixed(2)+' mL<br>'+(tr?'pH: '+p.toFixed(2)+'<br>':'')+(tr&&p>=8.2&&st.flash<.02?'Colour: permanent pink':tr?(st.flash>.02?'Colour: flashing pink':'Colour: colourless'):'');
+    if(tr&&p>=8.2&&st.swirl<=0&&st.used>0){S.set(4);$('calc').style.display='block'}
+    raf=requestAnimationFrame(loop)}
+  init();raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
+}};
+
+/* ===================== SIM 2: BOILING POINT ELEVATION ===================== */
+SIMS.boiling={start(stage,side){
+  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d');
+  const S=Steps(side,['Fill the beaker with 100 mL pure water (click the tap)','Place the thermometer in the beaker (click the thermometer)','Turn the heater on (click the knob). When it boils steadily, record the boiling point','Cool down, then dissolve NaCl: set the grams and click the salt jar','Heat the salt solution again and record its boiling point','Compare the measured elevation ΔT with the theoretical value']);
+  const Kb=.512,iF=2,M=58.44;
+  let st,raf,last=performance.now(),t=0,bub=[];
+  const R={tap:[90,240,90,80],th:[690,260,30,140],knob:[420,452,60,30],salt:[780,335,80,65]};
+  const extra=side.querySelector('.extra');
+  extra.innerHTML=`<div class="ctl"><label><span>NaCl amount</span><b id="gv">20 g</b></label><input type="range" id="g" min="5" max="40" step="5" value="20"></div>
+   <button class="b" id="rec" disabled>Record boiling point</button><button class="b alt" id="cool">Cool down</button><button class="b alt" id="reset">Reset</button>
+   <div class="read" id="rd"></div><table id="tb"><tr><th>Sample</th><th>Tb (°C)</th></tr></table><div id="res" style="font-size:13px;margin-top:8px"></div>`;
+  const $=id=>side.querySelector('#'+id);
+  function init(){st={water:false,th:false,heat:false,T:25,salt:0,fast:false,steady:0,rec:[]};bub=[];S.set(0);$('tb').innerHTML='<tr><th>Sample</th><th>Tb (°C)</th></tr>';$('res').innerHTML='';$('cool').disabled=false}
+  const Tb=()=>100+(st.salt?iF*Kb*(st.salt/M)/.1:0);
+  $('g').oninput=()=>$('gv').textContent=$('g').value+' g';
+  cv.onpointerdown=e=>{const p=pt(cv,e);
+    if(inR(p,R.tap)&&!st.water){st.water=true;S.set(1)}
+    else if(inR(p,R.th)&&st.water&&!st.th){st.th=true;S.set(2)}
+    else if(inR(p,R.th)&&!st.water)toast(side,'Age beaker-e pani bhorun.');
+    else if(inR(p,R.knob)){if(st.water&&st.th){st.heat=!st.heat;st.fast=false}else toast(side,'Pani ar thermometer ready korun.')}
+    else if(inR(p,R.salt)){
+      if(S.cur!=3){toast(side,st.rec.length<1?'Age pure water-er boiling point record korun.':st.salt?'Salt already dissolved.':'');return}
+      if(st.heat||st.T>45){toast(side,'Heater bondho kore "Cool down" press korun, tarpor salt din.');return}
+      st.salt=+$('g').value;S.set(4);toast(side,st.salt+' g NaCl dissolve hoyeche. Ekhon abar heat korun.')}};
+  $('cool').onclick=()=>{st.heat=false;st.fast=true};
+  $('reset').onclick=init;
+  $('rec').onclick=()=>{const v=Tb()+(Math.random()-.5)*.1;st.rec.push({salt:st.salt,T:Math.round(v*10)/10});
+    $('tb').innerHTML+=`<tr><td>${st.salt?st.salt+' g NaCl':'Pure water'}</td><td>${v.toFixed(1)}</td></tr>`;
+    if(st.rec.length==1){st.heat=false;S.set(3);toast(side,'Pure water-er boiling point record hoyeche. Ekhon heater bondho kore cool down korun.')}
+    else{st.heat=false;S.set(5);const d=st.rec[1].T-st.rec[0].T,th=iF*Kb*(st.salt/M)/.1;
+      $('res').innerHTML=`Measured ΔT<sub>b</sub> = <b>${d.toFixed(1)} °C</b><br>Theory: ΔT<sub>b</sub> = i·K<sub>b</sub>·m = ${iF} × ${Kb} × ${(st.salt/M/.1).toFixed(2)} = <b>${th.toFixed(2)} °C</b><br>Salt dile boiling point bere jay (colligative property).`;$('cool').disabled=true}};
+  function draw(){
+    room(ctx,'Boiling Point Elevation');
+    // tap & sink
+    ctx.fillStyle='#8896a3';rr(ctx,100,240,70,16,6);ctx.fill();ctx.fillRect(100,240,14,50);ctx.fillStyle='#6b7a88';ctx.fillRect(90,290,40,10);
+    if(!st.water){ctx.fillStyle='#7ab8f0';ctx.fillRect(96,296,6,0)}
+    ctx.fillStyle='#223';ctx.font='12px sans-serif';ctx.fillText('Water tap',100,320);
+    // hotplate
+    ctx.fillStyle='#3a4450';rr(ctx,350,400,200,52,8);ctx.fill();
+    ctx.fillStyle=st.heat?'#ff6a2a':'#59636e';rr(ctx,370,396,160,10,5);ctx.fill();
+    if(st.heat){ctx.fillStyle='rgba(255,110,40,.25)';ctx.fillRect(375,386,150,12)}
+    ctx.fillStyle='#d9e0e6';ctx.beginPath();ctx.arc(450,467,13,0,7);ctx.fill();ctx.fillStyle=st.heat?'#e33':'#445';ctx.fillRect(448,455,4,12);
+    ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText(st.heat?'ON':'OFF',434,442);
+    // beaker
+    const bx=390,by=290,bw=120,bh=106;
+    if(st.water){const lvl=80;ctx.fillStyle=st.salt?'rgba(190,215,235,.7)':'rgba(150,200,245,.55)';ctx.fillRect(bx+2,by+bh-lvl,bw-4,lvl-2);
+      for(let k=0;k<(st.salt?14:0);k++){ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(bx+10+((k*37)%100),by+bh-12-((k*13)%50),2,2)}}
+    // bubbles
+    bub.forEach(b=>{ctx.strokeStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke()});
+    ctx.strokeStyle='#4a5560';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by+bh);ctx.lineTo(bx+bw,by+bh);ctx.lineTo(bx+bw,by);ctx.stroke();
+    ctx.fillStyle='#223';ctx.font='11px sans-serif';ctx.fillText('100 mL',bx+4,by+bh+14);
+    // thermometer
+    const tx=st.th?478:705,ty=st.th?240:262,th=st.th?155:138;
+    ctx.fillStyle='#fff';ctx.strokeStyle='#4a5560';ctx.lineWidth=2;rr(ctx,tx-5,ty,10,th,5);ctx.fill();ctx.stroke();
+    const frac=Math.max(.05,Math.min(1,(st.T-20)/100));ctx.fillStyle='#e53935';ctx.fillRect(tx-2,ty+th-8-(th-18)*frac,4,(th-18)*frac+4);ctx.beginPath();ctx.arc(tx,ty+th-4,6,0,7);ctx.fill();
+    // salt jar
+    bottle(ctx,R.salt[0],R.salt[1]+5,70,60,'#f4f4f4','NaCl','salt');
+    // digital display
+    ctx.fillStyle='#101820';rr(ctx,640,60,230,70,8);ctx.fill();ctx.fillStyle='#8fe3a2';ctx.font='bold 34px monospace';ctx.fillText(st.th?st.T.toFixed(1)+' °C':'-- °C',660,108);
+    const tg=[R.tap,R.th,R.knob,R.salt,R.knob][S.cur];if(tg&&S.cur<5)pulse(ctx,S.cur==3&&(st.heat||st.T>45)?R.knob:tg,t);
+  }
+  function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+    const tb=Tb();
+    if(st.heat&&st.water&&st.th){st.T=Math.min(tb,st.T+6*dt);if(st.T>tb)st.T=tb}
+    else if(st.fast){st.T=Math.max(25,st.T-12*dt);if(st.T<=25)st.fast=false}
+    else st.T=Math.max(25,st.T-.5*dt);
+    const boiling=st.heat&&st.water&&st.T>=tb-.01;
+    st.steady=boiling?st.steady+dt:0;
+    if(st.heat&&st.T>60&&Math.random()<(boiling?.8:.15))bub.push({x:400+Math.random()*100,y:380,r:2+Math.random()*3});
+    bub.forEach(b=>{b.y-=(60+Math.random()*30)*dt;b.x+=Math.sin(b.y)*.4});bub=bub.filter(b=>b.y>by0());
+    function by0(){return 306}
+    const can=boiling&&st.steady>=3&&((S.cur==2&&st.rec.length==0)||(S.cur==4&&st.rec.length==1));
+    $('rec').disabled=!can;
+    $('rd').innerHTML=`Temperature: ${st.th?st.T.toFixed(1):'--'} °C<br>${boiling?(st.steady>=3?'Boiling steadily ✔ (reading is stable)':'Boiling... wait for a stable reading'):st.heat?'Heating...':'Heater off'}`;
+    draw();raf=requestAnimationFrame(loop)}
+  init();raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
+}};
+
+/* ===================== SIM 3: SIMPLE PENDULUM ===================== */
+SIMS.pendulum={start(stage,side){
+  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d');Steps(side,['Length, gravity ar start angle slider diye thik korun','Pendulum-er measured time period dekhun','Theory (T = 2π√(L/g)) er sathe milan']);
+  side.querySelector('.extra').innerHTML=`<div class="ctl"><label><span>Length</span><b id="lv">1.0 m</b></label><input type="range" id="l" min="0.2" max="2" step="0.1" value="1"></div>
+  <div class="ctl"><label><span>Gravity g</span><b id="gv">9.8 m/s²</b></label><input type="range" id="g" min="1" max="20" step="0.1" value="9.8"></div>
+  <div class="ctl"><label><span>Start angle</span><b id="av">40°</b></label><input type="range" id="a" min="5" max="80" step="1" value="40"></div>
+  <button class="b" id="rs">Release</button><div class="read" id="rd"></div>`;
+  const $=id=>side.querySelector('#'+id);let L=1,g=9.8,th=.7,w=0,raf,last=performance.now(),cr=[],prev=th,T=null;
+  const upd=()=>{L=+$('l').value;g=+$('g').value;$('lv').textContent=L.toFixed(1)+' m';$('gv').textContent=g+' m/s²';$('av').textContent=$('a').value+'°'};
+  const reset=()=>{th=$('a').value*Math.PI/180;w=0;cr=[];T=null;prev=th};
+  $('l').oninput=upd;$('g').oninput=upd;$('a').oninput=()=>{upd();reset()};$('rs').onclick=reset;upd();reset();
+  function loop(now){const dt=Math.min(.03,(now-last)/1000);last=now;for(let i=0;i<10;i++){const h=dt/10;w+=-(g/L)*Math.sin(th)*h;th+=w*h}
+    if(prev<0&&th>=0){cr.push(now/1000);if(cr.length>1)T=cr[cr.length-1]-cr[cr.length-2]}prev=th;
+    room(ctx,'Simple Pendulum');ctx.fillStyle='#8896a3';ctx.fillRect(330,40,240,10);
+    const px=450,py=50,sc=190,bx=px+Math.sin(th)*L*sc,by=py+Math.cos(th)*L*sc;
+    ctx.strokeStyle='#333';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle='#e8453c';ctx.beginPath();ctx.arc(bx,by,20,0,7);ctx.fill();
+    $('rd').innerHTML=`Measured T: ${T?T.toFixed(2)+' s':'...'}<br>Theory T: ${(2*Math.PI*Math.sqrt(L/g)).toFixed(2)} s`;raf=requestAnimationFrame(loop)}
+  raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
+}};
+
+/* ===================== SIM 4: OHM'S LAW ===================== */
+SIMS.ohm={start(stage,side){
+  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d');Steps(side,['Voltage set korun','Resistance set korun','Ammeter-er reading dekhe I = V/R milan']);
+  side.querySelector('.extra').innerHTML=`<div class="ctl"><label><span>Voltage V</span><b id="vv">6 V</b></label><input type="range" id="v" min="1" max="24" step="1" value="6"></div>
+  <div class="ctl"><label><span>Resistance R</span><b id="rv">20 Ω</b></label><input type="range" id="r" min="1" max="100" step="1" value="20"></div><div class="read" id="rd"></div>`;
+  const $=id=>side.querySelector('#'+id);let raf,off=0,last=performance.now();
+  const V=()=>+$('v').value,Rr=()=>+$('r').value,upd=()=>{$('vv').textContent=V()+' V';$('rv').textContent=Rr()+' Ω';$('rd').innerHTML='I = V / R = '+V()+' / '+Rr()+'<br>I = '+(V()/Rr()).toFixed(3)+' A'};$('v').oninput=upd;$('r').oninput=upd;upd();
+  const P=[[200,150],[700,150],[700,370],[200,370]],segs=[500,220,500,220],per=1440;
+  function pos(d){d=((d%per)+per)%per;let i=0;while(d>segs[i]){d-=segs[i];i++}const a=P[i],b=P[(i+1)%4],f=d/segs[i];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+  function loop(now){const dt=(now-last)/1000;last=now;off+=dt*(V()/Rr())*500;room(ctx,"Ohm's Law");
+    ctx.strokeStyle='#333';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(...P[0]);P.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.stroke();
+    ctx.fillStyle='#d9a441';ctx.fillRect(540,130,120,40);ctx.fillStyle='#222';ctx.font='13px sans-serif';ctx.fillText('R = '+Rr()+' Ω',560,155);
+    ctx.fillStyle='#fff';ctx.fillRect(180,230,40,80);ctx.fillStyle='#222';ctx.fillRect(190,238,20,6);ctx.fillRect(196,258,8,24);ctx.fillText(V()+' V',224,275);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(450,370,34,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#222';ctx.fillText('A  '+(V()/Rr()).toFixed(2),428,375);
+    ctx.fillStyle='#2f9bff';for(let k=0;k<32;k++){const[x,y]=pos(off+k*per/32);ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}
+    raf=requestAnimationFrame(loop)}
+  raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
+}};
+
+/* ===================== ROUTER & PAGES ===================== */
+const view=document.getElementById('view');let cleanup=null;
+document.getElementById('ddlist').innerHTML=LABS.map(l=>`<a href="#lab/${l.id}">${l.name}</a>`).join('');
+function cardHTML(e,lab){
+  const bg=e.color||'linear-gradient(135deg,#eef2f6,#dfe6ec)';
+  return `<a class="card" href="${e.href||(e.sim?`#exp/${lab.id}/${e.id}`:'javascript:void(0)')}"><div class="thumb" style="background:${bg};${e.img?`background-image:url('${e.img}')`:''}">${e.img?'':e.emoji}${e.sim?'':'<div class="soon"><b>COMING <i>SOON</i></b></div>'}</div><div class="name">${e.name}</div><div class="labname">${lab.name}</div></a>`;
+}
+function listing(labs,title){
+  let items=[];labs.forEach(l=>l.experiments.forEach(e=>items.push([e,l])));
+  const render=sort=>{const arr=items.slice().sort((a,b)=>sort=='za'?b[0].name.localeCompare(a[0].name):a[0].name.localeCompare(b[0].name));
+    document.getElementById('grid').innerHTML=arr.length?arr.map(([e,l])=>cardHTML(e,l)).join(''):'<div class="empty">Ei laboratory-te ekhono kono experiment nai. Coming soon!</div>'};
+  view.innerHTML=`<div class="crumbs"><a href="#">Experiments</a>${title?' › '+title:''}</div><div class="bar"><div class="count">${items.length} number of experiments</div><label>Show Items <select id="sort"><option value="az">[A-Z]</option><option value="za">[Z-A]</option></select></label></div><div class="grid" id="grid"></div>`;
+  document.getElementById('sort').onchange=e=>render(e.target.value);render('az');
+}
+function route(){
+  if(cleanup){cleanup();cleanup=null}window.scrollTo(0,0);
+  const [k,a,b]=location.hash.replace('#','').split('/');
+  if(k=='exp'){
+    const lab=LABS.find(l=>l.id==a),e=lab&&lab.experiments.find(x=>x.id==b);
+    if(!e||!e.sim){listing(LABS,'');return}
+    view.innerHTML=`<div class="crumbs"><a href="#">Experiments</a> › <a href="#lab/${lab.id}">${lab.name}</a> › ${e.name}</div>
+      <div class="lab"><div class="stage"><canvas width="${W}" height="${H}"></canvas></div>
+      <div class="side"><h3>${e.name}</h3><p class="sub">${lab.name}</p><ol class="steps"></ol><div class="msg"></div><div class="extra"></div></div></div>`;
+    cleanup=SIMS[e.sim].start(view.querySelector('.stage'),view.querySelector('.side'));
+  } else if(k=='lab'){const lab=LABS.find(l=>l.id==a);lab?listing([lab],lab.name):listing(LABS,'')}
+  else listing(LABS,'');
+}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
