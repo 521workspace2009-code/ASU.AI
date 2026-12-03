@@ -41,6 +41,22 @@ a.back{position:fixed;right:12px;top:56px;z-index:6;color:#dff3ff;background:rgb
   #panel{width:230px;max-height:52vh;padding:10px}
   #brakeBtn{width:96px;height:96px;font-size:14px}
 }
+#bar{position:fixed;left:50%;bottom:46px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:calc(100vw - 340px);z-index:6}
+#bar button{margin:0;padding:7px 11px;font-size:12px;background:rgba(7,20,35,.92);border:1px solid rgba(57,182,255,.5)}
+#bar button.on{background:#1e9bff;border-color:#7fe9ff;color:#fff}
+#bar .sep{width:1px;height:22px;background:#1d4d75;margin:0 4px}
+#ctx{display:flex;gap:6px;flex-wrap:wrap}
+#gauge{position:fixed;right:16px;bottom:20px;width:160px;height:100px;pointer-events:none;z-index:4;background:rgba(7,20,35,.78);border:1px solid rgba(57,182,255,.4);border-radius:12px}
+body.orbit #joy{display:none!important}
+@media (pointer:coarse){
+  #bar{bottom:6px;max-width:calc(100vw - 280px)}
+  #bar button{padding:6px 8px;font-size:11px}
+  #gauge{bottom:128px;right:10px;width:128px;height:80px}
+}
+@media (pointer:coarse) and (orientation:portrait){
+  #bar{bottom:156px;max-width:96vw}
+  #gauge{bottom:250px}
+}
 </style>
 </head>
 <body>
@@ -51,12 +67,17 @@ a.back{position:fixed;right:12px;top:56px;z-index:6;color:#dff3ff;background:rgb
     <button data-m="accel">Acceleration</button><button data-m="aero">Aerodynamics</button><button data-m="brake">Braking</button>
   </div>
   <div class="views">
-    <button data-v="rear">3/4 view</button><button data-v="side">Side</button><button data-v="front">Front</button><button data-v="screen">Screen</button>
+    <button data-v="rear">3/4 view</button><button data-v="side">Side</button><button data-v="front">Front</button><button data-v="top">Top</button><button data-v="screen">Screen</button>
   </div>
   <div id="body"></div>
 </div>
 <button id="brakeBtn">🛑 BRAKE</button>
 <div id="joy"><div id="knob"></div></div>
+<canvas id="gauge" width="320" height="200"></canvas>
+<div id="bar">
+  <button id="cmOrbit">🔄 360° Orbit</button><button id="cmWalk">🚶 Walk</button><button id="cmSpin">⟳ Auto-rotate</button><button id="cmZm">−</button><button id="cmZp">+</button>
+  <span class="sep"></span><span id="ctx"></span>
+</div>
 <div id="help">Drag mouse = look &nbsp; <b>W A S D</b> = walk &nbsp; <b>Space</b> = brake (braking test)</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -348,22 +369,52 @@ function setMode(m){
   body().innerHTML=MODES[m].build();MODES[m].bind();
   car.shell.scale.y=1;carK=1;barrier.visible=false;pts.visible=(m==='aero');
   $('brakeBtn').style.display=(m==='brake')?'block':'none';
+  buildCtx(m);
   MODES[m].reset();
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 
 /* ================= CAMERA + CONTROLS ================= */
 const pos=new THREE.Vector3(4.5,1.7,6.5);let yaw=0,pitch=0;
+let camMode='orbit',spin=false,tw=null;const orb={az:.75,el:.28,r:7};const RMIN=3.2,RMAX=8.2,ELMAX=1.2;
 function setView(px,py,pz,tx,ty,tz){pos.set(px,py,pz);const dx=tx-px,dy=ty-py,dz=tz-pz;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(dy,Math.hypot(dx,dz))}
 const VIEWS={rear:[4.5,1.7,6.5,0,1,0],side:[7,1.5,0,0,1,0],front:[0,1.4,-9,0,1,0],screen:[0,2.2,8,0,4,-19]};
-document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>setView(...VIEWS[b.dataset.v]));
+const ORB={rear:[.75,.28,7],side:[Math.PI/2,.12,7],front:[Math.PI,.15,7],top:[0,1.2,7]};
+function viewPreset(n){if(n==='screen'){setCam('walk');setView(...VIEWS.screen);return}setCam('orbit');const o=ORB[n];tw={az:o[0],el:o[1],r:o[2]}}
+function setCam(m){
+  if(m==='walk'&&camMode==='orbit'){pos.copy(camera.position);pos.y=1.7;const dx=-pos.x,dy=1-pos.y,dz=-pos.z;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(dy,Math.hypot(dx,dz))}
+  camMode=m;tw=m==='walk'?null:tw;document.body.classList.toggle('orbit',m==='orbit');
+  $('cmOrbit').classList.toggle('on',m==='orbit');$('cmWalk').classList.toggle('on',m==='walk');
+  $('help').innerHTML=m==='orbit'?'Drag = rotate 360° &nbsp; Wheel / pinch = zoom &nbsp; <b>A D</b> = rotate &nbsp; <b>W S</b> = zoom &nbsp; <b>Space</b> = brake':'Drag mouse = look &nbsp; <b>W A S D</b> = walk &nbsp; <b>Space</b> = brake (braking test)'}
+$('cmOrbit').onclick=()=>setCam('orbit');$('cmWalk').onclick=()=>setCam('walk');
+$('cmSpin').onclick=()=>{spin=!spin;$('cmSpin').classList.toggle('on',spin)};
+$('cmZm').onclick=()=>{orb.r=clamp(orb.r*1.15,RMIN,RMAX);tw=null};$('cmZp').onclick=()=>{orb.r=clamp(orb.r/1.15,RMIN,RMAX);tw=null};
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>viewPreset(b.dataset.v));
+function buildCtx(m){const c=$('ctx');
+  const defs={accel:[['▶ Run test','run'],['↺ Reset','rst']],aero:[['Wind −5','wm'],['Wind +5','wp']],brake:[['▶ Start','start'],['🛑 Brake','brk'],['↺ Reset','rst']]}[m];
+  c.innerHTML=defs.map(d=>`<button data-k="${d[1]}">${d[0]}</button>`).join('');
+  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+    if(k==='wm'||k==='wp'){const v=$('v');v.value=clamp(+v.value+(k==='wp'?5:-5),0,40);v.oninput()}
+    else{const el=$(k);if(el)el.click()}})}
+/* speedometer */
+const gc=$('gauge'),gx=gc.getContext('2d');
+function drawGauge(){const W=320,H=200,cx=160,cy=130,R=105,a0=Math.PI*.8,a1=Math.PI*2.2,kmh=S.vis*3.6,fr=clamp(kmh/200,0,1);
+  gx.clearRect(0,0,W,H);gx.lineCap='round';gx.lineWidth=14;gx.strokeStyle='#123552';gx.beginPath();gx.arc(cx,cy,R,a0,a1);gx.stroke();
+  gx.strokeStyle=fr>.8?'#ff5a5a':'#39d5ff';gx.beginPath();gx.arc(cx,cy,R,a0,a0+(a1-a0)*fr);gx.stroke();
+  gx.lineWidth=2;gx.strokeStyle='#7fe9ff';gx.fillStyle='#9fd4ef';gx.font='15px sans-serif';gx.textAlign='center';
+  for(let k=0;k<=200;k+=20){const a=a0+(a1-a0)*k/200,c=Math.cos(a),s=Math.sin(a);gx.beginPath();gx.moveTo(cx+c*(R-22),cy+s*(R-22));gx.lineTo(cx+c*(R-12),cy+s*(R-12));gx.stroke();if(k%40===0)gx.fillText(k,cx+c*(R-38),cy+s*(R-38)+5)}
+  const na=a0+(a1-a0)*fr;gx.strokeStyle='#ff5a5a';gx.lineWidth=4;gx.beginPath();gx.moveTo(cx,cy);gx.lineTo(cx+Math.cos(na)*(R-24),cy+Math.sin(na)*(R-24));gx.stroke();
+  gx.fillStyle='#dff3ff';gx.beginPath();gx.arc(cx,cy,8,0,7);gx.fill();
+  gx.font='bold 34px ui-monospace,Consolas,monospace';gx.fillStyle='#8ff0b5';gx.fillText(kmh.toFixed(0),cx,cy+52);gx.font='15px sans-serif';gx.fillStyle='#9fd4ef';gx.fillText('km/h   '+S.vis.toFixed(1)+' m/s',cx,cy+70)}
 $('ptoggle').onclick=()=>$('panel').classList.toggle('hide');
 const keys={};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;keys[e.code]=true;if(e.code==='Space'&&mode==='brake'){e.preventDefault();BRAKE.brake()}});
 addEventListener('keyup',e=>keys[e.code]=false);
 const cv=renderer.domElement;let drag=false;
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag=true;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!drag)return;yaw-=e.movementX*.004;pitch=clamp(pitch-e.movementY*.004,-1.3,1.3)});
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag=true;tw=null;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!drag)return;
+  if(camMode==='orbit'){orb.az-=e.movementX*.006;orb.el=clamp(orb.el+e.movementY*.005,.05,ELMAX)}else{yaw-=e.movementX*.004;pitch=clamp(pitch-e.movementY*.004,-1.3,1.3)}});
+cv.addEventListener('wheel',e=>{if(camMode!=='orbit')return;e.preventDefault();orb.r=clamp(orb.r*Math.exp(e.deltaY*.001),RMIN,RMAX);tw=null},{passive:false});
 cv.addEventListener('pointerup',()=>drag=false);
 $('brakeBtn').addEventListener('pointerdown',e=>{e.preventDefault();BRAKE.brake()});
 const joy={x:0,y:0};
@@ -374,10 +425,14 @@ if(isTouch){
   jel.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===jid)jmove(t)},{passive:false});
   const jend=e=>{for(const t of e.changedTouches)if(t.identifier===jid){jid=null;joy.x=0;joy.y=0;knob.style.transform='translate(0,0)'}};
   jel.addEventListener('touchend',jend);jel.addEventListener('touchcancel',jend);
-  let lid=null,lx=0,ly=0;
-  cv.addEventListener('touchstart',e=>{e.preventDefault();if(lid!==null)return;const t=e.changedTouches[0];lid=t.identifier;lx=t.clientX;ly=t.clientY},{passive:false});
-  cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===lid){yaw-=(t.clientX-lx)*.005;pitch=clamp(pitch-(t.clientY-ly)*.005,-1.3,1.3);lx=t.clientX;ly=t.clientY}},{passive:false});
-  const lend=e=>{for(const t of e.changedTouches)if(t.identifier===lid)lid=null};
+  let lid=null,lx=0,ly=0,pd=0;
+  const tdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  cv.addEventListener('touchstart',e=>{e.preventDefault();tw=null;if(e.touches.length>=2){pd=tdist(e);lid=null;return}if(lid!==null)return;const t=e.changedTouches[0];lid=t.identifier;lx=t.clientX;ly=t.clientY},{passive:false});
+  cv.addEventListener('touchmove',e=>{e.preventDefault();
+    if(e.touches.length>=2&&camMode==='orbit'){const d=tdist(e);if(pd>0&&d>0)orb.r=clamp(orb.r*pd/d,RMIN,RMAX);pd=d;return}
+    for(const t of e.changedTouches)if(t.identifier===lid){const dx=t.clientX-lx,dy=t.clientY-ly;lx=t.clientX;ly=t.clientY;
+      if(camMode==='orbit'){orb.az-=dx*.007;orb.el=clamp(orb.el+dy*.006,.05,ELMAX)}else{yaw-=dx*.005;pitch=clamp(pitch-dy*.005,-1.3,1.3)}}},{passive:false});
+  const lend=e=>{if(e.touches.length<2)pd=0;for(const t of e.changedTouches)if(t.identifier===lid)lid=null};
   cv.addEventListener('touchend',lend);cv.addEventListener('touchcancel',lend);
 }
 
@@ -386,12 +441,19 @@ const clock=new THREE.Clock();let lastG=0,wheelAng=0;
 function loop(){
   const dt=Math.min(.05,clock.getDelta());tt+=dt;
   // walking
-  if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
-  const f=clamp((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,-1,1),sd=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,-1,1),sp=3.2*dt;
+  if(camMode==='walk'){if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt}
+  else{const kr=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0),kz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+    if(kr){orb.az+=kr*1.4*dt;tw=null}if(kz){orb.r=clamp(orb.r+kz*4*dt,RMIN,RMAX);tw=null}}
+  const f=clamp((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,-1,1),sd=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,-1,1),sp=(camMode==='walk'?3.2:0)*dt;
   pos.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*sd)*sp;pos.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*sd)*sp;
   pos.x=clamp(pos.x,-8,8);pos.z=clamp(pos.z,-19,19);
   if(Math.abs(pos.x)<1.7&&Math.abs(pos.z)<3.2){const ox=1.7-Math.abs(pos.x),oz=3.2-Math.abs(pos.z);if(ox<oz)pos.x=(pos.x<0?-1:1)*1.7;else pos.z=(pos.z<0?-1:1)*3.2}
-  camera.position.copy(pos);camera.rotation.set(pitch,yaw,0);
+  if(camMode==='orbit'){
+    if(tw){const k=Math.min(1,dt*5),d=((tw.az-orb.az+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;orb.az+=d*k;orb.el+=(tw.el-orb.el)*k;orb.r+=(tw.r-orb.r)*k;
+      if(Math.abs(d)<.01&&Math.abs(tw.el-orb.el)<.01&&Math.abs(tw.r-orb.r)<.02)tw=null}
+    if(spin)orb.az+=dt*.35;
+    const ce=Math.cos(orb.el);camera.position.set(orb.r*Math.sin(orb.az)*ce,1+orb.r*Math.sin(orb.el),orb.r*Math.cos(orb.az)*ce);camera.lookAt(0,1,0)}
+  else{camera.position.copy(pos);camera.rotation.set(pitch,yaw,0)}
   if(mode==='brake'&&X.shake>0){camera.position.x+=(Math.random()-.5)*.12*X.shake;camera.position.y+=(Math.random()-.5)*.12*X.shake}
   // simulation
   MODES[mode].update(dt);
@@ -399,12 +461,12 @@ function loop(){
   wheelAng+=S.vis/.36*dt;car.wheels.forEach(w=>w.rotation.x=-wheelAng);
   holo.g.rotation.y+=dt*.35;holo.g.position.y=5.2+Math.sin(tt*.8)*.15;
   if(mode==='aero')updParticles(dt,S.vis,CARS[X.car].cd);
-  if(tt-lastG>.08){lastG=tt;MODES[mode].readout();MODES[mode].graph(MAIN.x,1024,576);MAIN.t.needsUpdate=true}
+  if(tt-lastG>.08){lastG=tt;drawGauge();MODES[mode].readout();MODES[mode].graph(MAIN.x,1024,576);MAIN.t.needsUpdate=true}
   renderer.render(scene,camera);requestAnimationFrame(loop)}
 
 const q=new URLSearchParams(location.search).get('exp');
 setMode(MODES[q]?q:'accel');
-setView(...VIEWS.rear);
+setCam('orbit');viewPreset('rear');
 loop();
 </script>
 </body>
