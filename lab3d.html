@@ -71,17 +71,34 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o));
 const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m};
 
-/* room */
-box(8,.1,8,M(0xe9eef2),0,-.05,0);                       // floor
-box(8,3.3,.1,M(0xf4f7fa),0,1.6,-4);                     // back wall
-box(.1,3.3,8,M(0xf1f5f8),-4,1.6,0);box(.1,3.3,8,M(0xf1f5f8),4,1.6,0);box(8,3.3,.1,M(0xf4f7fa),0,1.6,4);
-box(8,.1,8,M(0xffffff),0,3.25,0);                       // ceiling
-for(let i=0;i<5;i++)box(.5,.04,6,M(0x1e9bff,{emissive:0x1e9bff,emissiveIntensity:.8}),-3.2+i*1.6,3.18,0);
-box(8,.12,.12,M(0x1e9bff,{emissive:0x1e9bff,emissiveIntensity:.5}),0,1.0,-3.93); // wall stripe
-// cabinets along back wall
-for(let i=0;i<6;i++){box(1.1,.85,.5,M(0xffffff),-3.2+i*1.28,.43,-3.7);box(1.1,.04,.5,M(0x1e9bff),-3.2+i*1.28,.87,-3.7)}
-// side shelf
-box(.4,1.8,3,M(0xffffff),-3.75,.9,-0.5);
+/* room: futuristic white capsule */
+const WHITE=0xf5f8fb, BLUE=0x1e9bff;
+const glow=(i=1)=>M(BLUE,{emissive:BLUE,emissiveIntensity:i,roughness:.4});
+box(8,.1,8,M(0xe9eff4,{roughness:.28,metalness:.1}),0,-.05,0);          // glossy floor
+box(.1,2,8,M(WHITE,{roughness:.4}),-4,1,0);box(.1,2,8,M(WHITE,{roughness:.4}),4,1,0);   // side walls
+box(8,2,.1,M(WHITE,{roughness:.4}),0,1,-4);box(8,2,.1,M(WHITE,{roughness:.4}),0,1,4);   // end walls
+// curved ceiling (half tunnel) with ribs and blue light bands
+const arch=new THREE.Group();arch.position.y=2;arch.scale.y=.3;scene.add(arch);
+const shell=new THREE.Mesh(new THREE.CylinderGeometry(4,4,8,64,1,true,Math.PI/2,Math.PI),M(WHITE,{side:THREE.BackSide,roughness:.45}));shell.rotation.x=Math.PI/2;arch.add(shell);
+for(let i=0;i<9;i++){const z=-3.6+i*.9;
+  const rib=new THREE.Mesh(new THREE.TorusGeometry(3.97,.07,8,64,Math.PI),M(0xffffff,{roughness:.3}));rib.position.z=z;arch.add(rib);
+  if(i<8){const band=new THREE.Mesh(new THREE.CylinderGeometry(3.93,3.93,.5,64,1,true,Math.PI/2,Math.PI),M(BLUE,{emissive:BLUE,emissiveIntensity:1,side:THREE.BackSide}));band.rotation.x=Math.PI/2;band.position.z=z+.45;arch.add(band)}}
+[-4,4].forEach((z,k)=>{const cap=new THREE.Mesh(new THREE.CircleGeometry(4,48,0,Math.PI),M(WHITE,{side:THREE.DoubleSide,roughness:.45}));cap.position.z=z+(k?-.05:.05);arch.add(cap)});
+// dark groove + blue strip running around the walls
+box(.06,.1,8,M(0x1a2330),-3.94,1.15,0);box(.07,.035,8,glow(.9),-3.93,1.03,0);
+box(.06,.1,8,M(0x1a2330),3.94,1.15,0);box(.07,.035,8,glow(.9),3.93,1.03,0);
+box(8,.1,.06,M(0x1a2330),0,1.15,-3.94);box(8,.035,.07,glow(.9),0,1.03,-3.93);
+// hexagonal sliding doors on the side walls
+function hexDoor(x,z,ry){
+  const pts=[[-1.5,0],[-1,.75],[1,.75],[1.5,0],[1,-.75],[-1,-.75]];
+  const mk=()=>{const sh=new THREE.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));sh.closePath();return new THREE.ShapeGeometry(sh)};
+  const g=new THREE.Group();
+  const frame=new THREE.Mesh(mk(),M(0x2a3442));frame.scale.set(1.1,1.1,1);g.add(frame);
+  const door=new THREE.Mesh(mk(),M(0xffffff,{emissive:0xdfeeff,emissiveIntensity:.55}));door.position.z=.01;g.add(door);
+  const line=new THREE.Mesh(new THREE.BoxGeometry(.04,1.5,.02),M(0x5b6a7c));line.position.z=.02;g.add(line);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(.05,1.0,.02),glow(1));edge.position.set(.12,0,.03);g.add(edge);
+  g.position.set(x,1.1,z);g.rotation.y=ry;scene.add(g)}
+hexDoor(-3.9,-0.2,Math.PI/2);hexDoor(3.9,-0.2,-Math.PI/2);
 
 /* wall info screen (live clock) */
 const scr=document.createElement('canvas');scr.width=512;scr.height=256;const sctx=scr.getContext('2d');const scrTex=new THREE.CanvasTexture(scr);
@@ -89,13 +106,40 @@ function drawScreen(){sctx.fillStyle='#1c2430';sctx.fillRect(0,0,512,256);sctx.f
  sctx.fillStyle='#fff';sctx.font='34px monospace';const d=new Date();sctx.fillText(d.toLocaleTimeString('en-GB'),40,110);sctx.fillText(d.toLocaleDateString('en-GB'),40,160);
  sctx.font='26px monospace';sctx.fillText('Temp 24.5 C   Humid 50 %',40,215);scrTex.needsUpdate=true}
 drawScreen();setInterval(drawScreen,1000);
-const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:scrTex}));screen.position.set(-2,2.1,-3.93);scene.add(screen);
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:scrTex}));screen.position.set(-2.5,1.75,-3.9);scene.add(screen);
+// big wall display (graph paper style)
+const bc=document.createElement('canvas');bc.width=1024;bc.height=576;const bx=bc.getContext('2d');
+bx.fillStyle='#fff';bx.fillRect(0,0,1024,576);
+bx.fillStyle='#10223a';bx.font='bold 34px sans-serif';bx.fillText('ACID–BASE TITRATION',40,56);
+bx.font='22px sans-serif';bx.fillStyle='#445';bx.fillText('Ma × Va = Mb × Vb',40,92);
+bx.strokeStyle='#c7d0d9';bx.lineWidth=1;for(let i=0;i<=20;i++){bx.beginPath();bx.moveTo(110+i*40,130);bx.lineTo(110+i*40,490);bx.stroke()}for(let j=0;j<=9;j++){bx.beginPath();bx.moveTo(110,130+j*40);bx.lineTo(910,130+j*40);bx.stroke()}
+bx.strokeStyle='#223';bx.lineWidth=3;bx.beginPath();bx.moveTo(110,130);bx.lineTo(110,490);bx.lineTo(910,490);bx.stroke();
+bx.fillStyle='#223';bx.font='20px sans-serif';bx.fillText('Volume of NaOH added (mL)',390,535);bx.save();bx.translate(60,380);bx.rotate(-Math.PI/2);bx.fillText('pH',0,0);bx.restore();
+bx.fillStyle='#e53935';bx.beginPath();bx.arc(780,60,9,0,7);bx.fill();bx.fillStyle='#223';bx.fillText('Experimental',800,67);bx.beginPath();bx.arc(780,95,9,0,7);bx.fill();bx.fillText('Theoretical',800,102);
+const bTex=new THREE.CanvasTexture(bc);
+const wb=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshBasicMaterial({map:bTex}));wb.position.set(1.6,1.95,-3.9);scene.add(wb);
+box(3.36,1.96,.04,M(0x2a3442),1.6,1.95,-3.93);
+box(3.36,.03,.05,glow(1),1.6,.96+.0,-3.9);
+
 
 /* main bench */
 const BZ=-1.5,TOP=.9;
-box(3.4,.05,.9,M(0xffffff),0,TOP-.025,BZ);
-box(3.4,.04,.9,M(0x1e9bff,{emissive:0x1e9bff,emissiveIntensity:.25}),0,TOP-.07,BZ);
-box(3.2,.82,.8,M(0xe4ebf1),0,.4,BZ);
+function octo(sx,sz){const hx=1.8*sx,hz=.55*sz,c=.35;const sh=new THREE.Shape();
+  [[-hx+c,-hz],[hx-c,-hz],[hx,-hz+c*.9],[hx,hz-c*.9],[hx-c,hz],[-hx+c,hz],[-hx,hz-c*.9],[-hx,-hz+c*.9]].forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));sh.closePath();return sh}
+function slab(sx,sz,y0,h,mat){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(octo(sx,sz),{depth:h,bevelEnabled:false}),mat);m.rotation.x=-Math.PI/2;m.position.set(0,y0,BZ);scene.add(m);return m}
+slab(1,1,TOP-.06,.06,M(0xffffff,{roughness:.25}));                       // glossy top
+slab(.93,.9,.1,TOP-.16,M(0xf3f6f9,{roughness:.35}));                     // body
+slab(.97,.95,.0,.06,glow(1.1));                                          // blue glow near floor
+slab(.97,.95,.14,.025,glow(1.1));                                        // blue line above it
+slab(.99,.98,TOP-.12,.04,glow(.8));                                      // blue line under the top
+// glowing floor ring around the bench
+const ring=new THREE.Mesh(new THREE.RingGeometry(2.55,2.62,64),new THREE.MeshBasicMaterial({color:BLUE,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.scale.set(1,.55,1);ring.position.set(0,.012,BZ);scene.add(ring);
+// small measuring device on the bench
+const dc=document.createElement('canvas');dc.width=128;dc.height=64;const dx=dc.getContext('2d');dx.fillStyle='#0d1f17';dx.fillRect(0,0,128,64);dx.fillStyle='#7cf29a';dx.font='bold 26px monospace';dx.fillText('READY',22,40);
+const dev=new THREE.Group();dev.add(new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),M(0xf1f5f8)));
+const dscr=new THREE.Mesh(new THREE.PlaneGeometry(.2,.09),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(dc)}));dscr.position.set(0,.07,.05);dscr.rotation.x=-.9;dev.add(dscr);
+const devGlow=new THREE.Mesh(new THREE.BoxGeometry(.28,.012,.2),glow(1));devGlow.position.y=-.05;dev.add(devGlow);
+dev.position.set(1.55,TOP+.05,BZ+.08);scene.add(dev);
 
 /* decoration on bench: balance + beaker */
 const bal=box(.3,.06,.25,M(0xdfe6ec),1.2,TOP+.03,BZ);box(.18,.01,.16,M(0x333c46),1.2,TOP+.065,BZ);
