@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>3D Virtual Lab - Acid Base Titration</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#dfe8ef;font-family:system-ui,"Noto Sans Bengali","Segoe UI",Arial,sans-serif}
@@ -32,6 +32,26 @@ button.alt{background:#5b6672}
 #start button{font-size:17px;padding:12px 34px;border-radius:30px}
 kbd{background:#eef;border:1px solid #bbc;border-radius:4px;padding:1px 6px;font-size:12px}
 a.back{position:fixed;left:16px;bottom:14px;color:#fff;background:#000a;padding:6px 12px;border-radius:20px;text-decoration:none;font-size:12px}
+
+#joy,#tbtns{display:none}
+#joy{position:fixed;left:22px;bottom:26px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(30,155,255,.7);touch-action:none;z-index:5}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(30,155,255,.85);pointer-events:none}
+#tbtns{position:fixed;right:16px;bottom:22px;flex-direction:column;gap:10px;z-index:5}
+#tbtns button{font-size:15px;padding:14px 18px;border-radius:28px;margin:0;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 10px #0004}
+@media (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #joy{display:block}#tbtns{display:flex}
+  #help,#cross,#tip{display:none!important}
+  #steps{left:8px;top:8px;width:210px;padding:8px 10px;max-height:40vh}
+  #steps h3{font-size:13px;margin-bottom:4px}
+  #steps li{display:none;font-size:12px}#steps li.active,#steps li.done:last-child{display:block}
+  #steps button{padding:5px 10px;font-size:12px}
+  #reading{right:8px;top:8px;font-size:12px;padding:8px 10px;min-width:110px}#reading b{font-size:16px}
+  #calc{top:auto;bottom:210px;left:50%;right:auto;transform:translateX(-50%);width:230px}
+  #msg{bottom:210px;max-width:80vw;font-size:13px}
+  a.back{bottom:auto;top:auto;left:auto;right:8px;bottom:236px;display:none}
+  #start .box{padding:20px;margin:12px}
+}
 </style>
 </head>
 <body>
@@ -44,6 +64,8 @@ a.back{position:fixed;left:16px;bottom:14px;color:#fff;background:#000a;padding:
   <div id="res" style="margin-top:8px;line-height:1.6"></div>
 </div>
 <div id="msg"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="tbtns"><button id="bFlow">💧 Hold: release NaOH</button><button class="alt" id="bSwirl">🌀 Swirl flask</button><button class="alt" id="bDrop">• One fine drop</button></div>
 <div id="help"><kbd>W A S D</kbd> move &nbsp; mouse = look around &nbsp; click = pick up / use &nbsp; <kbd>F</kbd> swirl flask &nbsp; <kbd>G</kbd> one fine drop &nbsp; <kbd>Esc</kbd> release mouse</div>
 <a class="back" href="experiments.html">← Experiments</a>
 
@@ -52,26 +74,27 @@ a.back{position:fixed;left:16px;bottom:14px;color:#fff;background:#000a;padding:
   <p>You are now inside the laboratory. Walk up to the bench and use the bottles, burette and flask to carry out the titration yourself.<br>
   The <b>HCl on the left side of the bench has an unknown concentration</b>. Your job is to find it.</p>
   <button id="go">Enter the lab</button>
-  <p style="font-size:12px;color:#889">Needs a desktop computer and an internet connection (to load Three.js)</p>
+  <p style="font-size:12px;color:#889">Works on desktop (keyboard + mouse) and on phones (touch controls, landscape is best). Needs an internet connection.</p>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+const isTouch=matchMedia('(pointer:coarse)').matches;
 
 /* ================= SCENE ================= */
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe8ef);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.05,50);camera.rotation.order='YXZ';
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.8;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=!isTouch;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 let envOK=false;
 try{const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
   const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;envOK=true}
 catch(e){console.warn('Reflection map unavailable, using plain lights',e)}
 scene.add(new THREE.HemisphereLight(0xffffff,0xd5dde6,envOK?.3:2.1));scene.add(new THREE.AmbientLight(0xffffff,envOK?.05:.5));
-const sun=new THREE.DirectionalLight(0xffffff,envOK?1.4:.8);sun.position.set(2,5,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xffffff,envOK?1.4:.8);sun.position.set(2,5,3);sun.castShadow=!isTouch;sun.shadow.mapSize.set(2048,2048);
 {const c=sun.shadow.camera;c.left=-4;c.right=4;c.top=4;c.bottom=-4;c.near=.5;c.far=14}sun.shadow.bias=-.0004;scene.add(sun);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -258,7 +281,7 @@ $('chk').onclick=()=>{const a=parseFloat($('ans').value);if(isNaN(a))return;cons
 /* ================= CONTROLS ================= */
 let yaw=0,pitch=-.15,locked=false,free=false;const keys={};
 const pos=new THREE.Vector3(0,1.6,.1);
-$('go').onclick=()=>{$('start').style.display='none';renderer.domElement.requestPointerLock?.()};
+$('go').onclick=()=>{$('start').style.display='none';if(isTouch){free=true;return}renderer.domElement.requestPointerLock?.()};
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&!free)$('start').style.display='flex'});
 document.addEventListener('pointerlockerror',()=>{free=true;$('start').style.display='none'});
 document.addEventListener('mousemove',e=>{
@@ -268,8 +291,33 @@ const mouse=new THREE.Vector2();
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code=='KeyF')doSwirl();if(e.code=='KeyG')add(.05)});
 addEventListener('keyup',e=>keys[e.code]=false);
 const rc=new THREE.Raycaster();rc.far=3.2;let hover=null;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(hover)press(hover.userData.id)});
-const stopFlow=()=>st.flow=false;addEventListener('pointerup',stopFlow);document.addEventListener('pointerlockchange',stopFlow);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;if(hover)press(hover.userData.id)});
+const stopFlow=()=>st.flow=false;addEventListener('pointerup',e=>{if(e.pointerType!=='touch')stopFlow()});document.addEventListener('pointerlockchange',stopFlow);
+
+/* ---------- touch controls (phones / tablets) ---------- */
+const joy={x:0,y:0};
+if(isTouch){
+  // virtual joystick (walk)
+  const jel=$('joy'),knob=$('knob');let jid=null,jc=null;
+  const jmove=t=>{const dx=t.clientX-jc.x,dy=t.clientY-jc.y,m=Math.min(1,Math.hypot(dx,dy)/45),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*m;joy.y=Math.sin(a)*m;knob.style.transform=`translate(${joy.x*45}px,${joy.y*45}px)`};
+  jel.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];jid=t.identifier;const r=jel.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};jmove(t)},{passive:false});
+  jel.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===jid)jmove(t)},{passive:false});
+  const jend=e=>{for(const t of e.changedTouches)if(t.identifier===jid){jid=null;joy.x=0;joy.y=0;knob.style.transform='translate(0,0)'}};
+  jel.addEventListener('touchend',jend);jel.addEventListener('touchcancel',jend);
+  // drag to look, tap to use (with a little aim assist)
+  const cv=renderer.domElement;cv.style.touchAction='none';
+  let lid=null,lx=0,ly=0,t0=0,moved=0,holdCock=false,cand=null;
+  const pickAt=(x,y)=>{for(const o of [[0,0],[24,0],[-24,0],[0,24],[0,-24]]){rc.setFromCamera(new THREE.Vector2((x+o[0])/innerWidth*2-1,-((y+o[1])/innerHeight*2-1)),camera);const h=rc.intersectObjects(pick,false);if(h.length)return h[0].object}return null};
+  cv.addEventListener('touchstart',e=>{e.preventDefault();if(lid!==null)return;const t=e.changedTouches[0];lid=t.identifier;lx=t.clientX;ly=t.clientY;t0=performance.now();moved=0;holdCock=false;cand=pickAt(lx,ly);if(cand&&cand.userData.id==='cock'){holdCock=true;press('cock')}},{passive:false});
+  cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===lid){const dx=t.clientX-lx,dy=t.clientY-ly;lx=t.clientX;ly=t.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(!holdCock){yaw-=dx*.005;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy*.005))}}},{passive:false});
+  const lend=e=>{for(const t of e.changedTouches)if(t.identifier===lid){lid=null;if(holdCock){st.flow=false;holdCock=false}else if(cand&&moved<14&&performance.now()-t0<600)press(cand.userData.id);cand=null}};
+  cv.addEventListener('touchend',lend);cv.addEventListener('touchcancel',e=>{cand=null;lend(e)});
+  // on-screen buttons
+  const bF=$('bFlow'),flowOn=e=>{e.preventDefault();press('cock')},flowOff=e=>{e.preventDefault();st.flow=false};
+  bF.addEventListener('touchstart',flowOn,{passive:false});bF.addEventListener('touchend',flowOff,{passive:false});bF.addEventListener('touchcancel',flowOff,{passive:false});
+  $('bSwirl').addEventListener('touchstart',e=>{e.preventDefault();doSwirl()},{passive:false});
+  $('bDrop').addEventListener('touchstart',e=>{e.preventDefault();add(.05)},{passive:false});
+}
 
 /* ================= LOOP ================= */
 const clock=new THREE.Clock();let t=0;
@@ -278,7 +326,7 @@ function loop(){
   // look (arrow keys always, mouse when locked)
   if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
   // move
-  const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+  const f=Math.max(-1,Math.min(1,(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y)),s=Math.max(-1,Math.min(1,(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x));
   const sp=2.0*dt;pos.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp;pos.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
   pos.x=Math.max(-3.5,Math.min(3.5,pos.x));pos.z=Math.max(-3.4,Math.min(3.5,pos.z));
   if(Math.abs(pos.x)<2.0&&pos.z<-.6&&pos.z>-2.3)pos.z=-.6;                     // bench
