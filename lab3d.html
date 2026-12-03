@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,23 +36,23 @@ a.back{position:fixed;left:16px;bottom:14px;color:#fff;background:#000a;padding:
 </head>
 <body>
 <div id="cross"></div><div id="tip"></div>
-<div class="panel" id="steps"><h3>🧪 Acid Base Titration</h3><ol id="stepList"></ol><button class="alt" id="reset">আবার শুরু করুন</button></div>
-<div class="panel" id="reading">বুরেট রিডিং<br><b id="rv">-- mL</b></div>
+<div class="panel" id="steps"><h3>🧪 Acid Base Titration</h3><ol id="stepList"></ol><button class="alt" id="reset">Restart</button></div>
+<div class="panel" id="reading">Burette reading<br><b id="rv">-- mL</b></div>
 <div class="panel" id="calc">
-  <div style="margin-bottom:6px"><b>হিসাব:</b> M<sub>acid</sub> × 25 = 0.1 × V<sub>NaOH</sub></div>
-  HCl-এর ঘনমাত্রা (M):<br><input type="number" id="ans" step="0.001" min="0" max="1"> <button id="chk">যাচাই করুন</button>
+  <div style="margin-bottom:6px"><b>Calculation:</b> M<sub>acid</sub> × 25 = 0.1 × V<sub>NaOH</sub></div>
+  HCl concentration (M):<br><input type="number" id="ans" step="0.001" min="0" max="1"> <button id="chk">Check</button>
   <div id="res" style="margin-top:8px;line-height:1.6"></div>
 </div>
 <div id="msg"></div>
-<div id="help"><kbd>W A S D</kbd> চলুন &nbsp; মাউস দিয়ে চারদিকে দেখুন &nbsp; ক্লিক = ধরুন/ব্যবহার &nbsp; <kbd>F</kbd> ফ্লাস্ক ঘোরান &nbsp; <kbd>G</kbd> এক ফোঁটা &nbsp; <kbd>Esc</kbd> মাউস মুক্ত</div>
+<div id="help"><kbd>W A S D</kbd> move &nbsp; mouse = look around &nbsp; click = pick up / use &nbsp; <kbd>F</kbd> swirl flask &nbsp; <kbd>G</kbd> one fine drop &nbsp; <kbd>Esc</kbd> release mouse</div>
 <a class="back" href="experiments.html">← Experiments</a>
 
 <div id="start"><div class="box">
-  <h2>🔬 ভার্চুয়াল ল্যাবে স্বাগতম</h2>
-  <p>আপনি এখন ল্যাবের ভেতরে। বেঞ্চের কাছে গিয়ে বোতল, বুরেট আর ফ্লাস্ক ব্যবহার করে নিজে টাইট্রেশন করুন।<br>
-  <b>বেঞ্চের বাঁ দিকে অজানা ঘনমাত্রার HCl</b> আছে, আপনার কাজ সেটা বের করা।</p>
-  <button id="go">ল্যাবে ঢুকুন</button>
-  <p style="font-size:12px;color:#889">ডেস্কটপ কম্পিউটার ও ইন্টারনেট (Three.js লোড হতে) দরকার</p>
+  <h2>🔬 Welcome to the Virtual Lab</h2>
+  <p>You are now inside the laboratory. Walk up to the bench and use the bottles, burette and flask to carry out the titration yourself.<br>
+  The <b>HCl on the left side of the bench has an unknown concentration</b>. Your job is to find it.</p>
+  <button id="go">Enter the lab</button>
+  <p style="font-size:12px;color:#889">Needs a desktop computer and an internet connection (to load Three.js)</p>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
@@ -101,14 +101,6 @@ box(3.2,.82,.8,M(0xe4ebf1),0,.4,BZ);
 const bal=box(.3,.06,.25,M(0xdfe6ec),1.2,TOP+.03,BZ);box(.18,.01,.16,M(0x333c46),1.2,TOP+.065,BZ);
 const bk=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.1,24,1,true),new THREE.MeshPhysicalMaterial({color:0xcfe8ff,transparent:true,opacity:.3,side:THREE.DoubleSide}));bk.position.set(-1.3,TOP+.05,BZ+.1);scene.add(bk);
 
-/* instructor (simple low-poly figure) */
-const inst=new THREE.Group();
-const coat=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,1.0,16),M(0xffffff));coat.position.y=.95;inst.add(coat);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.15,18,18),M(0xf2c9a5));head.position.y=1.65;inst.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.16,18,12,0,Math.PI*2,0,Math.PI/2),M(0xd9a84a));hair.position.y=1.68;inst.add(hair);
-[-.28,.28].forEach(x=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.7,10),M(0xffffff));a.position.set(x,1.05,0);inst.add(a);const h=new THREE.Mesh(new THREE.SphereGeometry(.06,10,10),M(0x2faa5a));h.position.set(x,.68,0);inst.add(h)});
-const legs=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.45,12),M(0x3a4a60));legs.position.y=.22;inst.add(legs);
-inst.position.set(-2.4,0,-0.6);inst.rotation.y=.5;scene.add(inst);
 
 /* ================= EQUIPMENT ================= */
 const pick=[];  // meshes that can be clicked
@@ -121,9 +113,9 @@ function mkBottle(x,txt,sub,col,small){
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.024*s,.024*s,.025*s,16),M(small?0x222a33:0x2f3b48));cap.position.y=.195*s;g.add(cap);
   const lb=new THREE.Mesh(new THREE.PlaneGeometry(.075*s,.05*s),new THREE.MeshBasicMaterial({map:label(txt,sub,'#'+col.toString(16).padStart(6,'0'))}));lb.position.set(0,.075*s,.0505*s);g.add(lb);
   g.position.set(x,TOP,BZ+.2);scene.add(g);return g}
-const bHCl=mkBottle(-.95,'HCl','? M',0xf2d79a);tag(bHCl,'hcl','HCl (অজানা ঘনমাত্রা)');
+const bHCl=mkBottle(-.95,'HCl','? M',0xf2d79a);tag(bHCl,'hcl','HCl (unknown concentration)');
 const bNaOH=mkBottle(-.6,'NaOH','0.1 M',0x9fcbf2);tag(bNaOH,'naoh','NaOH 0.1 M');
-const bInd=mkBottle(.85,'Phth','indicator',0xf3b6d8,true);tag(bInd,'ind','ফেনলফথ্যালিন ইন্ডিকেটর');
+const bInd=mkBottle(.85,'Phth','indicator',0xf3b6d8,true);tag(bInd,'ind','Phenolphthalein indicator');
 
 /* stand + burette */
 const stand=new THREE.Group();
@@ -141,7 +133,7 @@ const cockG=new THREE.Group();
 const cb=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.05,12),M(0x6b7782));cb.rotation.z=Math.PI/2;cockG.add(cb);
 const hnd=new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.012),M(0x2f9bff));hnd.position.set(.03,0,0);cockG.add(hnd);
 const tip=new THREE.Mesh(new THREE.CylinderGeometry(.004,.01,.07,10),new THREE.MeshPhysicalMaterial({color:0xdff0ff,transparent:true,opacity:.5}));tip.position.set(0,-.045,0);cockG.add(tip);
-cockG.position.set(0,BU0-.03,BZ);scene.add(cockG);tag(cockG,'cock','স্টপকক (চেপে ধরে রাখুন)');
+cockG.position.set(0,BU0-.03,BZ);scene.add(cockG);tag(cockG,'cock','Stopcock (hold to release)');
 const TIPY=BU0-.03-.08;
 
 /* flask */
@@ -150,7 +142,7 @@ function prof(h,inset,close){const r=y=>y<=.12?.08-.055*(y/.12):.025;const p=[ne
 const flask=new THREE.Group();
 const glass=new THREE.Mesh(new THREE.LatheGeometry(prof(FH,0,false),36),new THREE.MeshPhysicalMaterial({color:0xe6f3ff,transparent:true,opacity:.22,side:THREE.DoubleSide,roughness:.05}));flask.add(glass);
 const liq=new THREE.Mesh(new THREE.LatheGeometry(prof(.05,.004,true),32),new THREE.MeshStandardMaterial({color:0xcfe6f7,transparent:true,opacity:.6}));liq.visible=false;flask.add(liq);
-flask.position.set(0,TOP,BZ);scene.add(flask);tag(flask,'flask','ফ্লাস্ক (F = ঘোরান)');
+flask.position.set(0,TOP,BZ);scene.add(flask);tag(flask,'flask','Flask (F = swirl)');
 // falling drops
 const drops=[0,1,2].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.0045,10,10),new THREE.MeshBasicMaterial({color:0x6fb6ff}));d.visible=false;scene.add(d);return d});
 
@@ -158,7 +150,7 @@ const drops=[0,1,2].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.00
 const arrow=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,12),new THREE.MeshBasicMaterial({color:0xffc400}));arrow.rotation.x=Math.PI;scene.add(arrow);
 
 /* ================= EXPERIMENT STATE ================= */
-const STEPS=['NaOH বোতলে ক্লিক করে বুরেটে 0.1 M NaOH ভরুন','HCl (অজানা ঘনমাত্রা) বোতলে ক্লিক করে ফ্লাস্কে 25 mL নিন','ইন্ডিকেটর (ফেনলফথ্যালিন) বোতলে ক্লিক করে 2 ফোঁটা দিন','স্টপকক চেপে ধরে NaOH ছাড়ুন। মাঝে মাঝে ফ্লাস্ক ঘোরান (F)। প্রথম স্থায়ী হালকা গোলাপি রঙে থামুন','বুরেট রিডিং দেখে HCl-এর ঘনমাত্রা হিসাব করুন'];
+const STEPS=['Click the NaOH bottle to fill the burette with 0.1 M NaOH','Click the HCl bottle (unknown concentration) to put 25 mL into the flask','Click the indicator bottle (phenolphthalein) to add 2 drops','Hold the stopcock to release NaOH. Swirl the flask now and then (F). Stop at the first faint pink that stays','Read the burette and calculate the HCl concentration'];
 const $=id=>document.getElementById(id);
 $('stepList').innerHTML=STEPS.map((t,i)=>`<li id="s${i}">${t}</li>`).join('');
 let cur=0;function setStep(n){cur=n;STEPS.forEach((_,i)=>$('s'+i).className=i<n?'done':i==n?'active':'')}
@@ -167,7 +159,7 @@ let st;
 function init(){st={filled:false,flask:false,ind:false,used:0,flow:false,flash:0,swirl:0};setStep(0);$('calc').style.display='none';$('res').textContent='';$('ans').value='';refreshLiquids()}
 function pH(){const na=CONC*25,nb=st.used*.1,tot=25+st.used;if(Math.abs(na-nb)<1e-9)return 7;return nb<na?-Math.log10((na-nb)/tot):14+Math.log10((nb-na)/tot)}
 let msgT;function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',3200)}
-function add(v){if(!(st.filled&&st.flask&&st.ind)){msg('আগে বুরেট ভরুন, ফ্লাস্কে অ্যাসিড নিন আর ইন্ডিকেটর দিন।');st.flow=false;return}
+function add(v){if(!(st.filled&&st.flask&&st.ind)){msg('First fill the burette, add the acid to the flask and add the indicator.');st.flow=false;return}
   if(st.used>=50)return;const before=pH();st.used=Math.min(50,st.used+v);
   if(before<8.2){const prox=Math.max(0,Math.min(1,1-(CONC*25-st.used*.1)/.6));st.flash=Math.max(st.flash,.12+.55*prox)}
   if(cur<3)setStep(3)}
@@ -183,16 +175,16 @@ function refreshLiquids(){
 }
 const wig=new Map();function wiggle(g){wig.set(g,1)}
 function press(id){
-  if(id=='naoh'){if(st.filled)return msg('বুরেট ইতিমধ্যে ভরা আছে।');st.filled=true;wiggle(bNaOH);setStep(1)}
-  else if(id=='hcl'){if(!st.filled)return msg('আগে NaOH বোতল দিয়ে বুরেট ভরুন।');if(st.flask)return;st.flask=true;wiggle(bHCl);setStep(2)}
-  else if(id=='ind'){if(!st.flask)return msg('আগে ফ্লাস্কে HCl নিন।');if(st.ind)return;st.ind=true;wiggle(bInd);setStep(3)}
-  else if(id=='cock'){if(st.filled&&st.flask&&st.ind)st.flow=true;else msg('স্টপকক খোলার আগে ধাপ ১-৩ শেষ করুন।')}
+  if(id=='naoh'){if(st.filled)return msg('The burette is already filled.');st.filled=true;wiggle(bNaOH);setStep(1)}
+  else if(id=='hcl'){if(!st.filled)return msg('First fill the burette with NaOH.');if(st.flask)return;st.flask=true;wiggle(bHCl);setStep(2)}
+  else if(id=='ind'){if(!st.flask)return msg('First add HCl to the flask.');if(st.ind)return;st.ind=true;wiggle(bInd);setStep(3)}
+  else if(id=='cock'){if(st.filled&&st.flask&&st.ind)st.flow=true;else msg('Complete steps 1-3 before opening the stopcock.')}
   else if(id=='flask'){doSwirl()}
 }
 function doSwirl(){if(st.flask){st.swirl=1.4;st.flash=0}}
 $('reset').onclick=init;
 $('chk').onclick=()=>{const a=parseFloat($('ans').value);if(isNaN(a))return;const exp=.1*st.used/25,ep=250*CONC,ok=Math.abs(a-exp)<=.0015,good=Math.abs(st.used-ep)<=.4;
-  $('res').innerHTML=ok?`✅ হিসাব সঠিক: ${exp.toFixed(4)} M<br>`+(good?`আপনার endpoint খুব নিখুঁত! আসল ঘনমাত্রা: ${CONC.toFixed(3)} M`:`endpoint একটু ${st.used>ep?'বেশি':'কম'} হয়েছে। আসল ঘনমাত্রা: ${CONC.toFixed(3)} M। আবার চেষ্টা করুন।`):`❌ আবার চেষ্টা করুন: M<sub>acid</sub> = (0.1 × V<sub>NaOH</sub>) / 25`};
+  $('res').innerHTML=ok?`✅ Correct calculation: ${exp.toFixed(4)} M<br>`+(good?`Your endpoint was very accurate! Actual concentration: ${CONC.toFixed(3)} M`:`Your endpoint was slightly ${st.used>ep?'over':'under'}. Actual concentration: ${CONC.toFixed(3)} M. Try again.`):`❌ Try again: M<sub>acid</sub> = (0.1 × V<sub>NaOH</sub>) / 25`};
 
 /* ================= CONTROLS ================= */
 let yaw=0,pitch=-.15,locked=false,free=false;const keys={};
@@ -243,7 +235,6 @@ function loop(){
   if(target&&cur<4){const p=new THREE.Vector3();target.getWorldPosition(p);arrow.visible=true;arrow.position.set(p.x,p.y+(cur==3?.12:.32)+Math.sin(t*4)*.02,p.z)}else arrow.visible=false;
   // endpoint detection -> show calculator
   if(st.filled&&st.flask&&st.ind&&pH()>=8.2&&st.swirl<=0&&st.flash<.02&&st.used>0){if(cur<4)setStep(4);$('calc').style.display='block'}
-  inst.rotation.y=.5+Math.sin(t*.6)*.12;
   renderer.render(scene,camera);requestAnimationFrame(loop)}
 init();loop();
 </script>
