@@ -55,7 +55,7 @@ a.back{position:fixed;left:16px;bottom:14px;color:#fff;background:#000a;padding:
   <p style="font-size:12px;color:#889">Needs a desktop computer and an internet connection (to load Three.js)</p>
 </div></div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 
@@ -63,9 +63,16 @@ import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe8ef);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.05,50);camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0xb5c3d0,1.15));
-const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(2,5,3);scene.add(sun);
+let envOK=false;
+try{const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;envOK=true}
+catch(e){console.warn('Reflection map unavailable, using plain lights',e)}
+scene.add(new THREE.HemisphereLight(0xffffff,0xd5dde6,envOK?.5:2.1));scene.add(new THREE.AmbientLight(0xffffff,envOK?.1:.5));
+const sun=new THREE.DirectionalLight(0xffffff,envOK?1.1:.8);sun.position.set(2,5,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+{const c=sun.shadow.camera;c.left=-4;c.right=4;c.top=4;c.bottom=-4;c.near=.5;c.far=14}sun.shadow.bias=-.0004;scene.add(sun);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o));
@@ -74,16 +81,16 @@ const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d
 /* room: futuristic white capsule */
 const WHITE=0xf5f8fb, BLUE=0x1e9bff;
 const glow=(i=1)=>M(BLUE,{emissive:BLUE,emissiveIntensity:i,roughness:.4});
-box(8,.1,8,M(0xe9eff4,{roughness:.28,metalness:.1}),0,-.05,0);          // glossy floor
-box(.1,2,8,M(WHITE,{roughness:.4}),-4,1,0);box(.1,2,8,M(WHITE,{roughness:.4}),4,1,0);   // side walls
-box(8,2,.1,M(WHITE,{roughness:.4}),0,1,-4);box(8,2,.1,M(WHITE,{roughness:.4}),0,1,4);   // end walls
+box(8,.1,8,M(0xe9eff4,{roughness:.15,metalness:.15,emissive:0xffffff,emissiveIntensity:.1}),0,-.05,0);          // glossy floor
+box(.1,2,8,M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,roughness:.4}),-4,1,0);box(.1,2,8,M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,roughness:.4}),4,1,0);   // side walls
+box(8,2,.1,M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,roughness:.4}),0,1,-4);box(8,2,.1,M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,roughness:.4}),0,1,4);   // end walls
 // curved ceiling (half tunnel) with ribs and blue light bands
 const arch=new THREE.Group();arch.position.y=2;arch.scale.y=.3;scene.add(arch);
-const shell=new THREE.Mesh(new THREE.CylinderGeometry(4,4,8,64,1,true,Math.PI/2,Math.PI),M(WHITE,{side:THREE.BackSide,roughness:.45}));shell.rotation.x=Math.PI/2;arch.add(shell);
+const shell=new THREE.Mesh(new THREE.CylinderGeometry(4,4,8,64,1,true,Math.PI/2,Math.PI),M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,side:THREE.BackSide,roughness:.45}));shell.rotation.x=Math.PI/2;arch.add(shell);
 for(let i=0;i<9;i++){const z=-3.6+i*.9;
   const rib=new THREE.Mesh(new THREE.TorusGeometry(3.97,.07,8,64,Math.PI),M(0xffffff,{roughness:.3}));rib.position.z=z;arch.add(rib);
   if(i<8){const band=new THREE.Mesh(new THREE.CylinderGeometry(3.93,3.93,.5,64,1,true,Math.PI/2,Math.PI),M(BLUE,{emissive:BLUE,emissiveIntensity:1,side:THREE.BackSide}));band.rotation.x=Math.PI/2;band.position.z=z+.45;arch.add(band)}}
-[-4,4].forEach((z,k)=>{const cap=new THREE.Mesh(new THREE.CircleGeometry(4,48,0,Math.PI),M(WHITE,{side:THREE.DoubleSide,roughness:.45}));cap.position.z=z+(k?-.05:.05);arch.add(cap)});
+[-4,4].forEach((z,k)=>{const cap=new THREE.Mesh(new THREE.CircleGeometry(4,48,0,Math.PI),M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,side:THREE.DoubleSide,roughness:.45}));cap.position.z=z+(k?-.05:.05);arch.add(cap)});
 // dark groove + blue strip running around the walls
 box(.06,.1,8,M(0x1a2330),-3.94,1.15,0);box(.07,.035,8,glow(.9),-3.93,1.03,0);
 box(.06,.1,8,M(0x1a2330),3.94,1.15,0);box(.07,.035,8,glow(.9),3.93,1.03,0);
@@ -140,6 +147,23 @@ const dev=new THREE.Group();dev.add(new THREE.Mesh(new THREE.BoxGeometry(.28,.1,
 const dscr=new THREE.Mesh(new THREE.PlaneGeometry(.2,.09),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(dc)}));dscr.position.set(0,.07,.05);dscr.rotation.x=-.9;dev.add(dscr);
 const devGlow=new THREE.Mesh(new THREE.BoxGeometry(.28,.012,.2),glow(1));devGlow.position.y=-.05;dev.add(devGlow);
 dev.position.set(1.55,TOP+.05,BZ+.08);scene.add(dev);
+// test-tube rack
+const rack=new THREE.Group();rack.add(new THREE.Mesh(new THREE.BoxGeometry(.2,.012,.07),M(0x2f3b48)));
+[0xf2d79a,0x9fcbf2,0xf3b6d8,0xcfe8ff,0xb8e8c4].forEach((c,i)=>{const tb=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.1,12),new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:.7,roughness:.1}));tb.position.set(-.08+i*.04,.056,0);rack.add(tb)});
+rack.position.set(.42,TOP+.006,BZ+.2);scene.add(rack);
+// floating lab-notes tablet
+const tcv=document.createElement('canvas');tcv.width=256;tcv.height=160;const tcx=tcv.getContext('2d');
+tcx.fillStyle='#fff';tcx.fillRect(0,0,256,160);tcx.fillStyle='#1e9bff';tcx.fillRect(0,0,256,26);tcx.fillStyle='#fff';tcx.font='bold 16px sans-serif';tcx.fillText('LAB NOTES',10,19);
+tcx.fillStyle='#334';tcx.font='13px sans-serif';['1. Fill the burette (NaOH)','2. Add HCl to the flask','3. Add the indicator','4. Titrate to faint pink','5. Calculate [HCl]'].forEach((l,i)=>tcx.fillText(l,12,50+i*21));
+const tab=new THREE.Mesh(new THREE.PlaneGeometry(.3,.19),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tcv)}));tab.position.set(-1.45,TOP+.22,BZ+.05);tab.rotation.y=.35;scene.add(tab);
+box(.012,.18,.012,M(0x9aa5b1),-1.45,TOP+.09,BZ+.05);
+// back counter with instruments
+box(7,.82,.5,M(0xf3f6f9,{roughness:.3}),0,.41,-3.7);box(7.02,.03,.52,glow(1.3),0,.84,-3.7);
+for(let i=0;i<8;i++)box(.02,.66,.01,M(0xc5ced8),-3.5+i,.41,-3.44);
+box(.4,.18,.3,M(0xf1f5f8,{roughness:.3}),-2.9,.945,-3.7);box(.38,.02,.28,glow(1.4),-2.9,1.045,-3.7);
+{const cf=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,32),M(0xf1f5f8,{roughness:.3}));cf.position.set(-1.7,.9,-3.7);scene.add(cf);
+ const lid=new THREE.Mesh(new THREE.CylinderGeometry(.145,.145,.03,32),glow(1.4));lid.position.set(-1.7,.975,-3.7);scene.add(lid)}
+[0xf2d79a,0x9fcbf2,0xf3b6d8,0xb8e8c4].forEach((c,i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.14,20),new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:.75,roughness:.15}));b.position.set(2.3+i*.28,.92,-3.68);scene.add(b)});
 
 /* decoration on bench: balance + beaker */
 const bal=box(.3,.06,.25,M(0xdfe6ec),1.2,TOP+.03,BZ);box(.18,.01,.16,M(0x333c46),1.2,TOP+.065,BZ);
@@ -280,6 +304,8 @@ function loop(){
   // endpoint detection -> show calculator
   if(st.filled&&st.flask&&st.ind&&pH()>=8.2&&st.swirl<=0&&st.flash<.02&&st.used>0){if(cur<4)setStep(4);$('calc').style.display='block'}
   renderer.render(scene,camera);requestAnimationFrame(loop)}
+scene.traverse(o=>{if(!o.isMesh)return;let p=o.parent,inArch=false;while(p){if(p===arch){inArch=true;break}p=p.parent}
+  const m=o.material;o.castShadow=!inArch&&!m.transparent&&m.side!==THREE.BackSide;o.receiveShadow=!m.isMeshBasicMaterial});
 init();loop();
 </script>
 </body>
