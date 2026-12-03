@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vehicle Manufacturing Laboratory</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050b14;font-family:system-ui,"Segoe UI",Arial,sans-serif;color:#dff3ff}
+canvas{display:block;touch-action:none}
+.panel{position:fixed;background:rgba(7,20,35,.92);border:1px solid rgba(57,182,255,.45);border-radius:12px;box-shadow:0 0 20px rgba(30,155,255,.25);padding:12px 14px}
+#panel{left:12px;top:12px;width:296px;max-height:calc(100vh - 24px);overflow:auto;z-index:5;box-sizing:border-box}
+#panel.hide{display:none}
+h3{margin:0 0 6px;font-size:16px;color:#7fe9ff}
+h4{margin:0 0 4px;font-size:15px;color:#7fffd0}
+.goal{font-size:12.5px;line-height:1.5;color:#a9c7dc;margin:0 0 8px}
+hr{border:0;border-top:1px solid #17466b;margin:10px 0}
+.st{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;font-size:12.5px;color:#7f9ab0;cursor:pointer;border:1px solid transparent;margin:2px 0}
+.st b{flex:none;width:22px;height:22px;border-radius:50%;background:#143a5a;color:#9fd4ef;text-align:center;line-height:22px;font-size:12px}
+.st.on{background:#0f3556;color:#dff3ff;border-color:#2b7db8}.st.on b{background:#1e9bff;color:#fff}
+.st.done{color:#7fe3a2}.st.done b{background:#1f8a4c;color:#fff}
+.txt{font-size:12.5px;line-height:1.55;color:#c4dcec;margin:4px 0}
+ul.f{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.5;color:#9fc3dc}
+.q{font-size:12.5px;line-height:1.55;margin:6px 0}
+.res{font-size:13px;line-height:1.5;margin-top:6px}
+button{background:#1e9bff;color:#fff;border:0;border-radius:7px;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600;margin:4px 4px 0 0}
+button.alt{background:#34506a}
+.opt{display:block;width:100%;text-align:left;margin:4px 0;font-weight:500;font-size:12.5px}
+#sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+#sw i{width:28px;height:28px;border-radius:50%;border:3px solid #17466b;cursor:pointer;display:block}
+#sw i.on{border-color:#fff;box-shadow:0 0 10px #7fe9ff}
+#ptoggle{position:fixed;right:12px;top:12px;z-index:6;margin:0;background:rgba(7,20,35,.92);border:1px solid rgba(57,182,255,.45)}
+a.back{position:fixed;right:12px;top:56px;z-index:6;color:#dff3ff;background:rgba(7,20,35,.92);border:1px solid rgba(57,182,255,.45);padding:7px 12px;border-radius:7px;text-decoration:none;font-size:12px}
+#bar{position:fixed;left:320px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:6;background:rgba(7,20,35,.9);border:1px solid rgba(57,182,255,.4);border-radius:12px;padding:8px 10px}
+body.nopanel #bar{left:12px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#bar button{margin:0;padding:7px 10px;font-size:12px;background:#0f2a44;border:1px solid #1d4d75}
+#bar button.on{background:#1e9bff;border-color:#7fe9ff}
+#bar .sep{width:1px;height:22px;background:#1d4d75;margin:0 4px}
+#tl{flex:1;min-width:120px}
+#tt{font-size:12px;font-family:ui-monospace,Consolas,monospace;color:#8ff0b5;min-width:70px;text-align:right}
+#help{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.6);font-size:12px;padding:6px 14px;border-radius:20px;white-space:nowrap;pointer-events:none;z-index:4}
+#joy{display:none;position:fixed;left:22px;bottom:26px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(57,182,255,.7);touch-action:none;z-index:7}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(30,155,255,.85);pointer-events:none}
+body.orbit #joy{display:none!important}
+@media (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #joy{display:block}#help{display:none}
+  #panel{width:232px;max-height:46vh;padding:10px}
+  #bar{left:150px;padding:6px 8px}
+  #bar button{padding:6px 8px;font-size:11px}
+  body.nopanel #bar{left:150px}
+}
+@media (pointer:coarse) and (orientation:portrait){
+  #bar{left:8px;right:8px;bottom:150px}
+  body.nopanel #bar{left:8px}
+}
+</style>
+</head>
+<body>
+<button id="ptoggle">☰ Panel</button>
+<a class="back" href="experiments.html#lab/vehicle">← Experiments</a>
+<div class="panel" id="panel">
+  <h3>🏭 How a Vehicle Is Made</h3>
+  <p class="goal">Follow one car through a modern assembly line, stage by stage. Play, pause, jump between stages or drag the timeline. Look around in 360°.</p>
+  <div id="stages"></div>
+  <hr>
+  <div id="info"></div>
+  <hr>
+  <div class="q"><b>Choose the paint colour</b></div><div id="sw"></div>
+  <hr>
+  <div id="quiz"></div>
+</div>
+<div id="bar">
+  <div class="row">
+    <button id="bPrev">⏮ Prev</button><button id="bPlay">⏸ Pause</button><button id="bNext">Next ⏭</button>
+    <span class="sep"></span>
+    <button class="spd" data-s="0.5">0.5×</button><button class="spd on" data-s="1">1×</button><button class="spd" data-s="2">2×</button><button class="spd" data-s="4">4×</button>
+    <button id="bLoop" class="on">🔁 Loop</button>
+    <input type="range" id="tl" min="0" max="56" step="0.01" value="0"><span id="tt">0 / 56 s</span>
+  </div>
+  <div class="row">
+    <button id="cmOrbit">🔄 360° Orbit</button><button id="cmFollow">🎯 Follow car</button><button id="cmOver">🌐 Overview</button><button id="cmWalk">🚶 Walk</button><button id="cmSpin">⟳ Auto-rotate</button><button id="cmZm">−</button><button id="cmZp">+</button>
+  </div>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="help"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const isTouch=matchMedia('(pointer:coarse)').matches;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sm=t=>t*t*(3-2*t);
+
+/* ================= PROCESS DATA ================= */
+const D=8,W=6,TOTAL=56;                       // seconds per stage, work seconds, whole line
+const Z=[-18,-12,-6,0,6,12,18],EXIT=23;       // station positions along the line
+const STAGES=[
+ {name:'Design & CAD',short:['DESIGN'],text:'Before any metal is cut, engineers model the whole vehicle in CAD software. Computer simulations test strength, crash behaviour and air flow, so problems are found on screen instead of on the factory floor.',
+  facts:['A digital 3D model of every part is created.','Simulations replace many early physical prototypes.'],
+  q:{q:'Why do engineers simulate a vehicle on computers first?',o:['To find design problems before spending money on metal','To make the car heavier','To skip safety testing completely'],a:0}},
+ {name:'Chassis & Frame',short:['CHASSIS'],text:'The chassis is the skeleton of the vehicle. Frame rails and cross-members are held in jigs and joined by welding robots. Robots repeat the same weld in the same place every time.',
+  facts:['Sparks show where the robots are welding.','Jigs keep every frame exactly the same size.'],
+  q:{q:'What joins most frame and body parts on a modern line?',o:['Robotic welding','Hand-tightened screws only','Sticky tape'],a:0}},
+ {name:'Powertrain',short:['POWER-','TRAIN'],text:'The powertrain (engine or electric motor, transmission and battery) is lifted by an overhead crane and fitted to the chassis. This step is often called the "marriage" of powertrain and chassis.',
+  facts:['Heavy parts are lifted by cranes for safe, precise placement.','Bolts are tightened to exact torque values.'],
+  q:{q:'What is the "powertrain" of a vehicle?',o:['The engine or motor, transmission and drive parts','The paint system','The seats and dashboard'],a:0}},
+ {name:'Body Assembly',short:['BODY'],text:'The body shell is formed from stamped panels. On this line it is lowered onto the chassis and clamped in place. Robots hold it steady while it is fixed.',
+  facts:['Panels are stamped from sheet metal by large presses.','Gaps between panels are measured to fractions of a millimetre.'],
+  q:{q:'Why are body shells lowered by a crane or gantry?',o:['Heavy parts need safe and precise positioning','To make noise','To cool the metal'],a:0}},
+ {name:'Painting',short:['PAINT'],text:'The body is cleaned, then coated in layers: primer, colour coat and a clear coat. Robots spray evenly in a booth and ovens cure each layer. Watch the grey primer change to your chosen colour.',
+  facts:['Robots give an even coating with little waste.','The last layer is a glossy clear coat.'],
+  q:{q:'Which layer is applied last in a typical paint process?',o:['Clear coat','Primer','Bare metal'],a:0}},
+ {name:'Wheels, Glass & Trim',short:['WHEELS','& TRIM'],text:'Wheels, windows, lights, seats, dashboard and wiring are fitted. Torque tools tighten every wheel nut to exactly the right force, and the lights are checked.',
+  facts:['Wheels are mounted and balanced.','Wiring connects lights, sensors and controls.'],
+  q:{q:'Why are wheel nuts tightened with torque-controlled tools?',o:['Every wheel gets exactly the safe tightness','To make them look shiny','To use less electricity'],a:0}},
+ {name:'Quality Inspection',short:['QUALITY'],text:'Scanners and cameras check panel gaps, paint and fit. Lights, brakes and the drivetrain are tested before the vehicle is cleared. A car that fails is sent back for repair and checked again.',
+  facts:['A laser scanner sweeps along the car.','Only vehicles that pass leave the factory.'],
+  q:{q:'What happens if a vehicle fails inspection?',o:['It is repaired and re-checked','It is shipped anyway','It is painted another colour'],a:0}}
+];
+const PAINTS=[['Blue',0x1f66b3],['Red',0xc62828],['White',0xe8eef3],['Black',0x1b1f24],['Green',0x1f8a4c],['Yellow',0xf2b705]];
+
+/* ================= STATE ================= */
+let T=0,at=0,playing=true,speed=1,loopOn=true,produced=0;
+let paintColor=new THREE.Color(PAINTS[0][1]);
+const cur={i:0,u:0};
+
+/* ================= RENDERER / SCENE ================= */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
+renderer.localClippingEnabled=true;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x050b14);scene.fog=new THREE.Fog(0x07121f,38,95);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,160);camera.rotation.order='YXZ';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+scene.add(new THREE.HemisphereLight(0xaed8ff,0x0b1a2a,1.15));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(6,12,8);scene.add(dl);
+for(const z of [-14,-4,6,16]){const p=new THREE.PointLight(0x7fc8ff,isTouch?18:34,20,2);p.position.set(0,8,z);scene.add(p)}
+
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.3},o||{}));
+const E=(c,i)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i===undefined?1.5:i,roughness:.4});
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const put=(m,x,y,z)=>{m.position.set(x,y,z);scene.add(m);return m};
+const box=(w,h,d,mat,x,y,z)=>put(new THREE.Mesh(B(w,h,d),mat),x,y,z);
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return{c,x,t}}
+
+/* ================= HALL ================= */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(28,52),M(0x0a1420,{roughness:.3,metalness:.6}));floor.rotation.x=-Math.PI/2;scene.add(floor);
+for(const sx of [-1,1]){
+  box(.4,10,52,M(0x0d1b2c),sx*14,5,0);
+  for(let z=-24;z<=24;z+=8)box(.7,10,.7,M(0x14304b),sx*13.6,5,z);
+  box(.1,.14,52,E(0x39b6ff,1.5),sx*13.75,1.4,0);
+  box(.1,.1,52,E(0x39b6ff,1.2),sx*13.75,8.6,0);
+}
+box(28,10,.4,M(0x0d1b2c),0,5,-26);box(28,10,.4,M(0x0d1b2c),0,5,26);
+box(5.4,4.2,.1,E(0x39ff7a,.7),0,2.1,25.75);box(4.8,3.6,.12,M(0x050b14),0,1.9,25.72);   // exit door
+box(28.6,.4,52.6,M(0x08121e),0,10.1,0);
+for(let z=-24;z<=24;z+=6)box(28,.5,.6,M(0x12263a),0,9.7,z);
+for(const x of [-8,-3,3,8])box(.3,.08,46,E(0xffffff,2),x,9.4,0);
+for(const x of [-4.6,4.6])box(.3,.3,50,M(0x1a2a3c),x,8.3,0);     // overhead rails
+
+/* conveyor */
+const conv=canvasTex(128,128,(x,w,h)=>{x.fillStyle='#0b1826';x.fillRect(0,0,w,h);x.strokeStyle='#1e7fc0';x.lineWidth=6;x.beginPath();x.moveTo(24,56);x.lineTo(64,100);x.lineTo(104,56);x.stroke();x.strokeStyle='#123552';x.lineWidth=2;x.strokeRect(0,0,w,h)});
+conv.t.wrapS=conv.t.wrapT=THREE.RepeatWrapping;conv.t.repeat.set(1,46/4);
+const belt=new THREE.Mesh(new THREE.PlaneGeometry(3.4,46),new THREE.MeshBasicMaterial({map:conv.t,toneMapped:false}));belt.rotation.x=-Math.PI/2;put(belt,0,.02,1);
+for(const sx of [-1,1]){box(.12,.18,46,E(0x39b6ff,1.2),sx*1.75,.09,1);box(.08,.02,46,E(0x39ff7a,2),sx*3.2,.015,1)}
+
+/* station floor rings + hanging signs */
+function signTex(n,name,active){return canvasTex(512,160,(x,w,h)=>{x.fillStyle=active?'rgba(10,70,120,.92)':'rgba(5,20,36,.85)';x.fillRect(0,0,w,h);x.strokeStyle=active?'#7fffd0':'#39d5ff';x.lineWidth=active?8:4;x.strokeRect(4,4,w-8,h-8);
+  x.fillStyle=active?'#7fffd0':'#39d5ff';x.font='bold 64px sans-serif';x.textAlign='left';x.fillText('0'+n,26,98);x.fillStyle='#e8f8ff';x.font='bold 32px sans-serif';x.fillText(name,110,76);x.font='22px sans-serif';x.fillStyle='#9fd4ef';x.fillText(active?'IN PROGRESS':'WAITING',110,118)}).t}
+const rings=[],signs=[];
+for(let k=0;k<7;k++){
+  const rm=new THREE.MeshBasicMaterial({color:0x1e9bff,side:THREE.DoubleSide});
+  const r=new THREE.Mesh(new THREE.RingGeometry(2.1,2.25,48),rm);r.rotation.x=-Math.PI/2;put(r,0,.03,Z[k]);rings.push(rm);
+  const tn=signTex(k+1,STAGES[k].name,false),ta=signTex(k+1,STAGES[k].name,true);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tn,transparent:true,toneMapped:false,depthWrite:false}));sp.scale.set(4.6,1.44,1);put(sp,0,6.4,Z[k]);
+  signs.push({sp,tn,ta,active:false});
+}
+
+/* wall boards (live flowchart) */
+const SHORT=STAGES.map(s=>s.short);
+const boards=[];
+function makeBoard(x,ry){const T2=canvasTex(1024,448,()=>{});const m=new THREE.Mesh(new THREE.PlaneGeometry(12,5.25),new THREE.MeshBasicMaterial({map:T2.t,toneMapped:false}));m.position.set(x,5,0);m.rotation.y=ry;scene.add(m);boards.push(T2)}
+makeBoard(-13.7,Math.PI/2);makeBoard(13.7,-Math.PI/2);
+function drawBoard(x,Wd,H){
+  x.clearRect(0,0,Wd,H);x.fillStyle='rgba(4,16,30,.96)';x.fillRect(0,0,Wd,H);x.strokeStyle='#39d5ff';x.lineWidth=5;x.strokeRect(4,4,Wd-8,H-8);
+  x.fillStyle='#7fe9ff';x.font='bold 44px sans-serif';x.textAlign='left';x.fillText('ASSEMBLY LINE STATUS',40,76);
+  x.font='26px monospace';x.fillStyle='#8ff0b5';x.textAlign='right';x.fillText('Cars built: '+produced,Wd-40,70);
+  const n=7,bw=(Wd-80)/n;
+  for(let k=0;k<n;k++){const bx=40+k*bw,done=k<cur.i||T>=TOTAL,on=k===cur.i&&!done;
+    x.fillStyle=on?'#1e9bff':done?'#0f5a3a':'#0b2238';x.fillRect(bx+6,130,bw-12,170);
+    x.strokeStyle=on?'#bfeaff':'#1d4d75';x.lineWidth=3;x.strokeRect(bx+6,130,bw-12,170);
+    x.fillStyle='#fff';x.textAlign='center';x.font='bold 40px sans-serif';x.fillText(done?'✔':String(k+1),bx+bw/2,185);
+    x.font='bold 19px sans-serif';SHORT[k].forEach((ln,j)=>x.fillText(ln,bx+bw/2,225+j*24))}
+  x.fillStyle='#0b2238';x.fillRect(40,340,Wd-80,26);x.fillStyle='#39d5ff';x.fillRect(40,340,(Wd-80)*clamp(T/TOTAL,0,1),26);
+  x.fillStyle='#dff3ff';x.font='24px monospace';x.textAlign='left';x.fillText(STAGES[cur.i].name,40,410);x.textAlign='right';x.fillText(Math.min(T,TOTAL).toFixed(0)+' / '+TOTAL+' s',Wd-40,410)}
+
+/* ================= MATERIALS ================= */
+const MAT={
+  chassis:M(0x56667a,{metalness:.7,roughness:.4}),
+  engine:M(0x7d8a99,{metalness:.8,roughness:.35}),
+  battery:new THREE.MeshStandardMaterial({color:0x10304d,emissive:0x1e9bff,emissiveIntensity:.5,roughness:.4,metalness:.5}),
+  tire:M(0x0e1217,{roughness:.85,metalness:.1}),
+  glass:new THREE.MeshStandardMaterial({color:0x07121d,metalness:.9,roughness:.08,transparent:true,opacity:0}),
+  body:new THREE.MeshStandardMaterial({color:0x8d98a5,roughness:.7,metalness:.2}),
+  trim:M(0x1a2230,{roughness:.6}),
+  hub:E(0x39b6ff,1.2),
+  rob:M(0x1e2a3a,{metalness:.6,roughness:.4}),
+  robW:M(0xe8eef3,{metalness:.3,roughness:.4}),
+  head:new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.1}),
+  tail:new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0xff2a2a,emissiveIntensity:.1})
+};
+
+/* ================= THE CAR ================= */
+const car=new THREE.Group();car.rotation.y=Math.PI;scene.add(car);       // nose points along +Z (direction of travel)
+const add=(geo,mat,x,y,z,parent)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);(parent||car).add(o);return o};
+const chassisParts=[];
+chassisParts.push(add(B(.12,.14,4.0),MAT.chassis,-.62,.3,0),add(B(.12,.14,4.0),MAT.chassis,.62,.3,0));
+[-1.8,-.9,0,.9,1.8].forEach(z=>chassisParts.push(add(B(1.36,.1,.12),MAT.chassis,0,.3,z)));
+for(const z of [-1.4,1.4]){const a=add(new THREE.CylinderGeometry(.05,.05,1.9,12),MAT.chassis,0,.36,z);a.rotation.z=Math.PI/2;chassisParts.push(a)}
+const engine=new THREE.Group();engine.position.set(0,.6,-1.1);car.add(engine);
+add(B(.8,.42,.9),MAT.engine,0,0,0,engine);
+for(const x of [-.22,.22])add(new THREE.CylinderGeometry(.12,.12,.5,14),MAT.engine,x,.3,0,engine);
+add(B(.5,.1,.7),E(0xff8a2a,.6),0,.55,0,engine);
+const battery=new THREE.Group();battery.position.set(0,.3,.5);car.add(battery);
+add(B(1.04,.14,2.0),MAT.battery,0,0,0,battery);
+const bodyG=new THREE.Group();car.add(bodyG);
+add(B(1.8,.5,4.4),MAT.body,0,.72,0,bodyG);
+add(B(1.5,.46,2.1),MAT.body,0,1.2,.35,bodyG);
+add(B(1.5,.06,2.0),MAT.body,0,1.46,.35,bodyG);
+add(B(1.7,.18,.12),MAT.trim,0,.6,-2.2,bodyG);add(B(1.7,.18,.12),MAT.trim,0,.6,2.2,bodyG);
+add(B(1.53,.4,2.13),MAT.glass,0,1.2,.35,bodyG);
+for(const sx of [-.62,.62]){add(B(.38,.1,.06),MAT.head,sx,.85,-2.21,bodyG);add(B(.4,.1,.06),MAT.tail,sx,.85,2.21,bodyG)}
+const wheels=[];
+[[-1,-1.4],[1,-1.4],[-1,1.4],[1,1.4]].forEach(([sx,z])=>{const w=new THREE.Group();w.userData={sx,z};
+  const tire=add(new THREE.CylinderGeometry(.36,.36,.26,24),MAT.tire,0,0,0,w);tire.rotation.z=Math.PI/2;
+  const hub=add(new THREE.CylinderGeometry(.2,.2,.28,16),MAT.hub,0,0,0,w);hub.rotation.z=Math.PI/2;
+  add(B(.3,.34,.05),E(0xffffff,1.2),0,0,0,w);car.add(w);wheels.push(w)});
+
+/* ================= HOLOGRAM DESIGN CAR (station 1) ================= */
+const clipPlane=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+const wm=new THREE.LineBasicMaterial({color:0x39d5ff,transparent:true,opacity:.95,clippingPlanes:[clipPlane]});
+const fm=new THREE.MeshBasicMaterial({color:0x1e9bff,transparent:true,opacity:.1,depthWrite:false,clippingPlanes:[clipPlane]});
+const holo=new THREE.Group();holo.scale.setScalar(1.8);holo.position.set(0,4.4,Z[0]);scene.add(holo);
+function wpart(geo,x,y,z,rz){const m=new THREE.Mesh(geo,fm);m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),wm));m.position.set(x,y,z);if(rz)m.rotation.z=rz;holo.add(m)}
+wpart(B(1.8,.5,4.4),0,.72-.7,0);wpart(B(1.5,.46,2.1),0,1.2-.7,.35);wpart(B(1.5,.06,2.0),0,1.46-.7,.35);
+wpart(B(.12,.14,4.0),-.62,.3-.7,0);wpart(B(.12,.14,4.0),.62,.3-.7,0);wpart(B(.8,.42,.9),0,.6-.7,-1.1);wpart(B(1.04,.14,2.0),0,.3-.7,.5);
+for(const sx of [-.95,.95])for(const z of [-1.4,1.4])wpart(new THREE.CylinderGeometry(.36,.36,.26,16),sx,.36-.7,z,Math.PI/2);
+const scanMat=new THREE.MeshBasicMaterial({color:0x39d5ff,transparent:true,opacity:.28,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+const scanPlane=put(new THREE.Mesh(new THREE.PlaneGeometry(5,4),scanMat),0,4.4,Z[0]);
+put(new THREE.Mesh(new THREE.RingGeometry(2.4,2.5,48),new THREE.MeshBasicMaterial({color:0x39d5ff,side:THREE.DoubleSide})),0,2.2,Z[0]).rotation.x=-Math.PI/2;
+// designers' desks
+const monTex=canvasTex(128,80,(x,w,h)=>{x.fillStyle='#08283f';x.fillRect(0,0,w,h);x.fillStyle='#39d5ff';for(let i=0;i<7;i++)x.fillRect(8,8+i*10,30+((i*37)%70),4)}).t;
+for(const sx of [-1,1])for(const dz of [-1.6,1.6]){const cx=sx*4.4;
+  box(1.1,.08,2,M(0x0c1a2a,{metalness:.6}),cx,.8,Z[0]+dz);box(1.12,.03,2.02,E(0x39b6ff,1.2),cx,.77,Z[0]+dz);box(.08,.8,1.9,M(0x0c1a2a),cx,.4,Z[0]+dz);
+  const mon=put(new THREE.Mesh(new THREE.PlaneGeometry(.9,.55),new THREE.MeshBasicMaterial({map:monTex,toneMapped:false})),cx-sx*.3,1.25,Z[0]+dz);mon.rotation.y=sx<0?Math.PI/2:-Math.PI/2}
+
+/* ================= ROBOTS, CRANES, PAINT BOOTH, SCANNER ================= */
+const robots=[[],[],[],[],[],[],[]];
+function makeRobot(x,z,ph){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=x<0?0:Math.PI;scene.add(g);
+  const cyl=(a,b,h,m)=>new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,16),m);
+  const base=cyl(.38,.45,.3,MAT.rob);base.position.y=.15;g.add(base);
+  const turret=new THREE.Group();turret.position.y=.3;g.add(turret);
+  const ped=cyl(.2,.24,.7,MAT.robW);ped.position.y=.35;turret.add(ped);
+  const sh=new THREE.Group();sh.position.y=.95;turret.add(sh);
+  sh.add(new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),MAT.robW));
+  const l1=new THREE.Mesh(B(1.4,.22,.26),MAT.robW);l1.position.x=.7;sh.add(l1);
+  const el=new THREE.Group();el.position.x=1.4;sh.add(el);
+  el.add(new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),MAT.rob));
+  const l2=new THREE.Mesh(B(1.2,.17,.2),MAT.robW);l2.position.x=.6;el.add(l2);
+  const tip=new THREE.Mesh(B(.28,.12,.12),E(0x39b6ff,1.8));tip.position.x=1.3;el.add(tip);
+  return{g,turret,sh,el,tip,ph}}
+const KIND={1:{amp:.3,sweep:.35},2:{amp:.15,sweep:.2},3:{amp:.05,sweep:.05},4:{amp:.25,sweep:.5},5:{amp:.3,sweep:.3}};
+for(let k=1;k<=5;k++)for(const sx of [-1,1])for(const dz of [-.9,.9])robots[k].push(makeRobot(sx*3.5,Z[k]+dz,k+sx+dz));
+function poseRobot(r,t,a,kd){
+  r.sh.rotation.z=lerp(1.0,-.45+kd.amp*Math.sin(t*2.1+r.ph),a);
+  r.el.rotation.z=lerp(-1.9,.9+kd.amp*Math.sin(t*3.3+r.ph),a);
+  r.turret.rotation.y=kd.sweep*Math.sin(t*1.3+r.ph)*a}
+
+function makeCrane(z){
+  const g=new THREE.Group();g.position.z=z;scene.add(g);
+  const mk=(geo,mat,x,y,zz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,zz);g.add(m);return m};
+  mk(B(9.4,.3,.5),M(0x2a3a4e),0,6.9,0);
+  const trolley=mk(B(.9,.35,.9),E(0xffb400,.8),0,6.6,0);
+  const cables=[0,1].map(()=>mk(new THREE.CylinderGeometry(.025,.025,1,6),M(0xcdd6de),0,6,0));
+  return{z,g,trolley,cables,update(pts){
+    cables.forEach((c,k)=>{const p=pts[k];if(!p){c.visible=false;return}
+      c.visible=true;const top=6.5,len=Math.max(.05,top-p.y);c.scale.y=len;c.position.set(p.x,(top+p.y)/2,p.z-z)});
+    trolley.position.x=pts[0]?pts[0].x:0}}}
+const crane2=makeCrane(Z[2]),crane3=makeCrane(Z[3]);
+
+// paint booth frame
+for(const dz of [-2.4,2.4]){for(const sx of [-1,1])box(.18,4.4,.18,E(0x39b6ff,.9),sx*3.1,2.2,Z[4]+dz);box(6.4,.18,.18,E(0x39b6ff,.9),0,4.4,Z[4]+dz)}
+box(6.4,.1,4.8,new THREE.MeshBasicMaterial({color:0x1e9bff,transparent:true,opacity:.07,depthWrite:false}),0,4.45,Z[4]);
+
+// quality scanner gantry
+const scanG=new THREE.Group();scanG.position.z=Z[6];scene.add(scanG);
+for(const sx of [-2.6,2.6]){const p=new THREE.Mesh(B(.22,3.0,.35),M(0x24384d));p.position.set(sx,1.5,0);scanG.add(p)}
+{const t=new THREE.Mesh(B(5.4,.28,.4),M(0x24384d));t.position.set(0,3.0,0);scanG.add(t);const l=new THREE.Mesh(B(5.2,.05,.45),E(0x39ff7a,1.8));l.position.set(0,2.84,0);scanG.add(l)}
+const laser=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.6),new THREE.MeshBasicMaterial({color:0x39ff7a,transparent:true,opacity:.3,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+laser.position.set(0,1.4,Z[6]);laser.visible=false;scene.add(laser);
+const passTex=canvasTex(512,128,(x,w,h)=>{x.fillStyle='rgba(5,40,25,.9)';x.fillRect(0,0,w,h);x.strokeStyle='#39ff7a';x.lineWidth=6;x.strokeRect(4,4,w-8,h-8);x.fillStyle='#8fffb0';x.font='bold 54px sans-serif';x.textAlign='center';x.fillText('✔ QUALITY PASSED',w/2,84)}).t;
+const passSp=new THREE.Sprite(new THREE.SpriteMaterial({map:passTex,transparent:true,toneMapped:false,depthWrite:false}));passSp.scale.set(4,1,1);passSp.visible=false;scene.add(passSp);
+
+/* ================= PARTICLES ================= */
+function makeEmitter(n,color,size,additive){
+  const pos=new Float32Array(n*3),vel=new Float32Array(n*3),life=new Float32Array(n);for(let k=0;k<n;k++)pos[k*3+1]=-50;
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({color,size,transparent:true,opacity:.9,blending:additive?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false});
+  const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;scene.add(pts);return{pts,pos,vel,life,n,idx:0,geo,mat}}
+function emit(e,p,vx,vy,vz,l){const k=e.idx;e.idx=(k+1)%e.n;e.pos[k*3]=p.x;e.pos[k*3+1]=p.y;e.pos[k*3+2]=p.z;e.vel[k*3]=vx;e.vel[k*3+1]=vy;e.vel[k*3+2]=vz;e.life[k]=l}
+function stepEm(e,dt,g){for(let k=0;k<e.n;k++){if(e.life[k]>0){e.life[k]-=dt;e.pos[k*3]+=e.vel[k*3]*dt;e.pos[k*3+1]+=e.vel[k*3+1]*dt;e.pos[k*3+2]+=e.vel[k*3+2]*dt;e.vel[k*3+1]-=g*dt;if(e.life[k]<=0)e.pos[k*3+1]=-50}}e.geo.attributes.position.needsUpdate=true}
+const sparks=makeEmitter(isTouch?250:500,0xffaa33,.09,true);
+const mist=makeEmitter(isTouch?400:800,0x1f66b3,.12,false);
+const tmpV=new THREE.Vector3();
+
+/* ================= UI ================= */
+$('stages').innerHTML=STAGES.map((s,k)=>`<div class="st" data-k="${k}"><b>${k+1}</b><span>${s.name}</span></div>`).join('');
+document.querySelectorAll('.st').forEach(el=>el.onclick=()=>{T=+el.dataset.k*D+.01});
+$('sw').innerHTML=PAINTS.map((p,k)=>`<i data-k="${k}" title="${p[0]}" style="background:#${p[1].toString(16).padStart(6,'0')}"></i>`).join('');
+document.querySelectorAll('#sw i').forEach(el=>el.onclick=()=>{paintColor=new THREE.Color(PAINTS[+el.dataset.k][1]);syncSw(+el.dataset.k)});
+function syncSw(k){document.querySelectorAll('#sw i').forEach(e=>e.classList.toggle('on',+e.dataset.k===k));mist.mat.color.copy(paintColor)}
+syncSw(0);
+function buildInfo(i){const s=STAGES[i];
+  $('info').innerHTML=`<h4>${i+1}. ${s.name}</h4><div class="txt">${s.text}</div><ul class="f">${s.facts.map(f=>`<li>${f}</li>`).join('')}</ul>`;
+  const order=s.q.o.map((t,k)=>({t,ok:k===s.q.a})).sort(()=>Math.random()-.5);
+  $('quiz').innerHTML=`<div class="q"><b>Quick check</b><br>${s.q.q}</div>`+order.map(o=>`<button class="opt alt" data-ok="${o.ok?1:0}">${o.t}</button>`).join('')+'<div class="res" id="qres"></div>';
+  $('quiz').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{$('qres').textContent=b.dataset.ok==='1'?'✅ Correct!':'❌ Not quite. Watch this stage again and try another answer.'})}
+function syncStages(i){document.querySelectorAll('.st').forEach(el=>{const k=+el.dataset.k;el.classList.toggle('on',k===i);el.classList.toggle('done',k<i||T>=TOTAL)})}
+let shownStage=-1;
+function syncPlay(){$('bPlay').textContent=playing?'⏸ Pause':'▶ Play'}
+$('bPlay').onclick=()=>{if(!playing&&T>=TOTAL)T=0;playing=!playing;syncPlay()};
+$('bPrev').onclick=()=>{const i=Math.min(6,Math.floor(T/D));T=(T-i*D>1.5)?i*D+.01:Math.max(0,(i-1)*D+.01)};
+$('bNext').onclick=()=>{const i=Math.min(6,Math.floor(T/D));T=i<6?(i+1)*D+.01:TOTAL};
+document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.spd').forEach(x=>x.classList.toggle('on',x===b))});
+$('bLoop').onclick=()=>{loopOn=!loopOn;$('bLoop').classList.toggle('on',loopOn)};
+let scrub=false;
+$('tl').addEventListener('pointerdown',()=>scrub=true);addEventListener('pointerup',()=>scrub=false);
+$('tl').addEventListener('input',e=>{T=+e.target.value});
+$('ptoggle').onclick=()=>{$('panel').classList.toggle('hide');document.body.classList.toggle('nopanel',$('panel').classList.contains('hide'))};
+
+/* ================= CAMERA / CONTROLS ================= */
+const pos=new THREE.Vector3(8,1.7,-10);let yaw=0,pitch=0;
+let camMode='orbit',spin=false,follow=true,tw=null;const orb={az:.8,el:.3,r:9};const RMIN=3,RMAX=26,ELMAX=1.3;
+const tgt=new THREE.Vector3(0,3,Z[0]);
+function setView(px,py,pz,tx,ty,tz){pos.set(px,py,pz);const dx=tx-px,dy=ty-py,dz=tz-pz;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(dy,Math.hypot(dx,dz))}
+function setCam(m){
+  if(m==='walk'&&camMode==='orbit'){pos.copy(camera.position);pos.y=1.7;const dx=tgt.x-pos.x,dy=tgt.y-pos.y,dz=tgt.z-pos.z;yaw=Math.atan2(-dx,-dz);pitch=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-1.2,1.2)}
+  camMode=m;if(m==='walk')tw=null;document.body.classList.toggle('orbit',m==='orbit');
+  $('cmOrbit').classList.toggle('on',m==='orbit');$('cmWalk').classList.toggle('on',m==='walk');
+  $('help').innerHTML=m==='orbit'?'Drag = rotate 360° &nbsp; Wheel / pinch = zoom &nbsp; <b>A D</b> rotate &nbsp; <b>W S</b> zoom &nbsp; <b>Space</b> play/pause':'Drag = look &nbsp; <b>W A S D</b> = walk &nbsp; <b>Space</b> play/pause'}
+function setFollow(f){follow=f;$('cmFollow').classList.toggle('on',f)}
+$('cmOrbit').onclick=()=>setCam('orbit');$('cmWalk').onclick=()=>setCam('walk');
+$('cmFollow').onclick=()=>{setCam('orbit');setFollow(!follow);if(follow)tw={az:orb.az,el:.3,r:9}};
+$('cmOver').onclick=()=>{setCam('orbit');setFollow(false);tw={az:.9,el:.5,r:23}};
+$('cmSpin').onclick=()=>{spin=!spin;$('cmSpin').classList.toggle('on',spin)};
+$('cmZm').onclick=()=>{orb.r=clamp(orb.r*1.15,RMIN,RMAX);tw=null};$('cmZp').onclick=()=>{orb.r=clamp(orb.r/1.15,RMIN,RMAX);tw=null};
+const keys={};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;keys[e.code]=true;if(e.code==='Space'){e.preventDefault();$('bPlay').click()}});
+addEventListener('keyup',e=>keys[e.code]=false);
+const cv=renderer.domElement;let drag=false;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag=true;tw=null;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!drag)return;
+  if(camMode==='orbit'){orb.az-=e.movementX*.006;orb.el=clamp(orb.el+e.movementY*.005,.05,ELMAX)}else{yaw-=e.movementX*.004;pitch=clamp(pitch-e.movementY*.004,-1.3,1.3)}});
+cv.addEventListener('pointerup',()=>drag=false);
+cv.addEventListener('wheel',e=>{if(camMode!=='orbit')return;e.preventDefault();orb.r=clamp(orb.r*Math.exp(e.deltaY*.001),RMIN,RMAX);tw=null},{passive:false});
+const joy={x:0,y:0};
+if(isTouch){
+  const jel=$('joy'),knob=$('knob');let jid=null,jc=null;
+  const jmove=t=>{const dx=t.clientX-jc.x,dy=t.clientY-jc.y,m=Math.min(1,Math.hypot(dx,dy)/45),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*m;joy.y=Math.sin(a)*m;knob.style.transform=`translate(${joy.x*45}px,${joy.y*45}px)`};
+  jel.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];jid=t.identifier;const r=jel.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};jmove(t)},{passive:false});
+  jel.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===jid)jmove(t)},{passive:false});
+  const jend=e=>{for(const t of e.changedTouches)if(t.identifier===jid){jid=null;joy.x=0;joy.y=0;knob.style.transform='translate(0,0)'}};
+  jel.addEventListener('touchend',jend);jel.addEventListener('touchcancel',jend);
+  let lid=null,lx=0,ly=0,pd=0;
+  const tdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  cv.addEventListener('touchstart',e=>{e.preventDefault();tw=null;if(e.touches.length>=2){pd=tdist(e);lid=null;return}if(lid!==null)return;const t=e.changedTouches[0];lid=t.identifier;lx=t.clientX;ly=t.clientY},{passive:false});
+  cv.addEventListener('touchmove',e=>{e.preventDefault();
+    if(e.touches.length>=2&&camMode==='orbit'){const d=tdist(e);if(pd>0&&d>0)orb.r=clamp(orb.r*pd/d,RMIN,RMAX);pd=d;return}
+    for(const t of e.changedTouches)if(t.identifier===lid){const dx=t.clientX-lx,dy=t.clientY-ly;lx=t.clientX;ly=t.clientY;
+      if(camMode==='orbit'){orb.az-=dx*.007;orb.el=clamp(orb.el+dy*.006,.05,ELMAX)}else{yaw-=dx*.005;pitch=clamp(pitch-dy*.005,-1.3,1.3)}}},{passive:false});
+  const lend=e=>{if(e.touches.length<2)pd=0;for(const t of e.changedTouches)if(t.identifier===lid)lid=null};
+  cv.addEventListener('touchend',lend);cv.addEventListener('touchcancel',lend);
+}
+
+/* ================= MAIN LOOP ================= */
+const clock=new THREE.Clock();let boardT=0;
+const primerC=new THREE.Color(0x8d98a5),tmpC=new THREE.Color();
+function loop(){
+  const dt=Math.min(.05,clock.getDelta());
+  if(playing){T+=dt*speed;at+=dt*speed;
+    if(T>=TOTAL){if(loopOn){T=0;produced++;}else{T=TOTAL;playing=false;syncPlay()}}}
+  const i=Math.min(6,Math.floor(T/D)),u=T>=TOTAL?D:T-i*D;cur.i=i;cur.u=u;
+  const s=k=>clamp((T-k*D)/W,0,1);
+  const s0=s(0),s1=s(1),s2=s(2),s3=s(3),s4=s(4),s5=s(5),s6=s(6);
+  const act=k=>i===k&&u<W?Math.min(1,u/.6)*Math.min(1,(W-u)/.6):0;
+  // car position along the line
+  let carZ;if(u<W)carZ=Z[i];else{const m=sm((u-W)/(D-W));carZ=lerp(Z[i],i<6?Z[i+1]:EXIT,m)}
+  car.position.z=carZ;car.visible=i>=1;
+  belt.material.map.offset.y=(carZ/4)%1;
+  // chassis
+  chassisParts.forEach((p,j)=>{const q=clamp(s1*chassisParts.length-j,0,1);p.visible=q>0;p.scale.setScalar(Math.max(.001,sm(q)))});
+  // powertrain
+  const sE=clamp(s2*2,0,1),sB=clamp(s2*2-1,0,1);
+  engine.visible=sE>0;engine.position.y=lerp(5,.6,sm(sE));battery.visible=sB>0;battery.position.y=lerp(5,.3,sm(sB));
+  const c2=[null,null];
+  if(s2>0&&s2<1){if(s2<=.5)c2[0]={x:0,y:engine.position.y+.5,z:carZ+1.1};else c2[0]={x:0,y:battery.position.y+.1,z:carZ-.5}}
+  crane2.update(c2);
+  // body
+  bodyG.visible=s3>0;bodyG.position.y=(1-sm(s3))*4.5;
+  const c3=[null,null];if(s3>0&&s3<1){const ty=bodyG.position.y+1.5;c3[0]={x:0,y:ty,z:carZ-1.2};c3[1]={x:0,y:ty,z:carZ+1.2}}
+  crane3.update(c3);
+  // paint
+  tmpC.copy(primerC).lerp(paintColor,sm(s4));MAT.body.color.copy(tmpC);MAT.body.roughness=lerp(.7,.25,sm(s4));MAT.body.metalness=lerp(.2,.65,sm(s4));
+  // wheels, glass, lights
+  wheels.forEach((w,j)=>{const p=clamp(s5*1.7-j*.25,0,1);w.visible=p>0;w.position.set(w.userData.sx*lerp(3.6,.95,sm(p)),.36,w.userData.z);w.rotation.x=-(carZ+30)/.36+(1-sm(p))*8});
+  MAT.glass.opacity=clamp((s5-.55)/.4,0,1)*.9;
+  const li=s6>.6?3:(s5>.9?.5:.1);MAT.head.emissiveIntensity=li;MAT.tail.emissiveIntensity=li;
+  // design hologram
+  holo.rotation.y+=dt*.4;holo.position.y=4.4+Math.sin(at*.8)*.12;
+  clipPlane.constant=(Z[0]-4.4)+8.8*s0;
+  scanPlane.position.z=clipPlane.constant;scanPlane.visible=s0>0&&s0<1;
+  // robots
+  for(let k=1;k<=5;k++){const a=sm(act(k));robots[k].forEach(r=>poseRobot(r,at,a,KIND[k]))}
+  // sparks (welding) and paint mist
+  if(playing){
+    if(act(1)>.3)robots[1].forEach(r=>{r.tip.getWorldPosition(tmpV);const n=Math.floor(dt*110+Math.random());for(let k=0;k<n;k++)emit(sparks,tmpV,(Math.random()-.5)*3,Math.random()*3,(Math.random()-.5)*3,.35+Math.random()*.35)});
+    if(act(4)>.3)robots[4].forEach(r=>{r.tip.getWorldPosition(tmpV);const n=Math.floor(dt*220+Math.random());for(let k=0;k<n;k++){const dx=-tmpV.x,dz=carZ-tmpV.z;const l=Math.hypot(dx,dz)||1;emit(mist,tmpV,dx/l*3+(Math.random()-.5)*.9,(Math.random()-.5)*.7,dz/l*3+(Math.random()-.5)*.9,.5)}});
+    stepEm(sparks,dt,9);stepEm(mist,dt,0)}
+  // quality scanner
+  const a6=act(6);laser.visible=a6>0;laser.position.z=Z[6]+Math.sin(at*1.6)*2.4;
+  passSp.visible=i===6&&u>3.5;passSp.position.set(0,2.9,carZ);
+  // station rings and signs
+  for(let k=0;k<7;k++){rings[k].color.set(i===k&&T<TOTAL?0x39ff7a:(k<i?0x2a8a5a:0x1e9bff));
+    const act2=i===k&&T<TOTAL;if(signs[k].active!==act2){signs[k].active=act2;signs[k].sp.material.map=act2?signs[k].ta:signs[k].tn;signs[k].sp.material.needsUpdate=true}}
+  // stage UI
+  if(i!==shownStage){shownStage=i;buildInfo(i)}
+  syncStages(i);
+  if(!scrub)$('tl').value=T;
+  $('tt').textContent=Math.min(T,TOTAL).toFixed(0)+' / '+TOTAL+' s';
+  boardT+=dt;if(boardT>.12){boardT=0;boards.forEach(b=>{drawBoard(b.x,1024,448);b.t.needsUpdate=true})}
+  // camera
+  if(camMode==='walk'){
+    if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
+    const f=clamp((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,-1,1),sd=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,-1,1),sp=4.5*dt;
+    pos.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*sd)*sp;pos.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*sd)*sp;
+    pos.x=clamp(pos.x,-13,13);pos.z=clamp(pos.z,-25,25);
+    camera.position.copy(pos);camera.rotation.set(pitch,yaw,0);
+  }else{
+    const kr=(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0),kz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+    if(kr){orb.az+=kr*1.4*dt;tw=null}if(kz){orb.r=clamp(orb.r+kz*8*dt,RMIN,RMAX);tw=null}
+    if(tw){const k=Math.min(1,dt*4),d=((tw.az-orb.az+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;orb.az+=d*k;orb.el+=(tw.el-orb.el)*k;orb.r+=(tw.r-orb.r)*k;
+      if(Math.abs(d)<.01&&Math.abs(tw.el-orb.el)<.01&&Math.abs(tw.r-orb.r)<.05)tw=null}
+    if(spin)orb.az+=dt*.35;
+    const gz=follow?carZ:0,gy=follow?(i===0?3:1.2):2;
+    tgt.x=lerp(tgt.x,0,Math.min(1,dt*3));tgt.y=lerp(tgt.y,gy,Math.min(1,dt*3));tgt.z=lerp(tgt.z,gz,Math.min(1,dt*3));
+    const ce=Math.cos(orb.el);
+    camera.position.set(clamp(tgt.x+orb.r*Math.sin(orb.az)*ce,-13.3,13.3),clamp(tgt.y+orb.r*Math.sin(orb.el),.4,9.5),clamp(tgt.z+orb.r*Math.cos(orb.az)*ce,-25.3,25.3));
+    camera.lookAt(tgt);
+  }
+  renderer.render(scene,camera);requestAnimationFrame(loop)}
+
+setCam('orbit');setFollow(true);
+loop();
+</script>
+</body>
+</html>
