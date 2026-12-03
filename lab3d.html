@@ -63,15 +63,15 @@ import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe8ef);
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.05,50);camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.8;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 let envOK=false;
 try{const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
   const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;envOK=true}
 catch(e){console.warn('Reflection map unavailable, using plain lights',e)}
-scene.add(new THREE.HemisphereLight(0xffffff,0xd5dde6,envOK?.5:2.1));scene.add(new THREE.AmbientLight(0xffffff,envOK?.1:.5));
-const sun=new THREE.DirectionalLight(0xffffff,envOK?1.1:.8);sun.position.set(2,5,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+scene.add(new THREE.HemisphereLight(0xffffff,0xd5dde6,envOK?.3:2.1));scene.add(new THREE.AmbientLight(0xffffff,envOK?.05:.5));
+const sun=new THREE.DirectionalLight(0xffffff,envOK?1.4:.8);sun.position.set(2,5,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 {const c=sun.shadow.camera;c.left=-4;c.right=4;c.top=4;c.bottom=-4;c.near=.5;c.far=14}sun.shadow.bias=-.0004;scene.add(sun);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
@@ -79,18 +79,18 @@ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughnes
 const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m};
 
 /* room: futuristic white capsule */
-const WHITE=0xf5f8fb, BLUE=0x1e9bff;
+const WHITE=0xeaeff4, BLUE=0x1e9bff;
 const glow=(i=1)=>M(BLUE,{emissive:BLUE,emissiveIntensity:i,roughness:.4});
-box(8,.1,8,M(0xe9eff4,{roughness:.15,metalness:.15,emissive:0xffffff,emissiveIntensity:.1}),0,-.05,0);          // glossy floor
-box(.1,2,8,M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,roughness:.4}),-4,1,0);box(.1,2,8,M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,roughness:.4}),4,1,0);   // side walls
-box(8,2,.1,M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,roughness:.4}),0,1,-4);box(8,2,.1,M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,roughness:.4}),0,1,4);   // end walls
+box(8,.1,8,M(0xd6dee6,{roughness:.15,metalness:.15,emissive:0xffffff,emissiveIntensity:.02}),0,-.05,0);          // glossy floor
+box(.1,2,8,M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,roughness:.4}),-4,1,0);box(.1,2,8,M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,roughness:.4}),4,1,0);   // side walls
+box(8,2,.1,M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,roughness:.4}),0,1,-4);box(8,2,.1,M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,roughness:.4}),0,1,4);   // end walls
 // curved ceiling (half tunnel) with ribs and blue light bands
 const arch=new THREE.Group();arch.position.y=2;arch.scale.y=.3;scene.add(arch);
-const shell=new THREE.Mesh(new THREE.CylinderGeometry(4,4,8,64,1,true,Math.PI/2,Math.PI),M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,side:THREE.BackSide,roughness:.45}));shell.rotation.x=Math.PI/2;arch.add(shell);
+const shell=new THREE.Mesh(new THREE.CylinderGeometry(4,4,8,64,1,true,Math.PI/2,Math.PI),M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,side:THREE.BackSide,roughness:.45}));shell.rotation.x=Math.PI/2;arch.add(shell);
 for(let i=0;i<9;i++){const z=-3.6+i*.9;
   const rib=new THREE.Mesh(new THREE.TorusGeometry(3.97,.07,8,64,Math.PI),M(0xffffff,{roughness:.3}));rib.position.z=z;arch.add(rib);
   if(i<8){const band=new THREE.Mesh(new THREE.CylinderGeometry(3.93,3.93,.5,64,1,true,Math.PI/2,Math.PI),M(BLUE,{emissive:BLUE,emissiveIntensity:1,side:THREE.BackSide}));band.rotation.x=Math.PI/2;band.position.z=z+.45;arch.add(band)}}
-[-4,4].forEach((z,k)=>{const cap=new THREE.Mesh(new THREE.CircleGeometry(4,48,0,Math.PI),M(WHITE,{emissive:0xffffff,emissiveIntensity:.15,side:THREE.DoubleSide,roughness:.45}));cap.position.z=z+(k?-.05:.05);arch.add(cap)});
+[-4,4].forEach((z,k)=>{const cap=new THREE.Mesh(new THREE.CircleGeometry(4,48,0,Math.PI),M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,side:THREE.DoubleSide,roughness:.45}));cap.position.z=z+(k?-.05:.05);arch.add(cap)});
 // dark groove + blue strip running around the walls
 box(.06,.1,8,M(0x1a2330),-3.94,1.15,0);box(.07,.035,8,glow(.9),-3.93,1.03,0);
 box(.06,.1,8,M(0x1a2330),3.94,1.15,0);box(.07,.035,8,glow(.9),3.93,1.03,0);
@@ -113,18 +113,18 @@ function drawScreen(){sctx.fillStyle='#1c2430';sctx.fillRect(0,0,512,256);sctx.f
  sctx.fillStyle='#fff';sctx.font='34px monospace';const d=new Date();sctx.fillText(d.toLocaleTimeString('en-GB'),40,110);sctx.fillText(d.toLocaleDateString('en-GB'),40,160);
  sctx.font='26px monospace';sctx.fillText('Temp 24.5 C   Humid 50 %',40,215);scrTex.needsUpdate=true}
 drawScreen();setInterval(drawScreen,1000);
-const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:scrTex}));screen.position.set(-2.5,1.75,-3.9);scene.add(screen);
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({toneMapped:false,map:scrTex}));screen.position.set(-2.5,1.75,-3.9);scene.add(screen);
 // big wall display (graph paper style)
 const bc=document.createElement('canvas');bc.width=1024;bc.height=576;const bx=bc.getContext('2d');
 bx.fillStyle='#fff';bx.fillRect(0,0,1024,576);
 bx.fillStyle='#10223a';bx.font='bold 34px sans-serif';bx.fillText('ACID–BASE TITRATION',40,56);
 bx.font='22px sans-serif';bx.fillStyle='#445';bx.fillText('Ma × Va = Mb × Vb',40,92);
-bx.strokeStyle='#c7d0d9';bx.lineWidth=1;for(let i=0;i<=20;i++){bx.beginPath();bx.moveTo(110+i*40,130);bx.lineTo(110+i*40,490);bx.stroke()}for(let j=0;j<=9;j++){bx.beginPath();bx.moveTo(110,130+j*40);bx.lineTo(910,130+j*40);bx.stroke()}
+bx.strokeStyle='#9aa7b4';bx.lineWidth=1;for(let i=0;i<=20;i++){bx.beginPath();bx.moveTo(110+i*40,130);bx.lineTo(110+i*40,490);bx.stroke()}for(let j=0;j<=9;j++){bx.beginPath();bx.moveTo(110,130+j*40);bx.lineTo(910,130+j*40);bx.stroke()}
 bx.strokeStyle='#223';bx.lineWidth=3;bx.beginPath();bx.moveTo(110,130);bx.lineTo(110,490);bx.lineTo(910,490);bx.stroke();
 bx.fillStyle='#223';bx.font='20px sans-serif';bx.fillText('Volume of NaOH added (mL)',390,535);bx.save();bx.translate(60,380);bx.rotate(-Math.PI/2);bx.fillText('pH',0,0);bx.restore();
 bx.fillStyle='#e53935';bx.beginPath();bx.arc(780,60,9,0,7);bx.fill();bx.fillStyle='#223';bx.fillText('Experimental',800,67);bx.beginPath();bx.arc(780,95,9,0,7);bx.fill();bx.fillText('Theoretical',800,102);
 const bTex=new THREE.CanvasTexture(bc);
-const wb=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshBasicMaterial({map:bTex}));wb.position.set(1.6,1.95,-3.9);scene.add(wb);
+const wb=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshBasicMaterial({toneMapped:false,map:bTex}));wb.position.set(1.6,1.95,-3.9);scene.add(wb);
 box(3.36,1.96,.04,M(0x2a3442),1.6,1.95,-3.93);
 box(3.36,.03,.05,glow(1),1.6,.96+.0,-3.9);
 
@@ -136,7 +136,8 @@ function octo(sx,sz){const hx=1.8*sx,hz=.55*sz,c=.35;const sh=new THREE.Shape();
 function slab(sx,sz,y0,h,mat){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(octo(sx,sz),{depth:h,bevelEnabled:false}),mat);m.rotation.x=-Math.PI/2;m.position.set(0,y0,BZ);scene.add(m);return m}
 slab(1,1,TOP-.06,.06,M(0xffffff,{roughness:.25}));                       // glossy top
 slab(.93,.9,.1,TOP-.16,M(0xf3f6f9,{roughness:.35}));                     // body
-slab(.97,.95,.0,.06,glow(1.1));                                          // blue glow near floor
+slab(.97,.95,.0,.06,glow(1.1));
+slab(.96,.94,.06,.08,M(0x1a2330));                                          // blue glow near floor
 slab(.97,.95,.14,.025,glow(1.1));                                        // blue line above it
 slab(.99,.98,TOP-.12,.04,glow(.8));                                      // blue line under the top
 // glowing floor ring around the bench
@@ -144,7 +145,7 @@ const ring=new THREE.Mesh(new THREE.RingGeometry(2.55,2.62,64),new THREE.MeshBas
 // small measuring device on the bench
 const dc=document.createElement('canvas');dc.width=128;dc.height=64;const dx=dc.getContext('2d');dx.fillStyle='#0d1f17';dx.fillRect(0,0,128,64);dx.fillStyle='#7cf29a';dx.font='bold 26px monospace';dx.fillText('READY',22,40);
 const dev=new THREE.Group();dev.add(new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),M(0xf1f5f8)));
-const dscr=new THREE.Mesh(new THREE.PlaneGeometry(.2,.09),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(dc)}));dscr.position.set(0,.07,.05);dscr.rotation.x=-.9;dev.add(dscr);
+const dscr=new THREE.Mesh(new THREE.PlaneGeometry(.2,.09),new THREE.MeshBasicMaterial({toneMapped:false,map:new THREE.CanvasTexture(dc)}));dscr.position.set(0,.07,.05);dscr.rotation.x=-.9;dev.add(dscr);
 const devGlow=new THREE.Mesh(new THREE.BoxGeometry(.28,.012,.2),glow(1));devGlow.position.y=-.05;dev.add(devGlow);
 dev.position.set(1.55,TOP+.05,BZ+.08);scene.add(dev);
 // test-tube rack
@@ -155,7 +156,7 @@ rack.position.set(.42,TOP+.006,BZ+.2);scene.add(rack);
 const tcv=document.createElement('canvas');tcv.width=256;tcv.height=160;const tcx=tcv.getContext('2d');
 tcx.fillStyle='#fff';tcx.fillRect(0,0,256,160);tcx.fillStyle='#1e9bff';tcx.fillRect(0,0,256,26);tcx.fillStyle='#fff';tcx.font='bold 16px sans-serif';tcx.fillText('LAB NOTES',10,19);
 tcx.fillStyle='#334';tcx.font='13px sans-serif';['1. Fill the burette (NaOH)','2. Add HCl to the flask','3. Add the indicator','4. Titrate to faint pink','5. Calculate [HCl]'].forEach((l,i)=>tcx.fillText(l,12,50+i*21));
-const tab=new THREE.Mesh(new THREE.PlaneGeometry(.3,.19),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tcv)}));tab.position.set(-1.45,TOP+.22,BZ+.05);tab.rotation.y=.35;scene.add(tab);
+const tab=new THREE.Mesh(new THREE.PlaneGeometry(.3,.19),new THREE.MeshBasicMaterial({toneMapped:false,map:new THREE.CanvasTexture(tcv)}));tab.position.set(-1.45,TOP+.22,BZ+.05);tab.rotation.y=.35;scene.add(tab);
 box(.012,.18,.012,M(0x9aa5b1),-1.45,TOP+.09,BZ+.05);
 // back counter with instruments
 box(7,.82,.5,M(0xf3f6f9,{roughness:.3}),0,.41,-3.7);box(7.02,.03,.52,glow(1.3),0,.84,-3.7);
@@ -175,11 +176,11 @@ const pick=[];  // meshes that can be clicked
 function tag(g,id,name){g.traverse(o=>{if(o.isMesh){o.userData.id=id;o.userData.name=name;pick.push(o)}})}
 function label(txt,sub,bg){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,160);x.fillStyle='#fff';x.fillRect(8,8,240,144);x.fillStyle='#10223a';x.textAlign='center';x.font='bold 54px sans-serif';x.fillText(txt,128,78);x.font='34px sans-serif';x.fillText(sub,128,125);return new THREE.CanvasTexture(c)}
 function mkBottle(x,txt,sub,col,small){
-  const g=new THREE.Group();const s=small?.75:1;
+  const g=new THREE.Group();const s=small?1:1.35;
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.05*s,.05*s,.14*s,24),new THREE.MeshPhysicalMaterial({color:col,transparent:true,opacity:.75,roughness:.2}));body.position.y=.07*s;g.add(body);
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(.02*s,.03*s,.04*s,16),body.material);neck.position.y=.16*s;g.add(neck);
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.024*s,.024*s,.025*s,16),M(small?0x222a33:0x2f3b48));cap.position.y=.195*s;g.add(cap);
-  const lb=new THREE.Mesh(new THREE.PlaneGeometry(.075*s,.05*s),new THREE.MeshBasicMaterial({map:label(txt,sub,'#'+col.toString(16).padStart(6,'0'))}));lb.position.set(0,.075*s,.0505*s);g.add(lb);
+  const lb=new THREE.Mesh(new THREE.PlaneGeometry(.075*s,.05*s),new THREE.MeshBasicMaterial({toneMapped:false,map:label(txt,sub,'#'+col.toString(16).padStart(6,'0'))}));lb.position.set(0,.075*s,.0505*s);g.add(lb);
   g.position.set(x,TOP,BZ+.2);scene.add(g);return g}
 const bHCl=mkBottle(-.95,'HCl','? M',0xf2d79a);tag(bHCl,'hcl','HCl (unknown concentration)');
 const bNaOH=mkBottle(-.6,'NaOH','0.1 M',0x9fcbf2);tag(bNaOH,'naoh','NaOH 0.1 M');
@@ -188,15 +189,15 @@ const bInd=mkBottle(.85,'Phth','indicator',0xf3b6d8,true);tag(bInd,'ind','Phenol
 /* stand + burette */
 const stand=new THREE.Group();
 const sm=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);stand.add(m)};
-sm(new THREE.BoxGeometry(.3,.02,.2),M(0x56616c),-.12,TOP+.01,BZ);
-sm(new THREE.CylinderGeometry(.009,.009,1.2,10),M(0x9aa5b1),-.15,TOP+.6,BZ);
-[1.55,1.85].forEach(y=>sm(new THREE.BoxGeometry(.18,.012,.02),M(0x8a95a1),-.065,y,BZ));
+sm(new THREE.BoxGeometry(.3,.02,.2),M(0x2f3a46),-.12,TOP+.01,BZ);
+sm(new THREE.CylinderGeometry(.009,.009,1.2,10),M(0x3a4552),-.15,TOP+.6,BZ);
+[1.55,1.85].forEach(y=>sm(new THREE.BoxGeometry(.18,.012,.02),M(0x3a4552),-.065,y,BZ));
 scene.add(stand);
 const BU0=1.25,BUH=.7;
-const buret=new THREE.Mesh(new THREE.CylinderGeometry(.0125,.0125,BUH,16,1,true),new THREE.MeshPhysicalMaterial({color:0xdff0ff,transparent:true,opacity:.28,side:THREE.DoubleSide}));buret.position.set(0,BU0+BUH/2,BZ);scene.add(buret);
+const buret=new THREE.Mesh(new THREE.CylinderGeometry(.0125,.0125,BUH,16,1,true),new THREE.MeshPhysicalMaterial({color:0xcfe6fa,transparent:true,opacity:.42,side:THREE.DoubleSide}));buret.position.set(0,BU0+BUH/2,BZ);scene.add(buret);
 // graduation marks
 for(let i=0;i<=50;i+=2){const m=new THREE.Mesh(new THREE.BoxGeometry(i%10?.012:.022,.0012,.001),new THREE.MeshBasicMaterial({color:0x223}));m.position.set(.0,BU0+BUH-(i/50)*BUH,BZ+.0128);scene.add(m)}
-const bLiq=new THREE.Mesh(new THREE.CylinderGeometry(.0115,.0115,1,16),new THREE.MeshStandardMaterial({color:0x7fb8f5,transparent:true,opacity:.7}));bLiq.visible=false;scene.add(bLiq);
+const bLiq=new THREE.Mesh(new THREE.CylinderGeometry(.0115,.0115,1,16),new THREE.MeshStandardMaterial({color:0x3d9bf2,transparent:true,opacity:.85}));bLiq.visible=false;scene.add(bLiq);
 const cockG=new THREE.Group();
 const cb=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.05,12),M(0x6b7782));cb.rotation.z=Math.PI/2;cockG.add(cb);
 const hnd=new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.012),M(0x2f9bff));hnd.position.set(.03,0,0);cockG.add(hnd);
@@ -208,8 +209,8 @@ const TIPY=BU0-.03-.08;
 const FH=.18;
 function prof(h,inset,close){const r=y=>y<=.12?.08-.055*(y/.12):.025;const p=[new THREE.Vector2(.0001,0)];const hh=Math.min(h,FH);for(let i=0;i<=14;i++){const y=hh*i/14;p.push(new THREE.Vector2(Math.max(.002,r(y)-inset),y))}if(close)p.push(new THREE.Vector2(.0001,hh));return p}
 const flask=new THREE.Group();
-const glass=new THREE.Mesh(new THREE.LatheGeometry(prof(FH,0,false),36),new THREE.MeshPhysicalMaterial({color:0xe6f3ff,transparent:true,opacity:.22,side:THREE.DoubleSide,roughness:.05}));flask.add(glass);
-const liq=new THREE.Mesh(new THREE.LatheGeometry(prof(.05,.004,true),32),new THREE.MeshStandardMaterial({color:0xcfe6f7,transparent:true,opacity:.6}));liq.visible=false;flask.add(liq);
+const glass=new THREE.Mesh(new THREE.LatheGeometry(prof(FH,0,false),36),new THREE.MeshPhysicalMaterial({color:0xd3e8f8,transparent:true,opacity:.38,side:THREE.DoubleSide,roughness:.05}));flask.add(glass);
+const liq=new THREE.Mesh(new THREE.LatheGeometry(prof(.05,.004,true),32),new THREE.MeshStandardMaterial({color:0xb9dcf3,transparent:true,opacity:.7}));liq.visible=false;flask.add(liq);
 flask.position.set(0,TOP,BZ);scene.add(flask);tag(flask,'flask','Flask (F = swirl)');
 // falling drops
 const drops=[0,1,2].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.0045,10,10),new THREE.MeshBasicMaterial({color:0x6fb6ff}));d.visible=false;scene.add(d);return d});
@@ -231,14 +232,14 @@ function add(v){if(!(st.filled&&st.flask&&st.ind)){msg('First fill the burette, 
   if(st.used>=50)return;const before=pH();st.used=Math.min(50,st.used+v);
   if(before<8.2){const prox=Math.max(0,Math.min(1,1-(CONC*25-st.used*.1)/.6));st.flash=Math.max(st.flash,.12+.55*prox)}
   if(cur<3)setStep(3)}
-const clearC=new THREE.Color(0xcfe6f7),pinkC=new THREE.Color(0xec40a0);
+const clearC=new THREE.Color(0xb9dcf3),pinkC=new THREE.Color(0xec40a0);
 let lastVol=-1;
 function refreshLiquids(){
   if(st.filled){const h=Math.max(.001,BUH*(1-st.used/50));bLiq.visible=true;bLiq.scale.set(1,h,1);bLiq.position.set(0,BU0+h/2,BZ)}else bLiq.visible=false;
   liq.visible=st.flask;
   if(st.flask){const vol=25+st.used;if(vol!==lastVol){const h=.03+vol*.0014;liq.geometry.dispose();liq.geometry=new THREE.LatheGeometry(prof(h,.004,true),32);lastVol=vol}}
   let a=0;if(st.ind){const p=pH();a=p<8.2?0:Math.min(.85,(p-8.2)/1.6*.85);a=Math.max(a,st.flash)}
-  liq.material.color.copy(clearC).lerp(pinkC,a);liq.material.opacity=.55+.3*a;
+  liq.material.color.copy(clearC).lerp(pinkC,a);liq.material.opacity=.65+.25*a;
   $('rv').textContent=st.filled?st.used.toFixed(2)+' mL':'-- mL';
 }
 const wig=new Map();function wiggle(g){wig.set(g,1)}
@@ -256,7 +257,7 @@ $('chk').onclick=()=>{const a=parseFloat($('ans').value);if(isNaN(a))return;cons
 
 /* ================= CONTROLS ================= */
 let yaw=0,pitch=-.15,locked=false,free=false;const keys={};
-const pos=new THREE.Vector3(0,1.6,.5);
+const pos=new THREE.Vector3(0,1.6,.1);
 $('go').onclick=()=>{$('start').style.display='none';renderer.domElement.requestPointerLock?.()};
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&!free)$('start').style.display='flex'});
 document.addEventListener('pointerlockerror',()=>{free=true;$('start').style.display='none'});
