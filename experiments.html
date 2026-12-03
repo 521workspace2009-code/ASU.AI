@@ -104,6 +104,11 @@ const LABS=[
   {id:"angular",name:"Angular Momentum",emoji:"🌀",color:"",img:"",sim:null},
   {id:"ballistic",name:"Ballistic Pendulum",emoji:"🎯",color:"",img:"",sim:null}
  ]},
+ {id:"vehicle",name:"Vehicle Physics Laboratory",experiments:[
+  {id:"accel",name:"Car Speed and Acceleration",emoji:"🏎️",color:"linear-gradient(135deg,#0b2a4a,#1e9bff)",img:"",href:"vehicle-lab.html?exp=accel"},
+  {id:"aero",name:"Aerodynamic Drag: Wind Tunnel Test",emoji:"💨",color:"linear-gradient(135deg,#083047,#39d5ff)",img:"",href:"vehicle-lab.html?exp=aero"},
+  {id:"brake",name:"Collision-free Braking Distance",emoji:"🛑",color:"linear-gradient(135deg,#3a1030,#e53935)",img:"",href:"vehicle-lab.html?exp=brake"}
+ ]},
  {id:"modern",name:"Modern Physics Laboratory",experiments:[]},
  {id:"optics",name:"Optics and Waves Laboratory",experiments:[]},
  {id:"thermo",name:"Thermodynamics Laboratory",experiments:[]},
@@ -334,7 +339,7 @@ document.getElementById('ddlist').innerHTML=LABS.map(l=>`<a href="#lab/${l.id}">
 const dd=document.querySelector('.dd');dd.querySelector('span').addEventListener('click',ev=>{ev.stopPropagation();dd.classList.toggle('open')});document.addEventListener('click',()=>dd.classList.remove('open'));
 function cardHTML(e,lab){
   const bg=e.color||'linear-gradient(135deg,#eef2f6,#dfe6ec)';
-  return `<a class="card" href="${e.href||(e.sim?`#exp/${lab.id}/${e.id}`:'javascript:void(0)')}"><div class="thumb" style="background:${bg};${e.img?`background-image:url('${e.img}')`:''}">${e.img?'':e.emoji}${e.sim?'':'<div class="soon"><b>COMING <i>SOON</i></b></div>'}</div><div class="name">${e.name}</div><div class="labname">${lab.name}</div></a>`;
+  return `<a class="card" href="${e.href||(e.sim?`#exp/${lab.id}/${e.id}`:'javascript:void(0)')}"><div class="thumb" style="background:${bg};${e.img?`background-image:url('${e.img}')`:''}">${e.img?'':e.emoji}${(e.sim||e.href)?'':'<div class="soon"><b>COMING <i>SOON</i></b></div>'}</div><div class="name">${e.name}</div><div class="labname">${lab.name}</div></a>`;
 }
 function listing(labs,title){
   let items=[];labs.forEach(l=>l.experiments.forEach(e=>items.push([e,l])));
