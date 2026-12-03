@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vehicle Physics Laboratory</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050b14;font-family:system-ui,"Segoe UI",Arial,sans-serif;color:#dff3ff}
+canvas{display:block;touch-action:none}
+.panel{position:fixed;background:rgba(7,20,35,.9);border:1px solid rgba(57,182,255,.45);border-radius:12px;box-shadow:0 0 20px rgba(30,155,255,.25);padding:12px 14px}
+#panel{left:12px;top:12px;width:292px;max-height:calc(100vh - 24px);overflow:auto;z-index:5}
+#panel.hide{display:none}
+h3{margin:0 0 6px;font-size:16px;color:#7fe9ff}
+.goal{font-size:12.5px;line-height:1.5;color:#a9c7dc;margin:0 0 8px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button{flex:1;font-size:11px;padding:6px 3px;margin:0;background:#0f2a44;border:1px solid #1d4d75}
+.tabs button.on{background:#1e9bff;border-color:#7fe9ff}
+.views{display:flex;gap:4px;margin:8px 0}
+.views button{flex:1;font-size:11px;padding:5px 2px;margin:0;background:#34506a}
+button{background:#1e9bff;color:#fff;border:0;border-radius:7px;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600;margin:4px 4px 0 0}
+button.alt{background:#34506a}
+button:disabled{background:#26394b;color:#6d8aa3;cursor:not-allowed}
+button.on{background:#39d56a;color:#04230f}
+.ctl{margin:8px 0}.ctl label{display:flex;justify-content:space-between;font-size:12.5px}
+input[type=range]{width:100%}
+input[type=number]{width:100px;padding:5px;border-radius:6px;border:1px solid #2b5c85;background:#0b2238;color:#dff3ff}
+.read{background:#030b14;border:1px solid #17466b;border-radius:8px;padding:8px 10px;margin:8px 0;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.65;color:#8ff0b5}
+.q{font-size:12.5px;line-height:1.55;margin:8px 0}
+.res{font-size:13px;line-height:1.55;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}td,th{border:1px solid #1d4d75;padding:3px;text-align:center}
+hr{border:0;border-top:1px solid #17466b;margin:10px 0}
+#ptoggle{position:fixed;right:12px;top:12px;z-index:6;margin:0;background:rgba(7,20,35,.9);border:1px solid rgba(57,182,255,.45)}
+a.back{position:fixed;right:12px;top:56px;z-index:6;color:#dff3ff;background:rgba(7,20,35,.9);border:1px solid rgba(57,182,255,.45);padding:7px 12px;border-radius:7px;text-decoration:none;font-size:12px}
+#brakeBtn{display:none;position:fixed;right:18px;bottom:24px;width:118px;height:118px;border-radius:50%;background:#e53935;font-size:17px;box-shadow:0 0 26px rgba(229,57,53,.6);z-index:6;margin:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#joy{display:none;position:fixed;left:22px;bottom:26px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(57,182,255,.7);touch-action:none;z-index:5}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(30,155,255,.85);pointer-events:none}
+#help{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.6);font-size:12px;padding:6px 14px;border-radius:20px;white-space:nowrap;pointer-events:none}
+@media (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #joy{display:block}#help{display:none}
+  #panel{width:230px;max-height:52vh;padding:10px}
+  #brakeBtn{width:96px;height:96px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<button id="ptoggle">☰ Panel</button>
+<a class="back" href="experiments.html">← Experiments</a>
+<div class="panel" id="panel">
+  <div class="tabs" id="tabs">
+    <button data-m="accel">Acceleration</button><button data-m="aero">Aerodynamics</button><button data-m="brake">Braking</button>
+  </div>
+  <div class="views">
+    <button data-v="rear">3/4 view</button><button data-v="side">Side</button><button data-v="front">Front</button><button data-v="screen">Screen</button>
+  </div>
+  <div id="body"></div>
+</div>
+<button id="brakeBtn">🛑 BRAKE</button>
+<div id="joy"><div id="knob"></div></div>
+<div id="help">Drag mouse = look &nbsp; <b>W A S D</b> = walk &nbsp; <b>Space</b> = brake (braking test)</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const isTouch=matchMedia('(pointer:coarse)').matches;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const close=(a,b,tol=.03)=>Math.abs(a-b)<=Math.max(Math.abs(b)*tol,.02);
+const RHO=1.225,G=9.81;
+
+/* ================= RENDERER / SCENE ================= */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x050b14);scene.fog=new THREE.Fog(0x07121f,20,70);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,120);camera.rotation.order='YXZ';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+scene.add(new THREE.HemisphereLight(0x9fd4ff,0x0b1a2a,1.0));
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,10,6);scene.add(dl);
+const pl=new THREE.PointLight(0x39b6ff,40,26,2);pl.position.set(0,6,0);scene.add(pl);
+const pl2=new THREE.PointLight(0xffffff,25,22,2);pl2.position.set(0,5,-8);scene.add(pl2);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.3},o));
+const E=(c,i=1.5)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.4});
+const put=(m,x,y,z)=>{m.position.set(x,y,z);scene.add(m);return m};
+const box=(w,h,d,mat,x,y,z)=>put(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat),x,y,z);
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return{c,x,t}}
+
+/* ================= HALL ================= */
+put(new THREE.Mesh(new THREE.PlaneGeometry(18,40),M(0x0a1420,{roughness:.25,metalness:.7})),0,0,0).rotation.x=-Math.PI/2;
+for(const sx of [-1,1]){
+  box(.3,9,40,M(0x0d1b2c),sx*9.15,4.5,0);
+  for(let z=-18;z<=18;z+=6)box(.5,9,.5,M(0x14304b),sx*8.9,4.5,z);
+  for(let z=-15;z<=15;z+=6){const w=put(new THREE.Mesh(new THREE.PlaneGeometry(4,5),new THREE.MeshBasicMaterial({color:0x14405f})),sx*8.99,4.4,z);w.rotation.y=-sx*Math.PI/2}
+  box(.1,.12,40,E(0x39b6ff,1.5),sx*8.85,1.2,0);
+  box(.1,.08,40,E(0x39b6ff,1.2),sx*8.85,7.4,0);
+}
+box(18,9,.3,M(0x0d1b2c),0,4.5,-20.15);box(18,9,.3,M(0x0d1b2c),0,4.5,20.15);
+box(18.6,.3,40.6,M(0x08121e),0,9.1,0);
+for(let z=-18;z<=18;z+=6)box(18,.4,.5,M(0x12263a),0,8.7,z);
+for(const x of [-6,-2,2,6])box(.25,.08,36,E(0xffffff,2),x,8.45,0);
+// green guide lines on the floor
+for(const sx of [-1,1]){box(.08,.02,40,E(0x39ff7a,2),sx*2.9,.015,0);const d=box(.08,.02,9,E(0x39ff7a,2),sx*5.2,.015,13);d.rotation.y=-sx*.45}
+// glowing ring around the test car
+put(new THREE.Mesh(new THREE.RingGeometry(3.4,3.55,64),new THREE.MeshBasicMaterial({color:0x39b6ff,side:THREE.DoubleSide})),0,.02,0).rotation.x=-Math.PI/2;
+
+/* rolling road */
+const lane=canvasTex(128,512,(x,w,h)=>{x.fillStyle='#0b1826';x.fillRect(0,0,w,h);x.fillStyle='#39b6ff';x.fillRect(6,0,5,h);x.fillRect(w-11,0,5,h);
+  x.fillStyle='#e8f6ff';for(let i=0;i<4;i++)x.fillRect(w/2-3,i*128+20,6,64);
+  x.strokeStyle='#123552';x.lineWidth=2;for(let i=0;i<=16;i++){x.beginPath();x.moveTo(0,i*32);x.lineTo(w,i*32);x.stroke()}});
+lane.t.wrapS=lane.t.wrapT=THREE.RepeatWrapping;lane.t.repeat.set(1,60/24);
+put(new THREE.Mesh(new THREE.PlaneGeometry(4.4,60),new THREE.MeshBasicMaterial({map:lane.t,toneMapped:false})),0,.012,0).rotation.x=-Math.PI/2;
+
+/* distance pylons (they scroll past the car) */
+const pylons=[];const labelCache=new Map();
+for(let i=0;i<6;i++){const b=box(.08,1.6,.08,E(0x39d5ff,1.5),-3.2,.8,0);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,toneMapped:false}));sp.scale.set(1.4,.7,1);sp.position.set(-3.2,2,0);scene.add(sp);pylons.push({b,sp,D:null})}
+function labelTex(txt){if(!labelCache.has(txt)){labelCache.set(txt,canvasTex(128,64,(x,w,h)=>{x.fillStyle='rgba(5,25,45,.85)';x.fillRect(0,0,w,h);x.strokeStyle='#39d5ff';x.lineWidth=3;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#bff4ff';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText(txt,w/2,h/2+10)}).t)}return labelCache.get(txt)}
+function updPylons(s){const base=Math.floor(s/10)-1;pylons.forEach((p,i)=>{const D=(base+i)*10,z=-(D-s),vis=D>=0&&z>-19&&z<12;p.b.visible=vis;p.sp.visible=vis;
+  if(vis){p.b.position.z=z;p.sp.position.z=z;if(p.D!==D){p.D=D;p.sp.material.map=labelTex(D+' m');p.sp.material.needsUpdate=true}}})}
+
+/* ================= CAR (solid + hologram) ================= */
+function makeCar(wire){
+  const g=new THREE.Group(),shell=new THREE.Group();g.add(shell);
+  const wm=new THREE.LineBasicMaterial({color:0x39d5ff,transparent:true,opacity:.95});
+  const fm=new THREE.MeshBasicMaterial({color:0x1e9bff,transparent:true,opacity:.08,depthWrite:false});
+  const mat={body:M(0x1f66b3,{metalness:.65,roughness:.28}),glass:M(0x07121d,{metalness:.9,roughness:.08}),tire:M(0x0e1217,{roughness:.85,metalness:.1})};
+  const part=(geo,kind,x,y,z,parent)=>{let m;if(wire){m=new THREE.Mesh(geo,fm);m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),wm))}else m=new THREE.Mesh(geo,mat[kind]);m.position.set(x,y,z);parent.add(m);return m};
+  const bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+  part(bx(1.8,.5,4.4),'body',0,.62,0,shell);
+  part(bx(1.46,.5,2.1),'glass',0,1.12,.35,shell);
+  part(bx(1.5,.06,2.0),'body',0,1.4,.35,shell);
+  part(bx(1.7,.14,1.3),'body',0,.94,-1.5,shell);
+  part(bx(1.7,.14,.9),'body',0,.94,1.75,shell);
+  const wheels=[];
+  for(const sx of [-1,1])for(const sz of [-1.4,1.4]){
+    const w=new THREE.Group();w.position.set(sx*.95,.36,sz);
+    const tire=part(new THREE.CylinderGeometry(.36,.36,.26,wire?16:28),'tire',0,0,0,w);tire.rotation.z=Math.PI/2;
+    if(!wire){const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.28,16),E(0x39b6ff,1.2));hub.rotation.z=Math.PI/2;w.add(hub);w.add(new THREE.Mesh(new THREE.BoxGeometry(.3,.34,.05),E(0xffffff,1.5)))}
+    g.add(w);wheels.push(w)}
+  let tmat=null;
+  if(!wire){
+    tmat=E(0xff2a2a,.8);
+    for(const sx of [-.62,.62]){
+      const hl=new THREE.Mesh(new THREE.BoxGeometry(.38,.1,.06),E(0xffffff,3));hl.position.set(sx,.72,-2.21);g.add(hl);
+      const tl=new THREE.Mesh(new THREE.BoxGeometry(.4,.1,.06),tmat);tl.position.set(sx,.74,2.21);g.add(tl)}
+    const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.9,4.6),new THREE.MeshBasicMaterial({color:0x1e9bff,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));
+    glow.rotation.x=-Math.PI/2;glow.position.y=.05;g.add(glow)}
+  return{g,shell,wheels,tmat}
+}
+const car=makeCar(false);scene.add(car.g);
+const holo=makeCar(true);holo.g.scale.setScalar(1.9);holo.g.position.set(0,5.2,0);scene.add(holo.g);
+// holo beam rings
+for(let i=0;i<3;i++){const r=put(new THREE.Mesh(new THREE.RingGeometry(2.6-i*.3,2.65-i*.3,48),new THREE.MeshBasicMaterial({color:0x39d5ff,transparent:true,opacity:.5,side:THREE.DoubleSide})),0,3.4+i*.2,0);r.rotation.x=-Math.PI/2}
+
+/* barrier for the braking test */
+const stripe=canvasTex(256,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff':'#e53935';x.fillRect(i*32,0,32,h)}});
+const barrier=new THREE.Mesh(new THREE.BoxGeometry(3.6,1.3,.4),new THREE.MeshStandardMaterial({map:stripe.t,emissive:0xff2a2a,emissiveIntensity:.3}));
+barrier.visible=false;scene.add(barrier);
+
+/* ================= HOLOGRAM SCREENS ================= */
+function holoScreen(w,h,x,y,z,ry,draw,cw=512,ch=288){
+  const T=canvasTex(cw,ch,draw);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:T.t,transparent:true,opacity:.96,toneMapped:false,side:THREE.DoubleSide}));
+  m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);
+  const fr=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w,h)),new THREE.LineBasicMaterial({color:0x39d5ff}));fr.position.copy(m.position);fr.rotation.copy(m.rotation);scene.add(fr);
+  return T}
+const deco=(x,W,H)=>{x.fillStyle='rgba(4,20,36,.88)';x.fillRect(0,0,W,H);x.strokeStyle='#39d5ff';x.lineWidth=3;x.strokeRect(2,2,W-4,H-4);
+  x.strokeStyle='rgba(57,213,255,.2)';x.lineWidth=1;for(let i=0;i<W;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let j=0;j<H;j+=32){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
+  x.strokeStyle='#39d5ff';x.lineWidth=3;for(let k=0;k<3;k++){x.beginPath();x.arc(90+k*150,100,50-k*8,0,6.283*(.5+k*.2));x.stroke()}
+  x.fillStyle='#39d5ff';for(let i=0;i<9;i++){const bh=20+((i*53)%120);x.fillRect(40+i*28,H-30-bh,18,bh)}
+  x.fillStyle='#9fe8ff';x.font='18px monospace';for(let i=0;i<5;i++)x.fillText('SYS.'+(100+i*7)+'  OK  '+(60+i*7)+'%',W-240,60+i*26);
+  x.strokeStyle='#39ff7a';x.lineWidth=2;x.beginPath();for(let i=0;i<=W-40;i+=8){const y=H/2+Math.sin(i/22)*30+Math.sin(i/7)*8;i?x.lineTo(20+i,y):x.moveTo(20+i,y)}x.stroke()};
+holoScreen(6,3.4,-8.6,4.2,-8,Math.PI/2,deco);holoScreen(6,3.4,8.6,4.2,-8,-Math.PI/2,deco);
+holoScreen(6,3.4,-8.6,4.2,8,Math.PI/2,deco);holoScreen(6,3.4,8.6,4.2,8,-Math.PI/2,deco);
+const MAIN=holoScreen(8,4.5,0,4.3,-19.6,0,()=>{},1024,576);
+
+/* workstations */
+const monTex=canvasTex(128,80,(x,w,h)=>{x.fillStyle='#08283f';x.fillRect(0,0,w,h);x.fillStyle='#39d5ff';for(let i=0;i<7;i++)x.fillRect(8,8+i*10,30+((i*37)%70),4)}).t;
+for(const sx of [-1,1])for(const z of [8,12,16]){
+  const cx=sx*5.5;
+  box(2.6,.08,1.1,M(0x0c1a2a,{metalness:.6}),cx,.8,z);box(.08,.8,1,M(0x0c1a2a),cx-1.2,.4,z);box(.08,.8,1,M(0x0c1a2a),cx+1.2,.4,z);
+  box(2.62,.03,1.12,E(0x39b6ff,1.2),cx,.77,z);
+  for(const dx of [-.6,.6])put(new THREE.Mesh(new THREE.PlaneGeometry(.9,.55),new THREE.MeshBasicMaterial({map:monTex,toneMapped:false})),cx+dx,1.25,z-.3);
+  box(.5,.08,.5,M(0x1a2a3c),cx,.5,z+1);box(.5,.6,.08,M(0x1a2a3c),cx,.85,z+1.25);
+}
+for(const sx of [-1,1]){box(1.1,.25,.8,M(0x1b2a3b),sx*5,.2,-9);box(1.12,.04,.82,E(0x39ff7a,1.6),sx*5,.34,-9)}
+
+/* ================= WIND PARTICLES (aerodynamics) ================= */
+const ENV=[[-2.2,.45],[-1.5,1.0],[-.7,1.05],[-.3,1.43],[1.35,1.43],[1.5,1.0],[2.2,.9]];
+function envH(z){if(z<=ENV[0][0]||z>=ENV[ENV.length-1][0])return 0;for(let i=1;i<ENV.length;i++)if(z<=ENV[i][0]){const a=ENV[i-1],b=ENV[i];return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0])}return 0}
+const NP=isTouch?350:700;const pp=new Float32Array(NP*3),bxs=new Float32Array(NP),bys=new Float32Array(NP),pzs=new Float32Array(NP),phs=new Float32Array(NP);
+for(let i=0;i<NP;i++){bxs[i]=(Math.random()-.5)*5;bys[i]=.15+Math.random()*2.6;pzs[i]=-8+Math.random()*16;phs[i]=Math.random()*6.28}
+const pgeo=new THREE.BufferGeometry();pgeo.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const pts=new THREE.Points(pgeo,new THREE.PointsMaterial({color:0x7fe9ff,size:.07,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+pts.frustumCulled=false;pts.visible=false;scene.add(pts);
+let carK=1;
+function updParticles(dt,v,cd){
+  const sp=v*.45;
+  for(let i=0;i<NP;i++){
+    let z=pzs[i]+sp*dt;
+    if(z>8){z=-8-Math.random()*2;bxs[i]=(Math.random()-.5)*5;bys[i]=.15+Math.random()*2.6}
+    pzs[i]=z;let x=bxs[i],y=bys[i];
+    if(Math.abs(x)<1.2&&y>=.35){const e=envH(z)*carK+.15;if(y<e)y=e}
+    if(z>1.8&&z<7&&Math.abs(x)<1.4&&y<2.3*carK){const w=cd*(1-(z-1.8)/5.2);y+=Math.sin(tt*9+phs[i])*.22*w;x+=Math.cos(tt*7+phs[i]*1.7)*.2*w}
+    pp[3*i]=x;pp[3*i+1]=y;pp[3*i+2]=z}
+  pgeo.attributes.position.needsUpdate=true}
+
+/* ================= GRAPH HELPERS (main hologram screen) ================= */
+function plotFrame(x,W,H,title,xl,yl,xmax,ymax,xt=5,yt=5){
+  x.clearRect(0,0,W,H);x.fillStyle='rgba(4,16,30,.95)';x.fillRect(0,0,W,H);
+  x.strokeStyle='#39d5ff';x.lineWidth=3;x.strokeRect(3,3,W-6,H-6);
+  x.fillStyle='#7fe9ff';x.font='bold 30px sans-serif';x.textAlign='left';x.fillText(title,34,52);
+  const L=110,R=40,T=90,B=90,pw=W-L-R,ph=H-T-B;
+  x.font='20px sans-serif';x.strokeStyle='rgba(57,213,255,.22)';x.lineWidth=1;x.fillStyle='#9fd4ef';
+  for(let i=0;i<=xt;i++){const px=L+pw*i/xt;x.beginPath();x.moveTo(px,T);x.lineTo(px,T+ph);x.stroke();x.textAlign='center';x.fillText((xmax*i/xt).toFixed(xmax<20?1:0),px,T+ph+26)}
+  for(let j=0;j<=yt;j++){const py=T+ph-ph*j/yt;x.beginPath();x.moveTo(L,py);x.lineTo(L+pw,py);x.stroke();x.textAlign='right';x.fillText((ymax*j/yt).toFixed(ymax<20?1:0),L-8,py+6)}
+  x.strokeStyle='#7fe9ff';x.lineWidth=3;x.beginPath();x.moveTo(L,T);x.lineTo(L,T+ph);x.lineTo(L+pw,T+ph);x.stroke();
+  x.fillStyle='#dff3ff';x.font='22px sans-serif';x.textAlign='center';x.fillText(xl,L+pw/2,H-24);
+  x.save();x.translate(30,T+ph/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();
+  return{X:v=>L+pw*clamp(v/xmax,0,1),Y:v=>T+ph-ph*clamp(v/ymax,0,1),L,T,pw,ph}}
+const liveText=(x,W,t)=>{x.fillStyle='#8ff0b5';x.font='bold 26px monospace';x.textAlign='right';x.fillText(t,W-44,52)};
+
+/* ================= SHARED SIM STATE ================= */
+const S={v:0,vis:0,s:0,t:0,pyl:0};
+let X={};let mode='accel';let tt=0;
+const CARS={Sedan:{cd:.30,A:2.2,k:1},SUV:{cd:.38,A:2.9,k:1.15},Sports:{cd:.27,A:1.9,k:.88},Van:{cd:.42,A:3.4,k:1.3}};
+const body=()=>$('body');
+
+/* ---------- 1) SPEED & ACCELERATION ---------- */
+const ACCEL={
+  build:()=>`<h3>Speed &amp; Acceleration</h3>
+  <p class="goal">Newton's second law. Set the car's mass and engine force, run the 10 s test, then calculate. Ignore friction and air drag.</p>
+  <div class="ctl"><label>Mass <b id="mv"></b></label><input type="range" id="m" min="800" max="2500" step="50" value="1200"></div>
+  <div class="ctl"><label>Engine force <b id="fv"></b></label><input type="range" id="f" min="1000" max="9000" step="100" value="4800"></div>
+  <button id="run">▶ Run 10 s test</button><button class="alt" id="rst">Reset</button>
+  <div class="read" id="rd"></div>
+  <div id="calc" hidden><hr><div class="q"><b>Calculate</b> (use your set mass and force):<br>1) Acceleration a = F / m</div>
+    <input type="number" id="qa" step="0.01"> m/s²
+    <div class="q">2) Predict the distance travelled after <b>15 s</b> from rest (s = ½·a·t²)</div>
+    <input type="number" id="qs" step="0.1"> m<br><button id="chk">Check answers</button><div class="res" id="res"></div></div>`,
+  bind(){const m=$('m'),f=$('f');const upd=()=>{X.m=+m.value;X.F=+f.value;$('mv').textContent=m.value+' kg';$('fv').textContent=f.value+' N'};m.oninput=upd;f.oninput=upd;upd();
+    $('run').onclick=()=>{if(X.running||X.done)return;X.running=true;S.t=0;S.s=0;S.v=0;X.data=[[0,0]];X.last=0;m.disabled=f.disabled=true;$('run').disabled=true};
+    $('rst').onclick=()=>ACCEL.reset();
+    $('chk').onclick=()=>{const a=+$('qa').value,s=+$('qs').value,ea=X.F/X.m,es=.5*ea*225,oa=close(a,ea,.02),os=close(s,es,.03);
+      $('res').innerHTML=(oa?'✅ a is correct: '+ea.toFixed(2)+' m/s²':'❌ a is not right. Use a = F / m.')+'<br>'+(os?'✅ Distance is correct: '+es.toFixed(1)+' m':'❌ Distance is not right. Use s = ½·a·t² with t = 15 s.')}},
+  reset(){S.v=S.vis=S.s=S.t=S.pyl=0;X={m:+$('m').value,F:+$('f').value,running:false,done:false,data:[[0,0]],last:0};
+    $('m').disabled=$('f').disabled=false;$('run').disabled=false;$('calc').hidden=true;$('res').textContent='';$('qa').value='';$('qs').value=''},
+  update(dt){
+    const a=X.F/X.m;
+    if(X.running){S.t=Math.min(10,S.t+dt);S.v=a*S.t;S.s=.5*a*S.t*S.t;S.vis=S.v;
+      if(S.t-X.last>=.1){X.last=S.t;X.data.push([S.t,S.v])}
+      if(S.t>=10){X.data.push([10,S.v]);X.running=false;X.done=true;$('calc').hidden=false}}
+    else if(X.done)S.vis=Math.max(0,S.vis-12*dt);
+    car.tmat.emissiveIntensity=X.done&&S.vis>0?4:.8},
+  readout(){$('rd').innerHTML='time    t = '+S.t.toFixed(2)+' s<br>speed   v = '+S.v.toFixed(1)+' m/s<br>        = '+(S.v*3.6).toFixed(0)+' km/h<br>distance s = '+S.s.toFixed(1)+' m'},
+  graph(x,W,H){const a=X.F/X.m,ymax=Math.max(10,Math.ceil(a*10/10)*10),g=plotFrame(x,W,H,'Speed vs time','Time t (s)','Speed v (m/s)',10,ymax,5,5);
+    x.strokeStyle='#ff5a5a';x.lineWidth=4;x.beginPath();X.data.forEach((p,i)=>i?x.lineTo(g.X(p[0]),g.Y(p[1])):x.moveTo(g.X(p[0]),g.Y(p[1])));x.stroke();
+    liveText(x,W,'v = '+S.v.toFixed(1)+' m/s  ('+(S.v*3.6).toFixed(0)+' km/h)')}
+};
+
+/* ---------- 2) AERODYNAMICS ---------- */
+const AERO={
+  build:()=>`<h3>Aerodynamic Drag</h3>
+  <p class="goal">Wind-tunnel test on a rolling road. Choose a car, change the wind speed and record the drag force. How does F change when v doubles?</p>
+  <div id="cars">${Object.keys(CARS).map(n=>`<button class="car alt" data-c="${n}">${n}</button>`).join('')}</div>
+  <div class="ctl"><label>Wind speed <b id="vv"></b></label><input type="range" id="v" min="0" max="40" step="1" value="20"></div>
+  <div class="read" id="rd"></div>
+  <button id="rec">● Record data point</button><button class="alt" id="clr">Clear</button>
+  <table id="tb"></table>
+  <hr><div class="q" id="qtxt"></div><input type="number" id="qa" step="1"> N<br><button id="chk">Check answer</button><div class="res" id="res"></div>`,
+  bind(){const v=$('v');v.oninput=()=>{X.v=+v.value;$('vv').textContent=X.v+' m/s ('+(X.v*3.6).toFixed(0)+' km/h)'};
+    document.querySelectorAll('.car').forEach(b=>b.onclick=()=>{X.car=b.dataset.c;X.rec=[];AERO.sync()});
+    $('rec').onclick=()=>{if(X.v<=0||X.rec.length>=12)return;const c=CARS[X.car];X.rec.push({v:X.v,F:.5*RHO*c.cd*c.A*X.v*X.v});AERO.sync()};
+    $('clr').onclick=()=>{X.rec=[];AERO.sync()};
+    $('chk').onclick=()=>{const c=CARS[X.car],e=.5*RHO*c.cd*c.A*X.qv*X.qv,a=+$('qa').value;
+      $('res').innerHTML=close(a,e,.03)?'✅ Correct: F = ½·ρ·Cd·A·v² = '+e.toFixed(0)+' N<br>Doubling the speed makes drag 4× bigger.':'❌ Not quite. F = ½ × ρ × Cd × A × v²  (ρ = 1.225 kg/m³). Try again.'}},
+  sync(){document.querySelectorAll('.car').forEach(b=>b.classList.toggle('on',b.dataset.c===X.car));carK=CARS[X.car].k;car.shell.scale.y=carK;
+    $('tb').innerHTML='<tr><th>v (m/s)</th><th>F (N)</th></tr>'+X.rec.map(r=>`<tr><td>${r.v}</td><td>${r.F.toFixed(0)}</td></tr>`).join('');
+    const c=CARS[X.car];$('qtxt').innerHTML='<b>Calculate</b> for the selected car (Cd = '+c.cd+', A = '+c.A+' m²):<br>drag force at <b>v = '+X.qv+' m/s</b>'},
+  reset(){S.v=S.vis=S.s=S.t=S.pyl=0;X={car:'Sedan',v:20,rec:[],qv:[25,30,35,40][Math.floor(Math.random()*4)]};$('v').value=20;$('v').oninput();$('res').textContent='';$('qa').value='';AERO.sync()},
+  update(dt){S.vis+=(X.v-S.vis)*Math.min(1,dt*4);S.v=S.vis;car.tmat.emissiveIntensity=.8},
+  readout(){const c=CARS[X.car],F=.5*RHO*c.cd*c.A*X.v*X.v;$('rd').innerHTML='Cd = '+c.cd+'   A = '+c.A+' m²<br>ρ = '+RHO+' kg/m³<br>Drag F = '+F.toFixed(0)+' N<br>Power P = F·v = '+(F*X.v/1000).toFixed(1)+' kW'},
+  graph(x,W,H){const c=CARS[X.car],Fmax=Math.max(500,Math.ceil(.5*RHO*c.cd*c.A*1600/500)*500),g=plotFrame(x,W,H,'Drag force vs wind speed','Wind speed v (m/s)','Drag force F (N)',40,Fmax,8,5);
+    x.strokeStyle='#7fe9ff';x.lineWidth=2;x.setLineDash([10,8]);x.beginPath();for(let v=0;v<=40;v++){const F=.5*RHO*c.cd*c.A*v*v;v?x.lineTo(g.X(v),g.Y(F)):x.moveTo(g.X(v),g.Y(F))}x.stroke();x.setLineDash([]);
+    x.fillStyle='#ff5a5a';X.rec.forEach(r=>{x.beginPath();x.arc(g.X(r.v),g.Y(r.F),8,0,7);x.fill()});
+    const F=.5*RHO*c.cd*c.A*S.v*S.v;x.fillStyle='#39ff7a';x.beginPath();x.arc(g.X(S.v),g.Y(F),10,0,7);x.fill();
+    liveText(x,W,'F = '+F.toFixed(0)+' N   @ '+S.v.toFixed(1)+' m/s')}
+};
+
+/* ---------- 3) COLLISION-FREE BRAKING ---------- */
+const MU={Dry:.8,Wet:.5,Snow:.25,Ice:.1};
+const BRAKE={
+  build:()=>`<h3>Collision-free Braking</h3>
+  <p class="goal">An obstacle is ahead. Press <b>BRAKE</b> at the right moment. Total stopping distance = reaction distance + braking distance.</p>
+  <div class="ctl"><label>Initial speed <b id="v0v"></b></label><input type="range" id="v0" min="10" max="40" step="1" value="25"></div>
+  <div class="ctl"><label>Driver reaction time <b id="trv"></b></label><input type="range" id="tr" min="0" max="2" step="0.1" value="1"></div>
+  <div class="ctl"><label>Obstacle distance <b id="dv"></b></label><input type="range" id="d" min="30" max="160" step="5" value="80"></div>
+  <div id="roads">${Object.keys(MU).map(n=>`<button class="road alt" data-r="${n}">${n}</button>`).join('')}</div>
+  <button id="start">▶ Start test</button><button id="brk">🛑 Brake</button><button class="alt" id="rst">Reset</button>
+  <div class="read" id="rd"></div><div class="res" id="out"></div>
+  <hr><div class="q"><b>Calculate</b> the total stopping distance for these settings:<br>d = v·t<sub>r</sub> + v² / (2·μ·g), g = 9.81 m/s²</div>
+  <input type="number" id="qa" step="0.1"> m<br><button id="chk">Check answer</button><div class="res" id="res"></div>`,
+  bind(){const bind=(id,lab,fmt)=>{const el=$(id);el.oninput=()=>{X[id]=+el.value;$(lab).textContent=fmt(+el.value)}};
+    bind('v0','v0v',v=>v+' m/s ('+(v*3.6).toFixed(0)+' km/h)');bind('tr','trv',v=>v.toFixed(1)+' s');bind('d','dv',v=>v+' m');
+    document.querySelectorAll('.road').forEach(b=>b.onclick=()=>{if(X.state!=='idle')return;X.road=b.dataset.r;BRAKE.sync()});
+    $('start').onclick=()=>BRAKE.start();$('brk').onclick=()=>BRAKE.brake();$('rst').onclick=()=>BRAKE.reset();
+    $('chk').onclick=()=>{const mu=MU[X.road],e=X.v0*X.tr+X.v0*X.v0/(2*mu*G),a=+$('qa').value;
+      $('res').innerHTML=close(a,e,.03)?'✅ Correct: d = '+X.v0*X.tr+' (reaction) + '+(X.v0*X.v0/(2*mu*G)).toFixed(1)+' (braking) = <b>'+e.toFixed(1)+' m</b>'+(e<X.d?'<br>This is shorter than '+X.d+' m, so a collision is avoidable.':'<br>This is longer than '+X.d+' m, so a collision is unavoidable at this speed.'):'❌ Not quite. Reaction distance = v·t<sub>r</sub>, braking distance = v²/(2μg).'}},
+  sync(){document.querySelectorAll('.road').forEach(b=>b.classList.toggle('on',b.dataset.r===X.road));
+    const run=X.state!=='idle';['v0','tr','d'].forEach(i=>$(i).disabled=run);$('start').disabled=run;$('brk').disabled=X.state!=='cruise'},
+  start(){if(X.state!=='idle')return;X.state='cruise';S.v=X.v0;S.vis=X.v0;S.s=0;X.gap=X.D=X.d;X.trace=[[0,X.v0]];X.last=0;X.out='';$('out').textContent='';BRAKE.sync()},
+  brake(){if(X.state!=='cruise')return;X.state='react';X.rt=X.tr;if(X.tr<=0)X.state='brake';BRAKE.sync()},
+  reset(){S.v=S.vis=S.s=S.t=S.pyl=0;X={v0:+$('v0').value,tr:+$('tr').value,d:+$('d').value,D:+$('d').value,road:X.road&&MU[X.road]?X.road:'Dry',state:'idle',gap:0,rt:0,trace:[],last:0,shake:0,imp:0};
+    $('v0').oninput();$('tr').oninput();$('d').oninput();$('out').textContent='';$('res').textContent='';$('qa').value='';BRAKE.sync()},
+  update(dt){
+    if(X.state==='cruise'||X.state==='react'||X.state==='brake'){
+      const mu=MU[X.road],n=Math.max(1,Math.ceil(dt/.01)),h=dt/n;
+      for(let i=0;i<n;i++){
+        if(X.state==='react'){X.rt-=h;if(X.rt<=0)X.state='brake'}
+        if(X.state==='brake')S.v=Math.max(0,S.v-mu*G*h);
+        const d=S.v*h;S.s+=d;X.gap-=d;
+        if(X.gap<=0){X.imp=S.v;X.state='crash';X.gap=0;S.v=0;X.shake=.6;break}
+        if(S.v<=0&&X.state==='brake'){X.state='stopped';break}
+      }
+      if(S.s-X.last>=.5||X.state==='stopped'||X.state==='crash'){X.last=S.s;X.trace.push([S.s,S.v])}
+      if(X.state==='stopped'){X.out='✅ Stopped safely, '+X.gap.toFixed(1)+' m before the obstacle.';$('out').innerHTML=X.out;BRAKE.sync();$('start').disabled=true}
+      if(X.state==='crash'){X.out='💥 Collision at '+(X.imp*3.6).toFixed(0)+' km/h.';$('out').innerHTML=X.out;BRAKE.sync();$('start').disabled=true}
+    }
+    S.vis=S.v;car.tmat.emissiveIntensity=X.state==='brake'?4:.8;
+    // barrier forms out of a hologram as it comes into view
+    const z=-2.2-X.gap-.3,show=X.state!=='idle'&&z>-19.4;barrier.visible=show;
+    if(show){barrier.position.set(0,.65*clamp((z+19.4)/3,.05,1),z);barrier.scale.y=clamp((z+19.4)/3,.05,1);barrier.material.emissiveIntensity=X.state==='crash'?2+Math.sin(tt*30):.3}
+    if(X.shake>0)X.shake-=dt},
+  readout(){const st={idle:'Ready',cruise:'Cruising – press BRAKE!',react:'Driver reacting…',brake:'Braking',stopped:'Stopped',crash:'COLLISION'}[X.state];
+    $('rd').innerHTML='state   : '+st+'<br>speed   : '+S.v.toFixed(1)+' m/s ('+(S.v*3.6).toFixed(0)+' km/h)<br>gap     : '+(X.state==='idle'?X.d:X.gap).toFixed(1)+' m<br>μ road  : '+MU[X.road]+' ('+X.road+')'},
+  graph(x,W,H){const xmax=Math.max(20,Math.ceil(X.d*1.15/10)*10),ymax=Math.max(10,Math.ceil(X.v0/10)*10),g=plotFrame(x,W,H,'Speed vs distance travelled','Distance travelled s (m)','Speed v (m/s)',xmax,ymax,5,5);
+    x.strokeStyle='#ff5a5a';x.lineWidth=4;x.setLineDash([12,8]);x.beginPath();x.moveTo(g.X(X.d),g.T);x.lineTo(g.X(X.d),g.T+g.ph);x.stroke();x.setLineDash([]);
+    x.fillStyle='#ff8a8a';x.font='22px sans-serif';x.textAlign='right';x.fillText('Obstacle '+X.d+' m',g.X(X.d)-8,g.T+26);
+    x.strokeStyle='#39ff7a';x.lineWidth=4;x.beginPath();X.trace.forEach((p,i)=>i?x.lineTo(g.X(p[0]),g.Y(p[1])):x.moveTo(g.X(p[0]),g.Y(p[1])));x.stroke();
+    liveText(x,W,X.state==='idle'?'READY':X.state==='crash'?'COLLISION':X.state==='stopped'?'STOPPED':'v = '+S.v.toFixed(1)+' m/s   gap = '+X.gap.toFixed(0)+' m')}
+};
+const MODES={accel:ACCEL,aero:AERO,brake:BRAKE};
+
+function setMode(m){
+  mode=m;history.replaceState(null,'','?exp='+m);
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  body().innerHTML=MODES[m].build();MODES[m].bind();
+  car.shell.scale.y=1;carK=1;barrier.visible=false;pts.visible=(m==='aero');
+  $('brakeBtn').style.display=(m==='brake')?'block':'none';
+  MODES[m].reset();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+/* ================= CAMERA + CONTROLS ================= */
+const pos=new THREE.Vector3(4.5,1.7,6.5);let yaw=0,pitch=0;
+function setView(px,py,pz,tx,ty,tz){pos.set(px,py,pz);const dx=tx-px,dy=ty-py,dz=tz-pz;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(dy,Math.hypot(dx,dz))}
+const VIEWS={rear:[4.5,1.7,6.5,0,1,0],side:[7,1.5,0,0,1,0],front:[0,1.4,-9,0,1,0],screen:[0,2.2,8,0,4,-19]};
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>setView(...VIEWS[b.dataset.v]));
+$('ptoggle').onclick=()=>$('panel').classList.toggle('hide');
+const keys={};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;keys[e.code]=true;if(e.code==='Space'&&mode==='brake'){e.preventDefault();BRAKE.brake()}});
+addEventListener('keyup',e=>keys[e.code]=false);
+const cv=renderer.domElement;let drag=false;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag=true;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!drag)return;yaw-=e.movementX*.004;pitch=clamp(pitch-e.movementY*.004,-1.3,1.3)});
+cv.addEventListener('pointerup',()=>drag=false);
+$('brakeBtn').addEventListener('pointerdown',e=>{e.preventDefault();BRAKE.brake()});
+const joy={x:0,y:0};
+if(isTouch){
+  const jel=$('joy'),knob=$('knob');let jid=null,jc=null;
+  const jmove=t=>{const dx=t.clientX-jc.x,dy=t.clientY-jc.y,m=Math.min(1,Math.hypot(dx,dy)/45),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*m;joy.y=Math.sin(a)*m;knob.style.transform=`translate(${joy.x*45}px,${joy.y*45}px)`};
+  jel.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];jid=t.identifier;const r=jel.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};jmove(t)},{passive:false});
+  jel.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===jid)jmove(t)},{passive:false});
+  const jend=e=>{for(const t of e.changedTouches)if(t.identifier===jid){jid=null;joy.x=0;joy.y=0;knob.style.transform='translate(0,0)'}};
+  jel.addEventListener('touchend',jend);jel.addEventListener('touchcancel',jend);
+  let lid=null,lx=0,ly=0;
+  cv.addEventListener('touchstart',e=>{e.preventDefault();if(lid!==null)return;const t=e.changedTouches[0];lid=t.identifier;lx=t.clientX;ly=t.clientY},{passive:false});
+  cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===lid){yaw-=(t.clientX-lx)*.005;pitch=clamp(pitch-(t.clientY-ly)*.005,-1.3,1.3);lx=t.clientX;ly=t.clientY}},{passive:false});
+  const lend=e=>{for(const t of e.changedTouches)if(t.identifier===lid)lid=null};
+  cv.addEventListener('touchend',lend);cv.addEventListener('touchcancel',lend);
+}
+
+/* ================= MAIN LOOP ================= */
+const clock=new THREE.Clock();let lastG=0,wheelAng=0;
+function loop(){
+  const dt=Math.min(.05,clock.getDelta());tt+=dt;
+  // walking
+  if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
+  const f=clamp((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,-1,1),sd=clamp((keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,-1,1),sp=3.2*dt;
+  pos.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*sd)*sp;pos.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*sd)*sp;
+  pos.x=clamp(pos.x,-8,8);pos.z=clamp(pos.z,-19,19);
+  if(Math.abs(pos.x)<1.7&&Math.abs(pos.z)<3.2){const ox=1.7-Math.abs(pos.x),oz=3.2-Math.abs(pos.z);if(ox<oz)pos.x=(pos.x<0?-1:1)*1.7;else pos.z=(pos.z<0?-1:1)*3.2}
+  camera.position.copy(pos);camera.rotation.set(pitch,yaw,0);
+  if(mode==='brake'&&X.shake>0){camera.position.x+=(Math.random()-.5)*.12*X.shake;camera.position.y+=(Math.random()-.5)*.12*X.shake}
+  // simulation
+  MODES[mode].update(dt);
+  const ds=S.vis*dt;S.pyl+=ds;lane.t.offset.y=(lane.t.offset.y+ds/24)%1;updPylons(S.pyl);
+  wheelAng+=S.vis/.36*dt;car.wheels.forEach(w=>w.rotation.x=-wheelAng);
+  holo.g.rotation.y+=dt*.35;holo.g.position.y=5.2+Math.sin(tt*.8)*.15;
+  if(mode==='aero')updParticles(dt,S.vis,CARS[X.car].cd);
+  if(tt-lastG>.08){lastG=tt;MODES[mode].readout();MODES[mode].graph(MAIN.x,1024,576);MAIN.t.needsUpdate=true}
+  renderer.render(scene,camera);requestAnimationFrame(loop)}
+
+const q=new URLSearchParams(location.search).get('exp');
+setMode(MODES[q]?q:'accel');
+setView(...VIEWS.rear);
+loop();
+</script>
+</body>
+</html>
