@@ -19,6 +19,9 @@ nav{background:#fff;height:78px;display:flex;align-items:center;justify-content:
 .dd-list{display:none;position:absolute;top:70px;left:-20px;width:290px;background:#fff;box-shadow:0 6px 20px #0003;padding:6px 0}
 .dd:hover .dd-list{display:block}
 .dd-list a{display:block;padding:11px 18px;font-size:12px;font-weight:600;color:#444}
+.dd-list a.sj{font-size:13px;font-weight:800;color:#17325c;text-transform:uppercase;background:#f3f7fb;border-top:1px solid #e3e9ef}
+.dd-list a.lb{padding-left:34px;font-weight:500}
+.dd-list{max-height:75vh;overflow-y:auto}
 .dd-list a:hover{background:#eef6fd;color:var(--blue)}
 .btn{border-radius:30px;padding:10px 24px;font-weight:700;font-size:14px;text-decoration:none;color:#fff!important}
 .btn.l{background:var(--blue)}.btn.t{background:var(--navy)}
@@ -89,20 +92,28 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}td,th{bo
  img: "images/titration.jpg" dile oi pic card-e dekhabe (apnar nijer lab screenshot/photo).
  sim: SIMS-er key. sim:null hole "COMING SOON" dekhabe. */
 const LABS=[
- {id:"biology",name:"Biology Laboratory",experiments:[]},
+ {id:"biology",name:"Biology Laboratory",experiments:[
+  {id:"genetics",name:"Mendel's Pea Genetics (Punnett Square)",emoji:"🧬",color:"linear-gradient(135deg,#e3f5d6,#a9d98a)",img:"",sim:"genetics"},
+  {id:"photosynth",name:"Rate of Photosynthesis",emoji:"🌿",color:"linear-gradient(135deg,#d9f2d0,#7fcf86)",img:"",sim:"photosynth"},
+  {id:"enzyme",name:"Enzyme Activity: Temperature and pH",emoji:"🧫",color:"linear-gradient(135deg,#ece3f7,#b79ae0)",img:"",sim:"enzyme"}
+ ]},
  {id:"chemistry",name:"Chemistry Laboratory",experiments:[
   {id:"titration",name:"Acid Base Titration Experiment",emoji:"🧪",color:"linear-gradient(135deg,#dfe9f3,#b9d4ee)",img:"",sim:"titration",href:"lab3d.html"},
   {id:"boiling",name:"Boiling Point Elevation",emoji:"♨️",color:"linear-gradient(135deg,#e6edf2,#c3d6e6)",img:"",sim:"boiling"},
-  {id:"acidbase",name:"Acid or Base",emoji:"⚗️",color:"",img:"",sim:null},
-  {id:"beverages",name:"Acid Base Titration with Indicators: The Acidity of Beverages",emoji:"🥤",color:"",img:"",sim:null}
+  {id:"acidbase",name:"Acid or Base",emoji:"⚗️",color:"linear-gradient(135deg,#fde7e7,#c9e6ff)",img:"",sim:"acidbase"},
+  {id:"beverages",name:"Acid Base Titration with Indicators: The Acidity of Beverages",emoji:"🥤",color:"linear-gradient(135deg,#fff0d6,#ffc48a)",img:"",sim:"beverages"}
  ]},
  {id:"electromagnetism",name:"Electromagnetism Laboratory",experiments:[
-  {id:"ohm",name:"Ohm's Law",emoji:"⚡",color:"linear-gradient(135deg,#f6ecd0,#ecd79a)",img:"",sim:"ohm"}
+  {id:"ohm",name:"Ohm's Law",emoji:"⚡",color:"linear-gradient(135deg,#f6ecd0,#ecd79a)",img:"",sim:"ohm"},
+  {id:"seriesparallel",name:"Series and Parallel Circuits",emoji:"🔌",color:"linear-gradient(135deg,#fbefc8,#f0c870)",img:"",sim:"seriesparallel"},
+  {id:"faraday",name:"Faraday's Law of Induction",emoji:"🧲",color:"linear-gradient(135deg,#fde0e0,#9bb8f0)",img:"",sim:"faraday"}
  ]},
  {id:"mechanics",name:"Mechanics Laboratory",experiments:[
   {id:"pendulum",name:"Simple Pendulum",emoji:"🕰️",color:"linear-gradient(135deg,#d7efe6,#a8d6c5)",img:"",sim:"pendulum"},
-  {id:"angular",name:"Angular Momentum",emoji:"🌀",color:"",img:"",sim:null},
-  {id:"ballistic",name:"Ballistic Pendulum",emoji:"🎯",color:"",img:"",sim:null}
+  {id:"angular",name:"Angular Momentum",emoji:"🌀",color:"linear-gradient(135deg,#e0e8f8,#9ab4ea)",img:"",sim:"angular"},
+  {id:"ballistic",name:"Ballistic Pendulum",emoji:"🎯",color:"linear-gradient(135deg,#f6e1d2,#e0a47a)",img:"",sim:"ballistic"},
+  {id:"projectile",name:"Projectile Motion",emoji:"🚀",color:"linear-gradient(135deg,#dff0fb,#8fc4ee)",img:"",sim:"projectile"},
+  {id:"hooke",name:"Hooke's Law and Spring Oscillation",emoji:"🪀",color:"linear-gradient(135deg,#e6f3e0,#a5d58f)",img:"",sim:"hooke"}
  ]},
  {id:"vehicle",name:"Vehicle Physics Laboratory",experiments:[
   {id:"factory",name:"How a Vehicle Is Made: Assembly Line",emoji:"🏭",color:"linear-gradient(135deg,#0b2a4a,#2fd1a5)",img:"",href:"vehicle-factory.html"},
@@ -111,11 +122,32 @@ const LABS=[
   {id:"aero",name:"Aerodynamic Drag: Wind Tunnel Test",emoji:"💨",color:"linear-gradient(135deg,#083047,#39d5ff)",img:"",href:"vehicle-lab.html?exp=aero"},
   {id:"brake",name:"Collision-free Braking Distance",emoji:"🛑",color:"linear-gradient(135deg,#3a1030,#e53935)",img:"",href:"vehicle-lab.html?exp=brake"}
  ]},
- {id:"modern",name:"Modern Physics Laboratory",experiments:[]},
- {id:"optics",name:"Optics and Waves Laboratory",experiments:[]},
- {id:"thermo",name:"Thermodynamics Laboratory",experiments:[]},
- {id:"molbio",name:"Molecular Biology Laboratory",experiments:[]}
+ {id:"modern",name:"Modern Physics Laboratory",experiments:[
+  {id:"photoelectric",name:"Photoelectric Effect",emoji:"💡",color:"linear-gradient(135deg,#e8e3fb,#a99af0)",img:"",sim:"photoelectric"},
+  {id:"decay",name:"Radioactive Decay and Half-life",emoji:"☢️",color:"linear-gradient(135deg,#fdf2c4,#f0c040)",img:"",sim:"decay"}
+ ]},
+ {id:"optics",name:"Optics and Waves Laboratory",experiments:[
+  {id:"lens",name:"Thin Lens Ray Diagram",emoji:"🔍",color:"linear-gradient(135deg,#ddf0fb,#8fd0f0)",img:"",sim:"lens"},
+  {id:"snell",name:"Refraction: Snell's Law",emoji:"🌈",color:"linear-gradient(135deg,#e0f3ff,#b9a8ff)",img:"",sim:"snell"},
+  {id:"doubleslit",name:"Young's Double-Slit Experiment",emoji:"〰️",color:"linear-gradient(135deg,#e4e8f8,#8a9cf0)",img:"",sim:"doubleslit"}
+ ]},
+ {id:"thermo",name:"Thermodynamics Laboratory",experiments:[
+  {id:"cooling",name:"Newton's Law of Cooling",emoji:"☕",color:"linear-gradient(135deg,#fde8d6,#f0a070)",img:"",sim:"cooling"},
+  {id:"gaslaw",name:"Ideal Gas Law (PV = nRT)",emoji:"🎈",color:"linear-gradient(135deg,#fbe0ea,#f09ab8)",img:"",sim:"gaslaw"}
+ ]},
+ {id:"molbio",name:"Molecular Biology Laboratory",experiments:[
+  {id:"dna",name:"DNA Base Pairing and Transcription",emoji:"🧬",color:"linear-gradient(135deg,#e0f0f8,#8fc8e8)",img:"",sim:"dna"},
+  {id:"pcr",name:"PCR: Polymerase Chain Reaction",emoji:"🌡️",color:"linear-gradient(135deg,#f2e0f5,#cf95e0)",img:"",sim:"pcr"}
+ ]}
 ];
+/* Subject tree: Subject > Laboratory > Experiment */
+const SUBJECTS=[
+ {id:"physics",name:"Physics",labs:["mechanics","electromagnetism","optics","thermo","modern"]},
+ {id:"chemistry",name:"Chemistry",labs:["chemistry"]},
+ {id:"biology",name:"Biology",labs:["biology","molbio"]},
+ {id:"engineering",name:"Engineering and Automotive",labs:["vehicle"]}
+];
+const subjOf=labId=>SUBJECTS.find(x=>x.labs.includes(labId));
 
 /* ===================== HELPERS ===================== */
 const SIMS={};
@@ -160,7 +192,7 @@ SIMS.titration={start(stage,side){
   const $=id=>side.querySelector('#'+id);
   function init(){st={filled:false,flask:false,ind:false,used:0,flow:false,flash:0,swirl:0,done:false};S.set(0);$('calc').style.display='none';$('res').textContent='';$('ans').value=''}
   function pH(){const na=C*25,nb=st.used*.1,tot=25+st.used;if(Math.abs(na-nb)<1e-9)return 7;return nb<na?-Math.log10((na-nb)/tot):14+Math.log10((nb-na)/tot)}
-  function add(v){if(!st.filled||!st.flask||!st.ind){toast(side,'Pehle burette, acid ar indicator ready korun.');return}
+  function add(v){if(!st.filled||!st.flask||!st.ind){toast(side,'First prepare the burette, the acid and the indicator.');return}
     if(st.used>=50)return;const before=pH();st.used=Math.min(50,st.used+v);
     if(before<8.2){const prox=Math.max(0,Math.min(1,1-(C*25-st.used*.1)/.6));st.flash=Math.max(st.flash,.12+.55*prox)}
     if(S.cur<4)S.set(3);if(pH()>=8.2&&st.swirl>0)S.set(4)}
@@ -170,14 +202,14 @@ SIMS.titration={start(stage,side){
     else if(inR(p,R.hcl)&&!st.filled)toast(side,'Age NaOH diye burette bhorun.');
     else if(inR(p,R.ind)&&st.flask&&!st.ind){st.ind=true;S.set(3)}
     else if(inR(p,R.ind)&&!st.flask)toast(side,'Age flask-e acid dhalun.');
-    else if(inR(p,R.cock)){if(st.filled&&st.flask&&st.ind)st.flow=true;else toast(side,'Stopcock kholar age step 1-3 sesh korun.')}};
+    else if(inR(p,R.cock)){if(st.filled&&st.flask&&st.ind)st.flow=true;else toast(side,'Finish steps 1–3 before opening the stopcock.')}};
   const stop=()=>st.flow=false;cv.onpointerup=stop;cv.onpointerleave=stop;
   $('fine').onclick=()=>add(.05);
   $('swirl').onclick=()=>{if(st.flask){st.swirl=1.4;st.flash=0}};
   $('reset').onclick=init;
   $('chk').onclick=()=>{const a=parseFloat($('ans').value);if(isNaN(a))return;
     const exp=.1*st.used/25,ep=250*C,good=Math.abs(st.used-ep)<=.4;
-    $('res').innerHTML=(Math.abs(a-exp)<=.0015?'✅ Calculation sothik: '+exp.toFixed(4)+' M.<br>':'❌ Abar try korun: M<sub>acid</sub> = (0.1 × V<sub>NaOH</sub>) / 25.<br>')+(Math.abs(a-exp)<=.0015?(good?'Apnar endpoint khub nikhut chilo! Asol concentration: '+C.toFixed(3)+' M.':'Endpoint ektu '+(st.used>ep?'beshi':'kom')+' hoyeche. Asol concentration: '+C.toFixed(3)+' M. Reset diye abar try korun.'):'')};
+    $('res').innerHTML=(Math.abs(a-exp)<=.0015?'✅ Calculation correct: '+exp.toFixed(4)+' M.<br>':'❌ Try again: M<sub>acid</sub> = (0.1 × V<sub>NaOH</sub>) / 25.<br>')+(Math.abs(a-exp)<=.0015?(good?'Your endpoint was very accurate! Actual concentration: '+C.toFixed(3)+' M.':'Your endpoint was slightly '+(st.used>ep?'too high':'too low')+'. Actual concentration: '+C.toFixed(3)+' M. Press Reset and try again.'):'')};
   function draw(){
     room(ctx,'Acid–Base Titration');
     ctx.fillStyle='#9aa5b1';ctx.fillRect(340,40,8,365);rr(ctx,300,402,110,10,3);ctx.fill();ctx.fillRect(340,60,100,6);ctx.fillRect(340,120,100,6);
@@ -236,17 +268,17 @@ SIMS.boiling={start(stage,side){
   cv.onpointerdown=e=>{const p=pt(cv,e);
     if(inR(p,R.tap)&&!st.water){st.water=true;S.set(1)}
     else if(inR(p,R.th)&&st.water&&!st.th){st.th=true;S.set(2)}
-    else if(inR(p,R.th)&&!st.water)toast(side,'Age beaker-e pani bhorun.');
-    else if(inR(p,R.knob)){if(st.water&&st.th){st.heat=!st.heat;st.fast=false}else toast(side,'Pani ar thermometer ready korun.')}
+    else if(inR(p,R.th)&&!st.water)toast(side,'First fill the beaker with water.');
+    else if(inR(p,R.knob)){if(st.water&&st.th){st.heat=!st.heat;st.fast=false}else toast(side,'Add water and the thermometer first.')}
     else if(inR(p,R.salt)){
-      if(S.cur!=3){toast(side,st.rec.length<1?'Age pure water-er boiling point record korun.':st.salt?'Salt already dissolved.':'');return}
-      if(st.heat||st.T>45){toast(side,'Heater bondho kore "Cool down" press korun, tarpor salt din.');return}
-      st.salt=+$('g').value;S.set(4);toast(side,st.salt+' g NaCl dissolve hoyeche. Ekhon abar heat korun.')}};
+      if(S.cur!=3){toast(side,st.rec.length<1?'Record the boiling point of pure water first.':st.salt?'Salt already dissolved.':'');return}
+      if(st.heat||st.T>45){toast(side,'Turn the heater off and press "Cool down", then add salt.');return}
+      st.salt=+$('g').value;S.set(4);toast(side,st.salt+' g NaCl dissolved. Now heat again.')}};
   $('cool').onclick=()=>{st.heat=false;st.fast=true};
   $('reset').onclick=init;
   $('rec').onclick=()=>{const v=Tb()+(Math.random()-.5)*.1;st.rec.push({salt:st.salt,T:Math.round(v*10)/10});
     $('tb').innerHTML+=`<tr><td>${st.salt?st.salt+' g NaCl':'Pure water'}</td><td>${v.toFixed(1)}</td></tr>`;
-    if(st.rec.length==1){st.heat=false;S.set(3);toast(side,'Pure water-er boiling point record hoyeche. Ekhon heater bondho kore cool down korun.')}
+    if(st.rec.length==1){st.heat=false;S.set(3);toast(side,'Boiling point of pure water recorded. Now turn the heater off and cool down.')}
     else{st.heat=false;S.set(5);const d=st.rec[1].T-st.rec[0].T,th=iF*Kb*(st.salt/M)/.1;
       $('res').innerHTML=`Measured ΔT<sub>b</sub> = <b>${d.toFixed(1)} °C</b><br>Theory: ΔT<sub>b</sub> = i·K<sub>b</sub>·m = ${iF} × ${Kb} × ${(st.salt/M/.1).toFixed(2)} = <b>${th.toFixed(2)} °C</b><br>Salt dile boiling point bere jay (colligative property).`;$('cool').disabled=true}};
   function draw(){
@@ -298,7 +330,7 @@ SIMS.boiling={start(stage,side){
 
 /* ===================== SIM 3: SIMPLE PENDULUM ===================== */
 SIMS.pendulum={start(stage,side){
-  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d');Steps(side,['Length, gravity ar start angle slider diye thik korun','Pendulum-er measured time period dekhun','Theory (T = 2π√(L/g)) er sathe milan']);
+  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d');Steps(side,['Set the length, gravity and start angle with the sliders','Watch the measured time period','Compare it with the theory T = 2π√(L/g)']);
   side.querySelector('.extra').innerHTML=`<div class="ctl"><label><span>Length</span><b id="lv">1.0 m</b></label><input type="range" id="l" min="0.2" max="2" step="0.1" value="1"></div>
   <div class="ctl"><label><span>Gravity g</span><b id="gv">9.8 m/s²</b></label><input type="range" id="g" min="1" max="20" step="0.1" value="9.8"></div>
   <div class="ctl"><label><span>Start angle</span><b id="av">40°</b></label><input type="range" id="a" min="5" max="80" step="1" value="40"></div>
@@ -318,7 +350,7 @@ SIMS.pendulum={start(stage,side){
 
 /* ===================== SIM 4: OHM'S LAW ===================== */
 SIMS.ohm={start(stage,side){
-  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d');Steps(side,['Voltage set korun','Resistance set korun','Ammeter-er reading dekhe I = V/R milan']);
+  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d');Steps(side,['Set the voltage','Set the resistance','Read the ammeter and check I = V/R']);
   side.querySelector('.extra').innerHTML=`<div class="ctl"><label><span>Voltage V</span><b id="vv">6 V</b></label><input type="range" id="v" min="1" max="24" step="1" value="6"></div>
   <div class="ctl"><label><span>Resistance R</span><b id="rv">20 Ω</b></label><input type="range" id="r" min="1" max="100" step="1" value="20"></div><div class="read" id="rd"></div>`;
   const $=id=>side.querySelector('#'+id);let raf,off=0,last=performance.now();
@@ -335,9 +367,265 @@ SIMS.ohm={start(stage,side){
   raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf);
 }};
 
+/* ===================== EXTRA HELPERS ===================== */
+const TAU=Math.PI*2,lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hex2=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+function grad(stops,x){if(x<=stops[0][0])return stops[0][1];for(let i=1;i<stops.length;i++)if(x<=stops[i][0]){const t=(x-stops[i-1][0])/(stops[i][0]-stops[i-1][0]),a=hex2(stops[i-1][1]),b=hex2(stops[i][1]);return `rgb(${a.map((v,k)=>Math.round(lerp(v,b[k],t))).join(',')})`}return stops[stops.length-1][1]}
+function wl2rgb(w){let r=0,g=0,b=0;if(w>=380&&w<440){r=(440-w)/60;b=1}else if(w>=440&&w<490){g=(w-440)/50;b=1}else if(w>=490&&w<510){g=1;b=(510-w)/20}else if(w>=510&&w<580){r=(w-510)/70;g=1}else if(w>=580&&w<645){r=1;g=(645-w)/65}else if(w>=645&&w<=780){r=1}
+  const f=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(780-w)/80:1;return[r,g,b].map(v=>Math.round(255*Math.pow(clamp(v*f,0,1),.8)))}
+function txt(ctx,s,x,y,col,font,al){ctx.fillStyle=col||'#223';ctx.font=font||'13px sans-serif';ctx.textAlign=al||'left';ctx.fillText(s,x,y);ctx.textAlign='left'}
+function arrow(ctx,x0,y0,x1,y1,col,w){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w||3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();const a=Math.atan2(y1-y0,x1-x0);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-10*Math.cos(a-.4),y1-10*Math.sin(a-.4));ctx.lineTo(x1-10*Math.cos(a+.4),y1-10*Math.sin(a+.4));ctx.closePath();ctx.fill()}
+function line(ctx,x0,y0,x1,y1,col,w,dash){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w||2;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore()}
+function beaker(ctx,x,y,w,h,fill,level){ctx.fillStyle=fill;ctx.fillRect(x+3,y+h*(1-level),w-6,h*level-3);ctx.strokeStyle='#5a6672';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-8,y-6);ctx.lineTo(x,y);ctx.lineTo(x,y+h);ctx.lineTo(x+w,y+h);ctx.lineTo(x+w,y);ctx.lineTo(x+w+8,y-6);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x+8,y+8,8,h-24)}
+function axes(ctx,x,y,w,h,xl,yl){ctx.fillStyle='#fff';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#b8c2cc';ctx.lineWidth=1;for(let i=1;i<5;i++){line(ctx,x+w*i/5,y,x+w*i/5,y+h,'#e3e8ee',1);line(ctx,x,y+h*i/5,x+w,y+h*i/5,'#e3e8ee',1)}ctx.strokeStyle='#445';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);txt(ctx,xl,x+w/2,y+h+18,'#445','12px sans-serif','center');ctx.save();ctx.translate(x-12,y+h/2);ctx.rotate(-Math.PI/2);txt(ctx,yl,0,0,'#445','12px sans-serif','center');ctx.restore()}
+function plainBg(ctx,title){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f3f6f9');g.addColorStop(1,'#dfe6ec');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#1e9bff';for(let i=0;i<7;i++){rr(ctx,40+i*125,0,70,16,6);ctx.fill()}
+  ctx.fillStyle='#fff';ctx.fillRect(0,400,W,H-400);ctx.fillStyle='#1e9bff';ctx.fillRect(0,400,W,7);ctx.fillStyle='#e8eef3';ctx.fillRect(0,411,W,H-411);ctx.fillStyle='#556';ctx.font='bold 13px sans-serif';ctx.textAlign='right';ctx.fillText(title,W-20,34);ctx.textAlign='left'}
+/* generic interactive simulation builder */
+function mk(o){return{start(stage,side){
+  const cv=stage.querySelector('canvas'),ctx=cv.getContext('2d'),S=Steps(side,o.steps),$=id=>side.querySelector('#'+id);
+  let h='';
+  for(const c of o.ctl||[])h+=c.opts?`<div class="ctl"><label><span>${c.label}</span></label><select id="${c.id}" style="width:100%;padding:6px;border-radius:6px">${c.opts.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></div>`
+    :`<div class="ctl"><label><span>${c.label}</span><b id="${c.id}_v"></b></label><input type="range" id="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}"></div>`;
+  (o.btns||[]).forEach((b,i)=>h+=`<button class="b" id="bt${i}">${b[0]}</button>`);
+  h+='<div class="read" id="rd"></div>';side.querySelector('.extra').innerHTML=h;
+  const st=o.init?o.init():{},touched=new Set();let acted=0,raf,last=performance.now(),t=0;
+  const P=()=>{const p={};for(const c of o.ctl||[]){const e=$(c.id);if(c.opts){const i=Math.min(c.opts.length-1,+e.value||0);p[c.id]=c.opts[i][1];p[c.id+'_i']=i}else{p[c.id]=+e.value;$(c.id+'_v').textContent=(c.fmt?c.fmt(p[c.id]):p[c.id])+(c.unit||'')}}return p};
+  const adv=()=>S.set(Math.min(o.steps.length-1,touched.size+acted));
+  for(const c of o.ctl||[]){const e=$(c.id),fn=()=>{touched.add(c.id);if(o.onctl)o.onctl(c.id,P(),st);adv()};e.oninput=fn;e.onchange=fn}
+  (o.btns||[]).forEach((b,i)=>{$('bt'+i).onclick=()=>{acted++;b[1](st,P(),m=>toast(side,m),t);adv()}});
+  if(o.onctl)o.onctl(null,P(),st);
+  const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;const p=P();if(o.bg==='plain')plainBg(ctx,o.title);else if(o.bg!==false)room(ctx,o.title);o.draw(ctx,p,st,t,dt);$('rd').innerHTML=o.read(p,st);raf=requestAnimationFrame(loop)};
+  raf=requestAnimationFrame(loop);return()=>cancelAnimationFrame(raf)}}}
+
+/* ===================== CHEMISTRY ===================== */
+const SUB=[['Hydrochloric acid (1 M)',0],['Lemon juice',2],['Cola',2.5],['Vinegar',2.9],['Tomato juice',4.3],['Black coffee',5],['Milk',6.7],['Pure water',7],['Blood',7.4],['Baking soda solution',8.3],['Soap solution',10],['Household ammonia',11.5],['Bleach',12.5],['Sodium hydroxide (1 M)',14]];
+const IND=[['Universal indicator',0],['Litmus',1],['Phenolphthalein',2],['Methyl orange',3]];
+const indCol=(k,pH)=>k==0?grad([[0,'#e0201a'],[3,'#f06a1a'],[5,'#f3d21b'],[7,'#3fae49'],[9,'#2aa7b5'],[11,'#3b4fb8'],[14,'#6a2a8c']],pH):k==1?grad([[0,'#e4373b'],[5.5,'#e4373b'],[7,'#8a4fb0'],[8.5,'#3a58d6'],[14,'#3a58d6']],pH):k==2?grad([[0,'#eef4f6'],[8.2,'#eef4f6'],[10,'#e91e8c'],[14,'#e91e8c']],pH):grad([[0,'#e53935'],[3.1,'#e53935'],[4.4,'#f5d61b'],[14,'#f5d61b']],pH);
+SIMS.acidbase=mk({title:'Acid or Base',steps:['Choose a solution from the list','Add the indicator drops and watch the colour','Compare the colour with the chart: acid, base or neutral?','Reveal the pH meter and check your prediction'],
+ ctl:[{id:'sub',label:'Solution',opts:SUB},{id:'ind',label:'Indicator',opts:IND}],init:()=>({ind:false,rev:false}),
+ onctl:(id,p,st)=>{if(id==='sub'){st.ind=false;st.rev=false}},
+ btns:[['Add indicator drops',st=>{st.ind=true}],['Reveal pH meter',st=>{st.rev=true}],['Rinse beaker',st=>{st.ind=false;st.rev=false}]],
+ draw(ctx,p,st){beaker(ctx,350,150,200,240,'#dcecf6',0);ctx.fillStyle=st.ind?indCol(p.ind,p.sub):'rgba(205,232,248,.85)';ctx.fillRect(353,210,194,177);ctx.strokeStyle='#5a6672';ctx.lineWidth=3;ctx.strokeRect(350,150,200,240);
+  txt(ctx,SUB[p.sub_i||0][0],450,175,'#334','bold 13px sans-serif','center');
+  ctx.fillStyle='#101820';rr(ctx,640,170,170,100,10);ctx.fill();txt(ctx,'pH METER',725,192,'#8fd0ff','bold 12px sans-serif','center');txt(ctx,st.rev?p.sub.toFixed(1):'?.?',725,245,st.rev?'#8fe3a2':'#8895a2','bold 40px monospace','center');
+  txt(ctx,'Colour chart: '+IND[p.ind][0],120,300,'#334','bold 13px sans-serif');for(let k=0;k<=14;k++){ctx.fillStyle=indCol(p.ind,k);ctx.fillRect(120+k*44,310,42,34);ctx.strokeStyle='#99a';ctx.lineWidth=1;ctx.strokeRect(120+k*44,310,42,34);txt(ctx,k,141+k*44,362,'#334','12px sans-serif','center')}
+  txt(ctx,'acid  ←  pH  →  base',450,382,'#667','12px sans-serif','center')},
+ read:(p,st)=>st.rev?`pH = ${p.sub.toFixed(1)}<br>This solution is: <b>${p.sub<6.9?'ACID':p.sub>7.1?'BASE':'NEUTRAL'}</b>`:(st.ind?'Indicator added.<br>Predict: acid or base?':'Add indicator drops first.')});
+
+const BEV=[['Cola',.010],['Black coffee',.006],['Apple juice',.035],['Orange juice',.09],['Lemon juice',.30]];
+SIMS.beverages=mk({title:'Acidity of Beverages',steps:['Choose a beverage (10.0 mL sample in the flask, phenolphthalein added)','Drag the slider to add 0.100 M NaOH from the burette','Find the endpoint: the first permanent pink','Press Record endpoint and compare with the true acidity'],
+ ctl:[{id:'bev',label:'Beverage',opts:BEV},{id:'V',label:'NaOH added',min:0,max:40,step:.1,val:0,unit:' mL',fmt:v=>v.toFixed(1)}],init:()=>({}),
+ btns:[['Record endpoint',(st,p,msg)=>{const c=.1*p.V/10,err=Math.abs(c-p.bev)/p.bev*100;msg(`Acid conc. = 0.100 × ${p.V.toFixed(1)} / 10.0 = ${c.toFixed(3)} M (true value ${p.bev} M, error ${err.toFixed(0)} %)`)}]],
+ draw(ctx,p){const nA=p.bev*10,nB=.1*p.V,tot=10+p.V;let pH=7;if(Math.abs(nA-nB)>1e-9)pH=nB<nA?-Math.log10((nA-nB)/tot):14+Math.log10((nB-nA)/tot);pH=clamp(pH,0,14);this.pH=pH;
+  ctx.fillStyle='#fff';rr(ctx,200,40,26,300,6);ctx.fill();ctx.strokeStyle='#5a6672';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#cfe8ff';ctx.fillRect(203,40+300*(p.V/50),20,300*(1-p.V/50)-4);for(let k=0;k<=50;k+=10){line(ctx,226,40+k*6,236,40+k*6,'#445',1);txt(ctx,k,240,44+k*6,'#445','11px sans-serif')}
+  ctx.fillStyle='#445';ctx.fillRect(208,340,16,18);
+  ctx.beginPath();ctx.moveTo(380,270);ctx.lineTo(420,270);ctx.lineTo(420,300);ctx.lineTo(470,390);ctx.lineTo(330,390);ctx.lineTo(380,300);ctx.closePath();ctx.fillStyle=indColP(pH);ctx.fill();ctx.strokeStyle='#5a6672';ctx.lineWidth=3;ctx.stroke();
+  line(ctx,217,358,217,372+Math.min(p.V,1)*0,'#9ac',2);
+  txt(ctx,'Burette',213,30,'#334','bold 13px sans-serif','center');txt(ctx,'Flask: 10.0 mL '+BEV.find(b=>b[1]===p.bev)[0],400,415,'#334','bold 13px sans-serif','center');
+  ctx.fillStyle='#101820';rr(ctx,600,100,220,110,10);ctx.fill();txt(ctx,'pH METER',710,125,'#8fd0ff','bold 12px sans-serif','center');txt(ctx,pH.toFixed(2),710,180,'#8fe3a2','bold 42px monospace','center')},
+ read(p){const nA=p.bev*10,nB=.1*p.V;return `Burette reading: ${p.V.toFixed(1)} mL<br>Flask colour: ${nB>=nA?'<b style="color:#ff6fb5">PINK – past endpoint</b>':'colourless'}`}});
+const indColP=pH=>indCol(2,pH);
+
+SIMS.ballistic=mk({title:'Ballistic Pendulum',steps:['Set bullet mass, bullet speed and block mass','Press Fire and watch the block swing up','Read the height and angle reached','Use conservation of momentum: v = (m+M)√(2gh)/m'],
+ ctl:[{id:'m',label:'Bullet mass',min:5,max:50,step:1,val:10,unit:' g'},{id:'v',label:'Bullet speed',min:100,max:500,step:10,val:300,unit:' m/s'},{id:'M',label:'Block mass',min:.5,max:5,step:.1,val:2,unit:' kg',fmt:v=>v.toFixed(1)}],
+ init:()=>({t:-1}),onctl:(id,p,st)=>{if(id)st.t=-1},btns:[['Fire',st=>{st.t=0}]],
+ draw(ctx,p,st,t,dt){const m=p.m/1000,V=m*p.v/(m+p.M),g=9.8,h=V*V/(2*g),th=Math.acos(clamp(1-h,-1,1)),w=Math.sqrt(g);if(st.t>=0)st.t+=dt;
+  const px=450,py=60,sc=260;let ang=0,bx=null;if(st.t>=0){if(st.t<.5)bx=120+st.t/.5*(px-120-30);else ang=th*Math.sin(w*(st.t-.5))}
+  ctx.fillStyle='#7d8995';ctx.fillRect(330,40,240,14);const x=px+Math.sin(ang)*sc,y=py+Math.cos(ang)*sc;line(ctx,px,py,x,y,'#333',3);
+  ctx.fillStyle='#8a5a2b';ctx.fillRect(x-28,y-22,56,44);ctx.strokeStyle='#432';ctx.lineWidth=2;ctx.strokeRect(x-28,y-22,56,44);
+  if(bx!==null){ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(bx,py+sc,8,0,TAU);ctx.fill()}
+  ctx.fillStyle='#555';rr(ctx,40,py+sc-12,70,24,6);ctx.fill();txt(ctx,'gun',75,py+sc+5,'#fff','12px sans-serif','center');
+  line(ctx,px-90,py+sc,px-90,py+sc-h*sc,'#2a8a4a',2,[4,4]);txt(ctx,'h = '+(h*100).toFixed(1)+' cm',px-185,py+sc-h*sc/2,'#2a8a4a','bold 13px sans-serif')},
+ read(p){const m=p.m/1000,V=m*p.v/(m+p.M),h=V*V/19.6,th=Math.acos(clamp(1-h,-1,1))*180/Math.PI;return `Speed after impact: ${V.toFixed(2)} m/s<br>Height h = V²/2g = ${(h*100).toFixed(1)} cm<br>Max angle: ${th.toFixed(1)}°<br>KE kept: ${(m/(m+p.M)*100).toFixed(1)} % (the rest is lost)`}});
+
+SIMS.angular=mk({title:'Angular Momentum',steps:['Watch the skater spin with arms stretched out','Pull the masses closer (reduce the radius)','Observe ω increase while L stays constant','Notice that kinetic energy increases (work done by the arms)'],
+ ctl:[{id:'r',label:'Arm radius',min:.2,max:1,step:.02,val:1,unit:' m',fmt:v=>v.toFixed(2)}],init:()=>({a:0}),
+ draw(ctx,p,st,t,dt){const I=1.5+2*2*p.r*p.r,L=11,w=L/I;st.a+=w*dt;const cx=450,cy=250,s=210;
+  ctx.fillStyle='#e8eef3';ctx.beginPath();ctx.arc(cx,cy,s+25,0,TAU);ctx.fill();ctx.strokeStyle='#b9c4cf';ctx.lineWidth=2;ctx.stroke();
+  for(const sg of[-1,1]){const x=cx+Math.cos(st.a)*p.r*s*sg,y=cy+Math.sin(st.a)*p.r*s*sg;line(ctx,cx,cy,x,y,'#7a6a5a',8);ctx.fillStyle='#e8453c';ctx.beginPath();ctx.arc(x,y,16,0,TAU);ctx.fill()}
+  ctx.fillStyle='#2f6fd0';ctx.beginPath();ctx.arc(cx,cy,28,0,TAU);ctx.fill();ctx.fillStyle='#f2c9a0';ctx.beginPath();ctx.arc(cx,cy,14,0,TAU);ctx.fill();
+  ctx.strokeStyle='#2a8a4a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx,cy,s+40,0,Math.min(TAU*.95,w/5*TAU*.4));ctx.stroke();txt(ctx,'ω',cx+s+48,cy,'#2a8a4a','bold 18px sans-serif')},
+ read(p){const I=1.5+2*2*p.r*p.r,L=11;return `I = ${I.toFixed(2)} kg·m²<br>ω = L / I = ${(L/I).toFixed(2)} rad/s<br>L = Iω = ${L.toFixed(2)} kg·m²/s (constant)<br>KE = ½Iω² = ${(L*L/2/I).toFixed(1)} J`}});
+
+const ENV=[['Earth (9.81 m/s²)',9.81],['Moon (1.62 m/s²)',1.62],['Mars (3.71 m/s²)',3.71],['Jupiter (24.8 m/s²)',24.8]];
+SIMS.projectile=mk({title:'Projectile Motion',steps:['Choose a planet, launch speed and angle','Press Launch','Compare the measured range with R = v²sin2θ/g','Try 45° on different planets: when is the range greatest?'],
+ ctl:[{id:'env',label:'Planet',opts:ENV},{id:'v',label:'Launch speed',min:5,max:40,step:1,val:25,unit:' m/s'},{id:'a',label:'Launch angle',min:5,max:85,step:1,val:45,unit:'°'}],
+ init:()=>({t:-1,trail:[]}),onctl:(id,p,st)=>{if(id){st.t=-1;st.trail=[]}},btns:[['Launch',st=>{st.t=0;st.trail=[]}]],
+ draw(ctx,p,st,t,dt){const g=p.env,th=p.a*Math.PI/180,vx=p.v*Math.cos(th),vy=p.v*Math.sin(th),R=p.v*p.v*Math.sin(2*th)/g,H=vy*vy/(2*g),T=2*vy/g,sc=Math.min(760/Math.max(R,1),280/Math.max(H,1));
+  const gx=70,gy=400;ctx.strokeStyle='#8a99a8';ctx.lineWidth=1;ctx.setLineDash([4,6]);ctx.beginPath();for(let i=0;i<=60;i++){const tt=T*i/60,x=gx+vx*tt*sc,y=gy-(vy*tt-.5*g*tt*tt)*sc;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.setLineDash([]);
+  if(st.t>=0){st.t=Math.min(T,st.t+dt);const x=gx+vx*st.t*sc,y=gy-(vy*st.t-.5*g*st.t*st.t)*sc;st.trail.push([x,y]);ctx.fillStyle='#e8453c';for(const q of st.trail.filter((_,i)=>i%4==0)){ctx.beginPath();ctx.arc(q[0],q[1],3,0,TAU);ctx.fill()}ctx.beginPath();ctx.arc(x,y,11,0,TAU);ctx.fill()}
+  ctx.fillStyle='#555';ctx.save();ctx.translate(gx,gy);ctx.rotate(-th);ctx.fillRect(-6,-7,46,14);ctx.restore();ctx.fillStyle='#445';ctx.beginPath();ctx.arc(gx,gy,14,0,Math.PI,true);ctx.fill();
+  txt(ctx,'R = '+R.toFixed(1)+' m',gx+R*sc/2,gy+30,'#2a8a4a','bold 14px sans-serif','center');line(ctx,gx,gy+14,gx+R*sc,gy+14,'#2a8a4a',2)},
+ read(p,st){const g=p.env,th=p.a*Math.PI/180;return `Range R = ${(p.v*p.v*Math.sin(2*th)/g).toFixed(1)} m<br>Max height = ${((p.v*Math.sin(th))**2/(2*g)).toFixed(1)} m<br>Flight time = ${(2*p.v*Math.sin(th)/g).toFixed(2)} s<br>Time now: ${st.t>=0?st.t.toFixed(2):'0.00'} s`}});
+
+SIMS.hooke=mk({title:"Hooke's Law and Spring-Mass Oscillation",steps:['Set the spring constant k and the mass m','Press Hang mass: the spring stretches','Read the extension x = mg/k','Compare the oscillation period with T = 2π√(m/k)'],
+ ctl:[{id:'k',label:'Spring constant k',min:20,max:200,step:5,val:80,unit:' N/m'},{id:'m',label:'Mass m',min:.1,max:2,step:.1,val:.5,unit:' kg',fmt:v=>v.toFixed(1)}],
+ init:()=>({t:-1}),onctl:(id,p,st)=>{if(id)st.t=-1},btns:[['Hang mass',st=>{st.t=0}],['Remove mass',st=>{st.t=-1}]],
+ draw(ctx,p,st,t,dt){const xe=p.m*9.81/p.k,w=Math.sqrt(p.k/p.m);let y=0;if(st.t>=0){st.t+=dt;y=xe*(1-Math.exp(-.35*st.t)*Math.cos(w*st.t))}
+  const top=70,sc=190,len=140,yb=top+len+y*sc;ctx.fillStyle='#7d8995';ctx.fillRect(330,50,200,18);ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(430,68);const n=16,seg=(yb-68-30)/n;for(let i=0;i<n;i++)ctx.lineTo(430+(i%2?-22:22),68+15+seg*(i+.5));ctx.lineTo(430,yb-15);ctx.lineTo(430,yb);ctx.stroke();
+  if(st.t>=0){ctx.fillStyle='#e8453c';rr(ctx,400,yb,60,46,6);ctx.fill();txt(ctx,(p.m*1000).toFixed(0)+' g',430,yb+29,'#fff','bold 13px sans-serif','center')}
+  ctx.fillStyle='#fff';ctx.fillRect(600,60,40,340);ctx.strokeStyle='#445';ctx.strokeRect(600,60,40,340);for(let k=0;k<=34;k++){line(ctx,600,60+k*10,k%5?618:630,60+k*10,'#445',1);if(k%5==0)txt(ctx,k*5+' cm',644,64+k*10,'#445','11px sans-serif')}
+  line(ctx,590,top+len+xe*sc+0,650,top+len+xe*sc,'#2a8a4a',2,[5,4])},
+ read(p,st){const xe=p.m*9.81/p.k;return `Force F = mg = ${(p.m*9.81).toFixed(2)} N<br>Extension x = F/k = ${(xe*100).toFixed(1)} cm<br>Theory T = 2π√(m/k) = ${(TAU*Math.sqrt(p.m/p.k)).toFixed(2)} s<br>Energy stored ½kx² = ${(.5*p.k*xe*xe).toFixed(3)} J`}});
+
+/* ===================== ELECTROMAGNETISM ===================== */
+SIMS.seriesparallel=mk({title:'Series and Parallel Circuits',steps:['Choose Series or Parallel','Set the battery voltage and the two resistors','Read the current and the voltage across each resistor','Verify: series R = R1+R2, parallel 1/R = 1/R1+1/R2'],
+ ctl:[{id:'mode',label:'Connection',opts:[['Series','s'],['Parallel','p']]},{id:'V',label:'Battery voltage',min:3,max:24,step:1,val:12,unit:' V'},{id:'R1',label:'Resistor R1',min:10,max:100,step:5,val:40,unit:' Ω'},{id:'R2',label:'Resistor R2',min:10,max:100,step:5,val:60,unit:' Ω'}],
+ draw(ctx,p){const s=p.mode==='s',Req=s?p.R1+p.R2:p.R1*p.R2/(p.R1+p.R2),I=p.V/Req;
+  const res=(x,y,l)=>{ctx.fillStyle='#d9a441';rr(ctx,x-50,y-18,100,36,6);ctx.fill();ctx.strokeStyle='#654';ctx.lineWidth=2;ctx.stroke();txt(ctx,l,x,y+5,'#222','bold 14px sans-serif','center')};
+  ctx.strokeStyle='#333';ctx.lineWidth=4;ctx.beginPath();
+  if(s){ctx.moveTo(220,300);ctx.lineTo(220,150);ctx.lineTo(380,150);ctx.moveTo(480,150);ctx.lineTo(560,150);ctx.moveTo(660,150);ctx.lineTo(720,150);ctx.lineTo(720,300);ctx.lineTo(220,300);ctx.stroke();res(430,150,p.R1+' Ω');res(610,150,p.R2+' Ω')}
+  else{ctx.moveTo(220,300);ctx.lineTo(220,130);ctx.lineTo(720,130);ctx.lineTo(720,300);ctx.lineTo(220,300);ctx.moveTo(460,130);ctx.lineTo(460,160);ctx.moveTo(460,240);ctx.lineTo(460,300);ctx.moveTo(620,130);ctx.lineTo(620,160);ctx.moveTo(620,240);ctx.lineTo(620,300);ctx.stroke();
+   for(const [x,l] of[[460,p.R1],[620,p.R2]]){ctx.save();ctx.translate(x,200);ctx.rotate(Math.PI/2);res(0,0,l+' Ω');ctx.restore()}}
+  ctx.fillStyle='#fff';ctx.fillRect(170,190,100,50);ctx.fillStyle='#222';ctx.fillRect(195,200,12,30);ctx.fillRect(230,208,6,14);txt(ctx,p.V+' V',220,260,'#222','bold 14px sans-serif','center');
+  const cur=s?[I,I]:[p.V/p.R1,p.V/p.R2],vol=s?[I*p.R1,I*p.R2]:[p.V,p.V];txt(ctx,'I1 = '+cur[0].toFixed(3)+' A   V1 = '+vol[0].toFixed(2)+' V',300,360,'#c0392b','bold 14px sans-serif');txt(ctx,'I2 = '+cur[1].toFixed(3)+' A   V2 = '+vol[1].toFixed(2)+' V',300,385,'#2f6fd0','bold 14px sans-serif')},
+ read(p){const s=p.mode==='s',Req=s?p.R1+p.R2:p.R1*p.R2/(p.R1+p.R2);return `R<sub>eq</sub> = ${Req.toFixed(2)} Ω<br>I total = V/R = ${(p.V/Req).toFixed(3)} A<br>Power P = VI = ${(p.V*p.V/Req).toFixed(2)} W`}});
+
+SIMS.faraday=mk({title:"Faraday's Law of Induction",steps:['Move the magnet through the coil (it moves automatically)','Increase the speed: the meter deflects more','Increase the number of turns N','Hold the magnet still: the EMF drops to zero'],
+ ctl:[{id:'f',label:'Magnet speed',min:.2,max:2,step:.1,val:.8,unit:' Hz',fmt:v=>v.toFixed(1)},{id:'N',label:'Turns N',min:10,max:200,step:10,val:60},{id:'B',label:'Magnet strength',min:.5,max:3,step:.1,val:1.5,unit:' T',fmt:v=>v.toFixed(1)}],
+ init:()=>({tm:0,hold:false,tr:[]}),btns:[['Hold / release magnet',st=>{st.hold=!st.hold}]],
+ draw(ctx,p,st,t,dt){if(!st.hold)st.tm+=dt;const ph=TAU*p.f*st.tm,x=Math.sin(ph),dx=st.hold?0:TAU*p.f*Math.cos(ph),flux=p.B*Math.exp(-x*x/.25),dflux=p.B*Math.exp(-x*x/.25)*(-2*x/.25)*dx,emf=-p.N*dflux*.01;this.emf=emf;
+  st.tr.push(emf);if(st.tr.length>420)st.tr.shift();
+  const cx=450,cy=300;for(let i=0;i<8;i++){ctx.strokeStyle='#b87333';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(cx-70+i*20,cy,22,60,0,0,TAU);ctx.stroke()}
+  const mx=cx+x*230;ctx.fillStyle='#e53935';ctx.fillRect(mx-50,cy-22,50,44);ctx.fillStyle='#2f6fd0';ctx.fillRect(mx,cy-22,50,44);txt(ctx,'N',mx-25,cy+6,'#fff','bold 18px sans-serif','center');txt(ctx,'S',mx+25,cy+6,'#fff','bold 18px sans-serif','center');
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(450,130,70,Math.PI,0);ctx.lineTo(520,130);ctx.closePath();ctx.fill();ctx.strokeStyle='#445';ctx.lineWidth=3;ctx.stroke();txt(ctx,'galvanometer',450,155,'#667','11px sans-serif','center');
+  const ang=-Math.PI/2+clamp(emf/6,-1,1)*1.2;arrow(ctx,450,130,450+Math.cos(ang)*60,130+Math.sin(ang)*60,'#c0392b',3);
+  axes(ctx,650,60,220,130,'time','EMF');line(ctx,650,125,870,125,'#99a',1);ctx.strokeStyle='#c0392b';ctx.lineWidth=2;ctx.beginPath();st.tr.forEach((v,i)=>{const X=650+i/420*220,Y=125-clamp(v/8,-1,1)*55;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke()},
+ read(p,st){return `EMF = −N dΦ/dt = ${(this.emf||0).toFixed(2)} mV<br>${st.hold?'Magnet held still → no change in flux → EMF = 0':'Moving magnet → changing flux → induced EMF'}`}});
+
+/* ===================== OPTICS ===================== */
+SIMS.lens=mk({title:'Thin Lens Ray Diagram',steps:['Choose a convex or a concave lens','Set the focal length and move the object','Observe where the image forms (real or virtual)','Check 1/f = 1/v + 1/u and the magnification'],
+ ctl:[{id:'type',label:'Lens type',opts:[['Convex (converging)',1],['Concave (diverging)',-1]]},{id:'f',label:'Focal length',min:5,max:15,step:1,val:10,unit:' cm'},{id:'u',label:'Object distance',min:5,max:40,step:1,val:25,unit:' cm'}],
+ draw(ctx,p){const f=p.f*p.type,u=p.u===f?p.u+.01:p.u,v=(f*u)/(u-f),sc=10,ax=270,lx=450,ho=30,xo=lx-u*sc,real=v>0,xi=lx+v*sc,hi=-v/u*ho;
+  line(ctx,40,ax,860,ax,'#99a',1);ctx.fillStyle='rgba(120,190,240,.45)';ctx.beginPath();if(p.type>0){ctx.ellipse(lx,ax,10,110,0,0,TAU)}else{ctx.moveTo(lx-14,ax-110);ctx.lineTo(lx+14,ax-110);ctx.quadraticCurveTo(lx+2,ax,lx+14,ax+110);ctx.lineTo(lx-14,ax+110);ctx.quadraticCurveTo(lx-2,ax,lx-14,ax-110)}ctx.fill();ctx.strokeStyle='#4a90c0';ctx.lineWidth=2;ctx.stroke();
+  for(const sg of[-1,1]){const x=lx+sg*Math.abs(f)*sc;ctx.fillStyle='#d97706';ctx.beginPath();ctx.arc(x,ax,4,0,TAU);ctx.fill();txt(ctx,'F',x,ax+20,'#d97706','12px sans-serif','center')}
+  arrow(ctx,xo,ax,xo,ax-ho,'#2a8a4a',4);txt(ctx,'Object',xo,ax+38,'#2a8a4a','bold 12px sans-serif','center');
+  const iy=ax-hi*1,I=[xi,ax-hi];arrow(ctx,xi,ax,xi,ax-hi,real?'#c0392b':'rgba(192,57,43,.6)',4);txt(ctx,real?'Real image':'Virtual image',xi,ax+(hi>0?-hi-10:-hi+22),'#c0392b','bold 12px sans-serif','center');
+  const tip=[xo,ax-ho];const ray=(P)=>{line(ctx,tip[0],tip[1],P[0],P[1],'#f59e0b',2);if(real){line(ctx,P[0],P[1],I[0],I[1],'#f59e0b',2)}else{const dx=P[0]-I[0],dy=P[1]-I[1],l=Math.hypot(dx,dy)||1;line(ctx,P[0],P[1],P[0]+dx/l*400,P[1]+dy/l*400,'#f59e0b',2);line(ctx,P[0],P[1],I[0],I[1],'#f59e0b',1.5,[5,5])}};
+  ray([lx,ax-ho]);ray([lx,ax])},
+ read(p){const f=p.f*p.type,u=p.u,v=f*u/(u-f);return `v = uf/(u−f) = ${isFinite(v)?v.toFixed(1):'∞'} cm<br>Magnification m = −v/u = ${isFinite(v)?(-v/u).toFixed(2):'∞'}<br>Image: ${v>0?'real, inverted':'virtual, upright'}, ${Math.abs(-v/u)>1?'enlarged':'diminished'}`}});
+
+const MED=[['Water (n = 1.33)',1.33],['Glass (n = 1.50)',1.5],['Diamond (n = 2.42)',2.42]];
+SIMS.snell=mk({title:"Refraction: Snell's Law",steps:['Choose the medium and the direction of the ray','Change the angle of incidence','Measure the angle of refraction','Go from medium to air and find the critical angle (total internal reflection)'],
+ ctl:[{id:'n',label:'Medium',opts:MED},{id:'dir',label:'Ray direction',opts:[['Air → medium',0],['Medium → air',1]]},{id:'a',label:'Angle of incidence',min:0,max:89,step:1,val:40,unit:'°'}],
+ draw(ctx,p){const n1=p.dir?p.n:1,n2=p.dir?1:p.n,t1=p.a*Math.PI/180,s2=n1*Math.sin(t1)/n2,tir=s2>1,t2=tir?0:Math.asin(s2),O=[450,250],L=210;
+  ctx.fillStyle='rgba(120,190,240,.35)';ctx.fillRect(0,250,900,150);txt(ctx,'Medium  n = '+p.n,30,380,'#2a6a9a','bold 14px sans-serif');txt(ctx,'Air  n = 1.00',30,40,'#667','bold 14px sans-serif');line(ctx,450,60,450,400,'#778',1,[5,5]);line(ctx,0,250,900,250,'#445',2);
+  const sy=p.dir?1:-1;line(ctx,O[0]-Math.sin(t1)*L,O[1]+sy*Math.cos(t1)*L,O[0],O[1],'#e8453c',4);line(ctx,O[0],O[1],O[0]+Math.sin(t1)*L,O[1]+sy*Math.cos(t1)*L,tir?'#e8453c':'rgba(232,69,60,.35)',tir?4:2);
+  if(!tir)line(ctx,O[0],O[1],O[0]+Math.sin(t2)*L,O[1]-sy*Math.cos(t2)*L,'#2f6fd0',4);else txt(ctx,'TOTAL INTERNAL REFLECTION',450,p.dir?150:370,'#c0392b','bold 16px sans-serif','center');
+  txt(ctx,'θ₁ = '+p.a+'°',O[0]-150,p.dir?O[1]+80:O[1]-60,'#e8453c','bold 14px sans-serif')},
+ read(p){const n1=p.dir?p.n:1,n2=p.dir?1:p.n,s=n1*Math.sin(p.a*Math.PI/180)/n2;return `n₁ sinθ₁ = n₂ sinθ₂<br>${s>1?'<b>Total internal reflection</b>':'θ₂ = '+(Math.asin(s)*180/Math.PI).toFixed(1)+'°'}<br>${p.dir?'Critical angle = '+(Math.asin(1/p.n)*180/Math.PI).toFixed(1)+'°':'Light bends toward the normal'}`}});
+
+SIMS.doubleslit=mk({title:"Young's Double-Slit Experiment",bg:'plain',steps:['Set the wavelength (colour) of the light','Change the slit separation d and the screen distance L','Watch the fringe spacing change','Check Δy = λL/d'],
+ ctl:[{id:'l',label:'Wavelength λ',min:400,max:700,step:10,val:550,unit:' nm'},{id:'d',label:'Slit separation d',min:50,max:300,step:10,val:100,unit:' µm'},{id:'L',label:'Screen distance L',min:.5,max:3,step:.1,val:2,unit:' m',fmt:v=>v.toFixed(1)}],
+ draw(ctx,p){const lam=p.l*1e-9,d=p.d*1e-6,L=p.L,a=20e-6,dy=lam*L/d,c=wl2rgb(p.l),W=600,x0=150,span=.06;
+  ctx.fillStyle='#0b0f16';ctx.fillRect(x0,260,W,110);axes(ctx,x0,60,W,150,'position on screen (−30 mm to +30 mm)','intensity');
+  ctx.strokeStyle=`rgb(${c})`;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=W;i++){const y=(i/W-.5)*span,b=Math.PI*a*y/(lam*L),sinc=Math.abs(b)<1e-9?1:Math.sin(b)/b,I=Math.pow(Math.cos(Math.PI*d*y/(lam*L)),2)*sinc*sinc;const X=x0+i,Y=205-I*135;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);ctx.fillStyle=`rgb(${c.map(v=>Math.round(v*I)).join(',')})`;ctx.fillRect(X,262,1,106)}ctx.stroke();
+  txt(ctx,'Screen pattern',x0,254,'#445','bold 12px sans-serif');const sx=x0+W/2;line(ctx,sx-dy/span*W/2,372,sx+dy/span*W/2,372,'#fff',3);txt(ctx,'Δy',sx,392,'#445','bold 13px sans-serif','center')},
+ read(p){return `Fringe spacing Δy = λL/d<br>= ${(p.l*1e-9*p.L/(p.d*1e-6)*1000).toFixed(2)} mm<br>Colour: ${p.l} nm`}});
+
+/* ===================== THERMODYNAMICS ===================== */
+const CUPS=[['Metal cup',.07],['Ceramic mug',.035],['Foam cup',.012]];
+SIMS.cooling=mk({title:"Newton's Law of Cooling",steps:['Choose the hot-water temperature, room temperature and cup material','Press Start (1 s on screen = 1 minute)','Watch the temperature curve decay exponentially','Compare materials: which keeps the drink hot longest?'],
+ ctl:[{id:'T0',label:'Water temperature',min:50,max:100,step:1,val:90,unit:' °C'},{id:'Ta',label:'Room temperature',min:5,max:35,step:1,val:22,unit:' °C'},{id:'cup',label:'Cup material',opts:CUPS}],
+ init:()=>({t:-1}),onctl:(id,p,st)=>{if(id)st.t=-1},btns:[['Start / restart',st=>{st.t=0}]],
+ draw(ctx,p,st,t,dt){if(st.t>=0)st.t=Math.min(60,st.t+dt);const tm=Math.max(0,st.t),T=p.Ta+(p.T0-p.Ta)*Math.exp(-p.cup*tm);this.T=T;
+  ctx.fillStyle='#b9c4cf';rr(ctx,90,200,160,190,16);ctx.fill();ctx.fillStyle=grad([[20,'#8fd0ff'],[50,'#ffd27a'],[100,'#ff6a3d']],T);ctx.fillRect(100,225,140,155);if(T>60){ctx.strokeStyle='rgba(120,130,140,.5)';ctx.lineWidth=3;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(130+k*35,215);ctx.quadraticCurveTo(120+k*35+8*Math.sin(t*3+k),185,130+k*35,160);ctx.stroke()}}
+  txt(ctx,T.toFixed(1)+' °C',170,310,'#fff','bold 26px sans-serif','center');
+  axes(ctx,330,60,500,320,'time (minutes)','temperature (°C)');for(let k=0;k<=5;k++){txt(ctx,k*12,330+k*100,396,'#445','11px sans-serif','center');txt(ctx,Math.round(20+k*16)+'',318,380-k*64+4,'#445','11px sans-serif','right')}
+  const Y=v=>380-(v-20)/80*320;line(ctx,330,Y(p.Ta),830,Y(p.Ta),'#2f6fd0',1,[5,5]);ctx.strokeStyle='#c0392b';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=tm*10;i++){const q=i/10,v=p.Ta+(p.T0-p.Ta)*Math.exp(-p.cup*q);const X=330+q/60*500;i?ctx.lineTo(X,Y(v)):ctx.moveTo(X,Y(v))}ctx.stroke()},
+ read(p,st){return `Time: ${Math.max(0,st.t).toFixed(1)} min<br>T(t) = T<sub>a</sub> + (T<sub>0</sub> − T<sub>a</sub>)e<sup>−kt</sup><br>k = ${p.cup} /min, τ = ${(1/p.cup).toFixed(0)} min<br>Now: ${(this.T||p.T0).toFixed(1)} °C`}});
+
+SIMS.gaslaw=mk({title:'Ideal Gas Law (PV = nRT)',steps:['Set the temperature and the volume','Watch the particles speed up when it is hot','Compress the gas: the pressure rises (Boyle)','Heat the gas: the pressure rises (Gay-Lussac)'],
+ ctl:[{id:'T',label:'Temperature',min:200,max:600,step:10,val:300,unit:' K'},{id:'V',label:'Volume',min:1,max:5,step:.1,val:3,unit:' L',fmt:v=>v.toFixed(1)}],
+ init:()=>{const a=[];for(let i=0;i<40;i++)a.push({x:Math.random(),y:Math.random(),a:Math.random()*TAU});return{a}},
+ draw(ctx,p,st,t,dt){const bw=p.V*110,bx=200,by=130,bh=220,sp=Math.sqrt(p.T/300)*.5;ctx.fillStyle='#eef4f8';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle='#445';ctx.lineWidth=4;ctx.strokeRect(bx,by,bw,bh);ctx.fillStyle='#7d8995';ctx.fillRect(bx+bw,by,22,bh);ctx.fillRect(bx+bw+22,by+bh/2-6,160,12);
+  for(const q of st.a){q.x+=Math.cos(q.a)*sp*dt*(550/bw);q.y+=Math.sin(q.a)*sp*dt*1.2;if(q.x<0||q.x>1){q.a=Math.PI-q.a;q.x=clamp(q.x,0,1)}if(q.y<0||q.y>1){q.a=-q.a;q.y=clamp(q.y,0,1)}ctx.fillStyle=grad([[200,'#4aa3ff'],[400,'#f0c030'],[600,'#ff4a3a']],p.T);ctx.beginPath();ctx.arc(bx+8+q.x*(bw-16),by+8+q.y*(bh-16),5,0,TAU);ctx.fill()}
+  const P=.1*8.314*p.T/(p.V/1000)/1000;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(760,160,70,0,TAU);ctx.fill();ctx.strokeStyle='#445';ctx.lineWidth=3;ctx.stroke();const ang=Math.PI*.75+clamp(P/450,0,1)*Math.PI*1.5;arrow(ctx,760,160,760+Math.cos(ang)*55,160+Math.sin(ang)*55,'#c0392b',3);txt(ctx,'kPa',760,200,'#445','12px sans-serif','center');txt(ctx,P.toFixed(0),760,140,'#223','bold 16px sans-serif','center')},
+ read(p){const P=.1*8.314*p.T/(p.V/1000)/1000;return `n = 0.100 mol<br>P = nRT/V = ${P.toFixed(0)} kPa<br>P × V = ${(P*p.V).toFixed(0)} kPa·L<br>PV / T = ${(P*p.V/p.T).toFixed(3)} (constant)`}});
+
+/* ===================== MODERN PHYSICS ===================== */
+const METALS=[['Caesium (φ = 2.10 eV)',2.1],['Sodium (φ = 2.28 eV)',2.28],['Zinc (φ = 4.30 eV)',4.3],['Copper (φ = 4.70 eV)',4.7]];
+SIMS.photoelectric=mk({title:'Photoelectric Effect',steps:['Choose a metal plate','Increase the light frequency until electrons appear (threshold)','Increase the intensity: more electrons, but the same energy','Read the stopping voltage: eV₀ = hf − φ'],
+ ctl:[{id:'m',label:'Metal',opts:METALS},{id:'f',label:'Light frequency',min:3,max:12,step:.1,val:5,unit:' ×10¹⁴ Hz',fmt:v=>v.toFixed(1)},{id:'I',label:'Intensity',min:1,max:10,step:1,val:5}],init:()=>({e:[]}),
+ draw(ctx,p,st,t,dt){const E=.4136*p.f,KE=Math.max(0,E-p.m),nm=3000/p.f,c=nm>=380&&nm<=780?wl2rgb(nm):(nm<380?[150,100,255]:[110,20,20]);
+  ctx.fillStyle=`rgba(${c},.28)`;ctx.beginPath();ctx.moveTo(800,60);ctx.lineTo(800,200);ctx.lineTo(210,310);ctx.lineTo(210,150);ctx.closePath();ctx.fill();txt(ctx,'light (hf = '+E.toFixed(2)+' eV)',640,60,`rgb(${c})`,'bold 13px sans-serif');
+  ctx.fillStyle='#8a99a8';ctx.fillRect(150,130,60,200);txt(ctx,'metal',180,350,'#334','bold 12px sans-serif','center');ctx.fillStyle='#b0bac4';ctx.fillRect(560,300,20,100);ctx.fillRect(560,230,20,0);txt(ctx,'collector',570,415,'#334','12px sans-serif','center');
+  if(KE>0&&Math.random()<p.I*dt*3){st.e.push({x:212,y:150+Math.random()*160,v:Math.sqrt(KE)*90})}
+  ctx.fillStyle='#2f6fd0';st.e=st.e.filter(q=>{q.x+=q.v*dt;q.y+=40*dt;ctx.beginPath();ctx.arc(q.x,q.y,5,0,TAU);ctx.fill();return q.x<560&&q.y<400});
+  ctx.fillStyle='#101820';rr(ctx,640,300,200,90,8);ctx.fill();txt(ctx,'CURRENT',740,322,'#8fd0ff','bold 11px sans-serif','center');txt(ctx,(KE>0?p.I*12:0)+' µA',740,365,'#8fe3a2','bold 28px monospace','center')},
+ read(p){const E=.4136*p.f,KE=E-p.m;return `Photon energy hf = ${E.toFixed(2)} eV<br>Work function φ = ${p.m.toFixed(2)} eV<br>Threshold f₀ = ${(p.m/.4136).toFixed(2)} ×10¹⁴ Hz<br>${KE>0?`KE<sub>max</sub> = ${KE.toFixed(2)} eV → V₀ = ${KE.toFixed(2)} V`:'<b>No electrons emitted</b> (hf < φ)'}`}});
+
+SIMS.decay=mk({title:'Radioactive Decay and Half-life',bg:'plain',steps:['Choose the half-life','Press Start and watch nuclei decay at random','Compare the measured count with the smooth theoretical curve','After one half-life about half of the nuclei remain'],
+ ctl:[{id:'th',label:'Half-life',min:1,max:10,step:.5,val:4,unit:' s',fmt:v=>v.toFixed(1)}],
+ init:()=>{const s={};s.reset=()=>{s.n=Array(100).fill(1);s.t=0;s.h=[[0,100]];s.run=false};s.reset();return s},btns:[['Start',st=>{st.reset();st.run=true}],['Reset',st=>st.reset()]],
+ draw(ctx,p,st,t,dt){if(st.run&&st.t<30){st.t+=dt;const pr=1-Math.pow(.5,dt/p.th);st.n=st.n.map(v=>v&&Math.random()<pr?0:v);const c=st.n.reduce((a,b)=>a+b,0);if(st.h[st.h.length-1][0]+.2<=st.t)st.h.push([st.t,c])}
+  for(let i=0;i<100;i++){ctx.fillStyle=st.n[i]?'#e8453c':'#c9d3dc';ctx.beginPath();ctx.arc(80+(i%10)*28,90+Math.floor(i/10)*28,10,0,TAU);ctx.fill()}
+  axes(ctx,400,60,440,320,'time (s)','undecayed nuclei');for(let k=0;k<=5;k++){txt(ctx,k*6,400+k*88,396,'#445','11px sans-serif','center');txt(ctx,k*20+'',392,380-k*64+4,'#445','11px sans-serif','right')}
+  ctx.strokeStyle='#2f6fd0';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=120;i++){const q=i/4,v=100*Math.pow(.5,q/p.th);i?ctx.lineTo(400+q/30*440,380-v/100*320):ctx.moveTo(400,60)}ctx.stroke();
+  ctx.fillStyle='#e8453c';for(const q of st.h){ctx.beginPath();ctx.arc(400+q[0]/30*440,380-q[1]/100*320,3.5,0,TAU);ctx.fill()}
+  txt(ctx,'● measured    — theory N = N₀(½)^(t/T½)',420,50,'#445','12px sans-serif')},
+ read(p,st){const c=st.n.reduce((a,b)=>a+b,0);return `Time: ${st.t.toFixed(1)} s<br>Remaining: ${c} / 100<br>Theory: ${(100*Math.pow(.5,st.t/p.th)).toFixed(1)}<br>λ = ln2 / T½ = ${(Math.LN2/p.th).toFixed(3)} /s`}});
+
+/* ===================== BIOLOGY ===================== */
+const GENO=[['RR (round, homozygous)','RR'],['Rr (round, heterozygous)','Rr'],['rr (wrinkled)','rr']];
+SIMS.genetics=mk({title:"Mendel's Pea Genetics (Punnett Square)",bg:'plain',steps:['Choose the genotype of parent 1 and parent 2','Read the Punnett square for the expected ratio','Press Breed 20 offspring several times','Compare the real counts with the expected ratio'],
+ ctl:[{id:'a',label:'Parent 1',opts:GENO},{id:'b',label:'Parent 2',opts:GENO}],init:()=>({c:{}}),onctl:(id,p,st)=>{if(id)st.c={}},
+ btns:[['Breed 20 offspring',(st,p)=>{for(let i=0;i<20;i++){const g=[p.a[Math.floor(Math.random()*2)],p.b[Math.floor(Math.random()*2)]].sort().join('');st.c[g]=(st.c[g]||0)+1}}]],
+ draw(ctx,p,st){const g=(x,y)=>[x,y].sort().join(''),cells=[[g(p.a[0],p.b[0]),g(p.a[1],p.b[0])],[g(p.a[0],p.b[1]),g(p.a[1],p.b[1])]];
+  txt(ctx,'Punnett square',200,60,'#334','bold 15px sans-serif');for(let i=0;i<2;i++){txt(ctx,p.b[i],140,150+i*100,'#c0392b','bold 22px sans-serif','center');txt(ctx,p.a[i],250+i*100,105,'#2f6fd0','bold 22px sans-serif','center')}
+  for(let r=0;r<2;r++)for(let c=0;c<2;c++){const v=cells[r][c];ctx.fillStyle=v.includes('R')?'#c9e6b8':'#f6e3a1';ctx.fillRect(200+c*100,120+r*100,100,100);ctx.strokeStyle='#445';ctx.lineWidth=2;ctx.strokeRect(200+c*100,120+r*100,100,100);txt(ctx,v,250+c*100,180+r*100,'#223','bold 22px sans-serif','center')}
+  const rnd=cells.flat().filter(v=>v.includes('R')).length;txt(ctx,'Expected: '+rnd+' round : '+(4-rnd)+' wrinkled',200,350,'#2a8a4a','bold 15px sans-serif');
+  const tot=Object.values(st.c).reduce((a,b)=>a+b,0),R=Object.entries(st.c).filter(e=>e[0].includes('R')).reduce((a,e)=>a+e[1],0),W=tot-R;
+  txt(ctx,'Offspring bred: '+tot,560,60,'#334','bold 15px sans-serif');const bar=(x,v,col,l)=>{ctx.fillStyle=col;ctx.fillRect(x,380-v*6,90,v*6);txt(ctx,l+' '+v,x+45,396,'#334','bold 13px sans-serif','center')};bar(580,R,'#7fbf5a','Round');bar(700,W,'#e0c050','Wrinkled')},
+ read(p,st){const tot=Object.values(st.c).reduce((a,b)=>a+b,0);return `Genotypes: ${Object.entries(st.c).map(e=>e[0]+'='+e[1]).join(', ')||'—'}<br>Total: ${tot}<br>R is dominant over r`}});
+
+SIMS.photosynth=mk({title:'Rate of Photosynthesis',steps:['Set light intensity, CO₂ level and temperature','Count the oxygen bubbles rising from the pondweed','Find the limiting factor','Find the temperature where the rate is highest'],
+ ctl:[{id:'L',label:'Light intensity',min:0,max:100,step:5,val:50,unit:' %'},{id:'C',label:'CO₂ concentration',min:0,max:100,step:5,val:50,unit:' %'},{id:'T',label:'Temperature',min:10,max:50,step:1,val:25,unit:' °C'}],init:()=>({b:[]}),
+ draw(ctx,p,st,t,dt){const rate=this.rate=Math.min(p.L/(p.L+25),p.C/(p.C+20))*1.7*Math.exp(-Math.pow((p.T-30)/11,2));
+  const rays=Math.round(p.L/12);ctx.fillStyle='#f6d54a';ctx.beginPath();ctx.arc(110,190,36,0,TAU);ctx.fill();for(let i=0;i<rays;i++){const a=-.8+i*(1.6/Math.max(1,rays-1));arrow(ctx,150,190,150+Math.cos(a)*120,190+Math.sin(a)*120+20,'#f2b700',2)}
+  beaker(ctx,420,150,230,240,'#cfe9ff',.85);ctx.strokeStyle='#2e8b3d';ctx.lineWidth=5;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(535+k*14,380);ctx.quadraticCurveTo(535+k*28,300,535+k*20,230);ctx.stroke()}
+  if(Math.random()<rate*dt*14)st.b.push({x:515+Math.random()*50,y:300});ctx.fillStyle='rgba(255,255,255,.9)';st.b=st.b.filter(q=>{q.y-=60*dt;q.x+=Math.sin(q.y*.1)*.3;ctx.beginPath();ctx.arc(q.x,q.y,4,0,TAU);ctx.fill();ctx.strokeStyle='#789';ctx.lineWidth=1;ctx.stroke();return q.y>190});
+  txt(ctx,'Pondweed in water',535,415,'#334','bold 13px sans-serif','center');ctx.fillStyle='#fff';ctx.fillRect(710,150,120,16+0);const Wd=clamp(rate/1.2,0,1)*120;ctx.fillStyle='#2e8b3d';ctx.fillRect(710,150,Wd,16);ctx.strokeStyle='#445';ctx.strokeRect(710,150,120,16);txt(ctx,'rate',770,142,'#445','12px sans-serif','center')},
+ read(p){const lf=p.L/(p.L+25),cf=p.C/(p.C+20),tf=Math.exp(-Math.pow((p.T-30)/11,2));return `Bubbles per minute ≈ ${Math.round((this.rate||0)*35)}<br>Limiting factor: <b>${tf<.55?'Temperature':lf<cf?'Light':'CO₂'}</b>`}});
+
+const ENZ=[['Amylase (best 37 °C, pH 7)',[37,7]],['Pepsin (best 37 °C, pH 2)',[37,2]],['Taq polymerase (best 72 °C, pH 8)',[72,8]]];
+SIMS.enzyme=mk({title:'Enzyme Activity: Temperature and pH',bg:'plain',steps:['Choose an enzyme','Change the temperature and watch the reaction rate','Change the pH and find the optimum','Raise the temperature too high: the enzyme denatures and stops working'],
+ ctl:[{id:'e',label:'Enzyme',opts:ENZ},{id:'T',label:'Temperature',min:0,max:90,step:1,val:37,unit:' °C'},{id:'pH',label:'pH',min:1,max:13,step:.5,val:7,fmt:v=>v.toFixed(1)}],init:()=>({s:[],prod:0}),
+ draw(ctx,p,st,t,dt){const[To,po]=p.e,tf=p.T<=To?Math.exp(-Math.pow((p.T-To)/25,2)):Math.exp(-Math.pow((p.T-To)/6,2)),pf=Math.exp(-Math.pow((p.pH-po)/1.6,2)),rate=this.rate=tf*pf,den=p.T>To+6&&tf<.5;
+  ctx.fillStyle='#e8f4fb';ctx.fillRect(100,80,500,300);ctx.strokeStyle='#445';ctx.lineWidth=3;ctx.strokeRect(100,80,500,300);
+  const ex=350,ey=230;ctx.fillStyle=den?'#9a6a8a':'#7e57c2';ctx.beginPath();if(den){ctx.moveTo(ex-60,ey+10);ctx.lineTo(ex-20,ey-40);ctx.lineTo(ex+20,ey+20);ctx.lineTo(ex+60,ey-30);ctx.lineTo(ex+40,ey+50);ctx.lineTo(ex-30,ey+55)}else ctx.arc(ex,ey,60,.4,TAU-.4);ctx.lineTo(ex,ey);ctx.fill();txt(ctx,den?'Denatured!':'Enzyme',ex,ey+95,den?'#c0392b':'#5e35b1','bold 13px sans-serif','center');
+  if(Math.random()<dt*10*(.2+p.T/40))st.s.push({x:110,y:100+Math.random()*260,vx:50+p.T*1.2,t:0});
+  st.s=st.s.filter(q=>{q.x+=q.vx*dt;q.y+=Math.sin(q.x*.05)*.8;const hit=!den&&Math.hypot(q.x-ex,q.y-ey)<62&&Math.random()<rate*.6;if(hit){st.prod++;st.pf=(st.pf||[]);st.pf.push({x:ex+60,y:ey,vx:90});return false}ctx.fillStyle='#ff9800';ctx.beginPath();ctx.arc(q.x,q.y,7,0,TAU);ctx.fill();return q.x<590});
+  st.pf=(st.pf||[]).filter(q=>{q.x+=q.vx*dt;ctx.fillStyle='#43a047';ctx.beginPath();ctx.rect(q.x,q.y+Math.sin(q.x*.1)*6-4,8,8);ctx.fill();return q.x<590});
+  txt(ctx,'● substrate     ■ product',110,70,'#445','12px sans-serif');ctx.fillStyle='#fff';ctx.fillRect(660,100,160,18);ctx.fillStyle='#43a047';ctx.fillRect(660,100,160*rate,18);ctx.strokeStyle='#445';ctx.strokeRect(660,100,160,18);txt(ctx,'activity',740,92,'#445','12px sans-serif','center')},
+ read(p,st){return `Relative activity: ${(((this.rate||0)*100)).toFixed(0)} %<br>Product formed: ${st.prod}<br>Optimum: ${p.e[0]} °C, pH ${p.e[1]}`}});
+
+/* ===================== MOLECULAR BIOLOGY ===================== */
+const COMP={A:'T',T:'A',G:'C',C:'G'},TO_RNA={A:'U',T:'A',G:'C',C:'G'};
+SIMS.dna=mk({title:'DNA Base Pairing and Transcription',bg:'plain',steps:['Complete the second DNA strand: A pairs with T, G pairs with C','Finish all bases of the template strand','Now build the mRNA copy of the template strand (A pairs with U in RNA)','Read the finished mRNA'],
+ init:()=>{const s={};s.seq=Array.from({length:10},()=>'ATGC'[Math.floor(Math.random()*4)]);s.dna=[];s.rna=[];s.err=0;return s},
+ btns:['A','T','G','C','U'].map(b=>[b,(st,p,msg)=>{const ph=st.dna.length<10?0:1;if(ph===0){const need=COMP[st.seq[st.dna.length]];if(b===need)st.dna.push(b);else{st.err++;msg(b==='U'?'U is only found in RNA!':`Wrong: ${st.seq[st.dna.length]} pairs with ${need}`)}}
+   else if(st.rna.length<10){const need=TO_RNA[st.seq[st.rna.length]];if(b===need)st.rna.push(b);else{st.err++;msg(`Wrong: in RNA, ${st.seq[st.rna.length]} pairs with ${need}`)}}}]).concat([['New sequence',st=>{st.seq=Array.from({length:10},()=>'ATGC'[Math.floor(Math.random()*4)]);st.dna=[];st.rna=[];st.err=0}]]),
+ draw(ctx,p,st){const col={A:'#e53935',T:'#1e88e5',G:'#43a047',C:'#fb8c00',U:'#8e24aa'},bx=i=>110+i*70;
+  txt(ctx,'Template DNA strand (5′ → 3′)',110,78,'#334','bold 13px sans-serif');txt(ctx,'Complementary DNA strand',110,178,'#334','bold 13px sans-serif');txt(ctx,'mRNA (transcription)',110,278,'#334','bold 13px sans-serif');
+  const box=(x,y,b,ghost)=>{ctx.fillStyle=ghost?'#e3e8ee':col[b];rr(ctx,x,y,56,56,10);ctx.fill();if(!ghost)txt(ctx,b,x+28,y+38,'#fff','bold 28px sans-serif','center')};
+  for(let i=0;i<10;i++){box(bx(i),88,st.seq[i]);box(bx(i),188,st.dna[i]||'A',!st.dna[i]);box(bx(i),288,st.rna[i]||'A',!st.rna[i]);if(st.dna[i])line(ctx,bx(i)+28,144,bx(i)+28,188,'#778',3,[4,3])}
+  txt(ctx,'Mistakes: '+st.err,110,375,'#c0392b','bold 14px sans-serif')},
+ read(p,st){return st.dna.length<10?`Complementary bases: ${st.dna.length} / 10`:st.rna.length<10?`DNA done ✓<br>mRNA bases: ${st.rna.length} / 10`:`<b style="color:#8fe3a2">Complete!</b><br>mRNA: ${st.rna.join('')}`}});
+
+SIMS.pcr=mk({title:'PCR: Polymerase Chain Reaction',bg:'plain',steps:['Step 1 of a cycle: Denature at 95 °C (strands separate)','Step 2: Anneal at 55 °C (primers bind)','Step 3: Extend at 72 °C (polymerase copies the DNA)','Repeat the cycle: the number of copies doubles each time'],
+ init:()=>({tmp:25,goal:25,ph:0,cyc:0,log:[[25]]}),
+ btns:[['① Denature 95 °C',(st,p,msg)=>{if(st.ph===0){st.goal=95;st.ph=1}else msg('Follow the order: 95 → 55 → 72 °C')}],['② Anneal 55 °C',(st,p,msg)=>{if(st.ph===1){st.goal=55;st.ph=2}else msg('Do the previous step first')}],['③ Extend 72 °C',(st,p,msg)=>{if(st.ph===2){st.goal=72;st.ph=0;st.cyc++}else msg('Do the previous step first')}],['Reset',st=>{st.tmp=25;st.goal=25;st.ph=0;st.cyc=0;st.log=[[25]]}]],
+ draw(ctx,p,st,t,dt){st.tmp+=Math.sign(st.goal-st.tmp)*Math.min(Math.abs(st.goal-st.tmp),60*dt);st.log.push([st.tmp]);if(st.log.length>500)st.log.shift();
+  axes(ctx,80,60,480,200,'time','temperature (°C)');ctx.strokeStyle='#c0392b';ctx.lineWidth=2.5;ctx.beginPath();st.log.forEach((v,i)=>{const X=80+i/500*480,Y=260-v[0]/100*200;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke();for(const[v,l]of[[95,'95'],[72,'72'],[55,'55']])txt(ctx,l,66,264-v*2,'#445','11px sans-serif','right');
+  const n=Math.min(st.cyc,5);const copies=Math.pow(2,st.cyc);for(let i=0;i<Math.pow(2,n);i++){const x=100+(i%16)*28,y=320+Math.floor(i/16)*30;ctx.strokeStyle=st.tmp>=90?'#e53935':'#2f6fd0';ctx.lineWidth=3;ctx.beginPath();if(st.tmp>=90){ctx.moveTo(x,y);ctx.lineTo(x+4,y+22);ctx.moveTo(x+12,y);ctx.lineTo(x+8,y+22)}else{ctx.moveTo(x,y);ctx.quadraticCurveTo(x+12,y+11,x,y+22);ctx.moveTo(x+12,y);ctx.quadraticCurveTo(x,y+11,x+12,y+22)}ctx.stroke()}
+  ctx.fillStyle='#101820';rr(ctx,600,70,230,130,10);ctx.fill();txt(ctx,'THERMOCYCLER',715,95,'#8fd0ff','bold 12px sans-serif','center');txt(ctx,st.tmp.toFixed(0)+' °C',715,150,'#8fe3a2','bold 40px monospace','center');txt(ctx,'cycle '+st.cyc,715,185,'#fff','13px sans-serif','center')},
+ read(p,st){const c=Math.pow(2,st.cyc);return `Cycles: ${st.cyc}<br>DNA copies = 2<sup>n</sup> = ${c<1e6?c:c.toExponential(2)}<br>After 30 cycles: ≈ 1.07 × 10⁹ copies<br>Next: ${['Denature 95 °C','Anneal 55 °C','Extend 72 °C'][st.ph]}`}});
+
+
 /* ===================== ROUTER & PAGES ===================== */
 const view=document.getElementById('view');let cleanup=null;
-document.getElementById('ddlist').innerHTML=LABS.map(l=>`<a href="#lab/${l.id}">${l.name}</a>`).join('');
+document.getElementById('ddlist').innerHTML=SUBJECTS.map(sj=>`<a class="sj" href="#subject/${sj.id}">${sj.name}</a>`+sj.labs.map(id=>{const l=LABS.find(x=>x.id==id);return `<a class="lb" href="#lab/${l.id}">${l.name}</a>`}).join('')).join('');
 const dd=document.querySelector('.dd');dd.querySelector('span').addEventListener('click',ev=>{ev.stopPropagation();dd.classList.toggle('open')});document.addEventListener('click',()=>dd.classList.remove('open'));
 function cardHTML(e,lab){
   const bg=e.color||'linear-gradient(135deg,#eef2f6,#dfe6ec)';
@@ -346,7 +634,7 @@ function cardHTML(e,lab){
 function listing(labs,title){
   let items=[];labs.forEach(l=>l.experiments.forEach(e=>items.push([e,l])));
   const render=sort=>{const arr=items.slice().sort((a,b)=>sort=='za'?b[0].name.localeCompare(a[0].name):a[0].name.localeCompare(b[0].name));
-    document.getElementById('grid').innerHTML=arr.length?arr.map(([e,l])=>cardHTML(e,l)).join(''):'<div class="empty">Ei laboratory-te ekhono kono experiment nai. Coming soon!</div>'};
+    document.getElementById('grid').innerHTML=arr.length?arr.map(([e,l])=>cardHTML(e,l)).join(''):'<div class="empty">No experiments here yet. Coming soon!</div>'};
   view.innerHTML=`<div class="crumbs"><a href="#">Experiments</a>${title?' › '+title:''}</div><div class="bar"><div class="count">${items.length} number of experiments</div><label>Show Items <select id="sort"><option value="az">[A-Z]</option><option value="za">[Z-A]</option></select></label></div><div class="grid" id="grid"></div>`;
   document.getElementById('sort').onchange=e=>render(e.target.value);render('az');
 }
@@ -356,11 +644,12 @@ function route(){
   if(k=='exp'){
     const lab=LABS.find(l=>l.id==a),e=lab&&lab.experiments.find(x=>x.id==b);
     if(!e||!e.sim){listing(LABS,'');return}
-    view.innerHTML=`<div class="crumbs"><a href="#">Experiments</a> › <a href="#lab/${lab.id}">${lab.name}</a> › ${e.name}</div>
+    view.innerHTML=`<div class="crumbs"><a href="#">Experiments</a> › ${subjOf(lab.id)?`<a href="#subject/${subjOf(lab.id).id}">${subjOf(lab.id).name}</a> › `:''}<a href="#lab/${lab.id}">${lab.name}</a> › ${e.name}</div>
       <div class="lab"><div class="stage"><canvas width="${W}" height="${H}"></canvas></div>
       <div class="side"><h3>${e.name}</h3><p class="sub">${lab.name}</p><ol class="steps"></ol><div class="msg"></div><div class="extra"></div></div></div>`;
     cleanup=SIMS[e.sim].start(view.querySelector('.stage'),view.querySelector('.side'));
-  } else if(k=='lab'){const lab=LABS.find(l=>l.id==a);lab?listing([lab],lab.name):listing(LABS,'')}
+  } else if(k=='subject'){const sj=SUBJECTS.find(x=>x.id==a);sj?listing(sj.labs.map(id=>LABS.find(l=>l.id==id)),sj.name):listing(LABS,'')}
+  else if(k=='lab'){const lab=LABS.find(l=>l.id==a),sj=lab&&subjOf(lab.id);lab?listing([lab],(sj?`<a href="#subject/${sj.id}">${sj.name}</a> › `:'')+lab.name):listing(LABS,'')}
   else listing(LABS,'');
 }
 window.addEventListener('hashchange',route);route();
