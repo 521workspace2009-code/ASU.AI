@@ -1,361 +1,431 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>3D Virtual Lab - Acid Base Titration</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D Virtual Lab</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#dfe8ef;font-family:system-ui,"Noto Sans Bengali","Segoe UI",Arial,sans-serif}
-canvas{display:block}
-#cross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 4px #000a;pointer-events:none;transition:.1s}
-#cross.hot{background:#2f9bff;border-color:#2f9bff;transform:scale(1.5)}
-#tip{position:fixed;left:50%;top:calc(50% + 24px);transform:translateX(-50%);background:#000b;color:#fff;padding:5px 12px;border-radius:6px;font-size:14px;pointer-events:none;display:none}
-.panel{position:fixed;background:#ffffffee;border-radius:12px;box-shadow:0 4px 18px #0004;padding:14px 16px}
-#steps{left:16px;top:16px;width:310px;max-height:70vh;overflow:auto}
-#steps h3{margin:0 0 8px;font-size:16px}
-#steps ol{list-style:none;margin:0;padding:0;counter-reset:s}
-#steps li{counter-increment:s;position:relative;padding:8px 8px 8px 36px;font-size:13px;line-height:1.45;color:#889;border-radius:6px}
-#steps li::before{content:counter(s);position:absolute;left:6px;top:7px;width:22px;height:22px;border-radius:50%;background:#dde3ea;color:#556;text-align:center;line-height:22px;font-size:12px;font-weight:700}
-#steps li.active{background:#e6f3fe;color:#112;font-weight:600}#steps li.active::before{background:#0b8fe0;color:#fff}
-#steps li.done{color:#2a8a4a}#steps li.done::before{content:"✓";background:#2a8a4a;color:#fff}
-#reading{right:16px;top:16px;font-family:monospace;font-size:15px;line-height:1.7;min-width:190px}
-#reading b{font-size:20px;color:#0b6fb0}
-#calc{right:16px;top:130px;width:260px;display:none;font-size:13px}
-#calc input{padding:6px;width:110px;border:1px solid #aab;border-radius:6px}
-button{background:#0b8fe0;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:600;margin-top:6px}
-button.alt{background:#5b6672}
-#msg{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:#fff8e1;border-left:4px solid #f5b400;padding:10px 16px;border-radius:6px;font-size:14px;display:none;box-shadow:0 3px 12px #0003}
-#help{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#000a;color:#fff;font-size:12px;padding:6px 14px;border-radius:20px;white-space:nowrap}
-#start{position:fixed;inset:0;background:#0d2a4acc;display:flex;align-items:center;justify-content:center;z-index:10}
-#start .box{background:#fff;border-radius:16px;padding:30px 36px;max-width:480px;text-align:center}
-#start h2{margin:0 0 10px}#start p{color:#445;line-height:1.7;font-size:14px}
-#start button{font-size:17px;padding:12px 34px;border-radius:30px}
-kbd{background:#eef;border:1px solid #bbc;border-radius:4px;padding:1px 6px;font-size:12px}
-a.back{position:fixed;left:16px;bottom:14px;color:#fff;background:#000a;padding:6px 12px;border-radius:20px;text-decoration:none;font-size:12px}
-
-#joy,#tbtns{display:none}
-#joy{position:fixed;left:22px;bottom:26px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(30,155,255,.7);touch-action:none;z-index:5}
-#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(30,155,255,.85);pointer-events:none}
-#tbtns{position:fixed;right:16px;bottom:22px;flex-direction:column;gap:10px;z-index:5}
-#tbtns button{font-size:15px;padding:14px 18px;border-radius:28px;margin:0;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 10px #0004}
-@media (pointer:coarse){
-  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  #joy{display:block}#tbtns{display:flex}
-  #help,#cross,#tip{display:none!important}
-  #steps{left:8px;top:8px;width:210px;padding:8px 10px;max-height:40vh}
-  #steps h3{font-size:13px;margin-bottom:4px}
-  #steps li{display:none;font-size:12px}#steps li.active,#steps li.done:last-child{display:block}
-  #steps button{padding:5px 10px;font-size:12px}
-  #reading{right:8px;top:8px;font-size:12px;padding:8px 10px;min-width:110px}#reading b{font-size:16px}
-  #calc{top:auto;bottom:210px;left:50%;right:auto;transform:translateX(-50%);width:230px}
-  #msg{bottom:210px;max-width:80vw;font-size:13px}
-  a.back{bottom:auto;top:auto;left:auto;right:8px;bottom:236px;display:none}
-  #start .box{padding:20px;margin:12px}
-}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1220;font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:#e8f1f8;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;display:block}
+#top{position:fixed;left:10px;top:10px;display:flex;gap:8px;align-items:center;z-index:5}
+.pill{background:rgba(12,20,34,.82);border:1px solid #2b3d52;color:#e8f1f8;padding:8px 13px;border-radius:10px;text-decoration:none;font-weight:600;backdrop-filter:blur(8px);cursor:pointer;font-size:14px}
+#panel{position:fixed;right:10px;top:10px;bottom:10px;width:330px;background:rgba(12,20,34,.86);border:1px solid #2b3d52;border-radius:14px;padding:14px;overflow-y:auto;z-index:4;backdrop-filter:blur(8px);touch-action:pan-y}
+#panel.min{display:none}
+#panel h3{margin:0 0 2px;font-size:17px}#panel .sub{color:#8fa3b5;font-size:12px;margin:0 0 10px}
+ol{padding:0;margin:0 0 10px;list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding:7px 8px 7px 36px;border-radius:8px;color:#8fa3b5;font-size:13px}
+ol li::before{content:counter(s);position:absolute;left:8px;top:6px;width:21px;height:21px;border-radius:50%;background:#22324a;color:#9fb4c8;text-align:center;line-height:21px;font-size:11px;font-weight:700}
+ol li.active{background:#0f3350;color:#fff}ol li.active::before{background:#1e9bff;color:#fff}
+ol li.done{color:#58c97a}ol li.done::before{content:"✓";background:#2a8a4a;color:#fff}
+.ctl{margin:9px 0}.ctl label{display:flex;justify-content:space-between;font-size:13px;color:#c7d6e4}.ctl input[type=range]{width:100%}
+.ctl select{width:100%;padding:7px;border-radius:8px;background:#16243a;color:#e8f1f8;border:1px solid #2b3d52}
+.btn{background:#1e7fd1;color:#fff;border:0;border-radius:8px;padding:8px 12px;margin:4px 4px 0 0;font:inherit;font-weight:600;cursor:pointer}.btn.alt{background:#3a4a5f}
+#rd{margin-top:10px;background:#07101a;color:#8fe3a2;border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.65;min-height:48px}
+#msg{display:none;margin:8px 0;background:#3a2f0c;border-left:4px solid #f5b400;padding:8px 10px;border-radius:6px;font-size:13px}
+#tip{position:fixed;display:none;pointer-events:none;background:rgba(7,16,26,.92);border:1px solid #1e9bff;padding:5px 10px;border-radius:8px;font-size:13px;z-index:6;white-space:nowrap}
+#cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none;z-index:3}
+#help{position:fixed;left:10px;bottom:10px;color:#8fa3b5;font-size:12px;z-index:3;background:rgba(12,20,34,.6);padding:6px 10px;border-radius:8px}
+#joy{position:fixed;left:18px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);display:none;z-index:5;touch-action:none}
+#joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.45)}
+#hub{position:fixed;inset:0;background:#0b1220;z-index:10;display:none;overflow-y:auto;padding:30px 20px;touch-action:pan-y}
+#hub h1{margin:0 0 6px}#hub .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:18px}
+#hub a{background:#13203a;border:1px solid #2b3d52;border-radius:12px;padding:16px;color:#e8f1f8;text-decoration:none;font-weight:600}
+#hub a small{display:block;color:#8fa3b5;font-weight:400;margin-top:4px}
+@media (max-width:760px){#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:40vh}#joy{display:block;bottom:calc(40vh + 20px)}#help{display:none}#top{right:8px}}
 </style>
-</head>
-<body>
-<div id="cross"></div><div id="tip"></div>
-<div class="panel" id="steps"><h3>🧪 Acid Base Titration</h3><ol id="stepList"></ol><button class="alt" id="reset">Restart</button></div>
-<div class="panel" id="reading">Burette reading<br><b id="rv">-- mL</b></div>
-<div class="panel" id="calc">
-  <div style="margin-bottom:6px"><b>Calculation:</b> M<sub>acid</sub> × 25 = 0.1 × V<sub>NaOH</sub></div>
-  HCl concentration (M):<br><input type="number" id="ans" step="0.001" min="0" max="1"> <button id="chk">Check</button>
-  <div id="res" style="margin-top:8px;line-height:1.6"></div>
-</div>
-<div id="msg"></div>
-<div id="joy"><div id="knob"></div></div>
-<div id="tbtns"><button id="bFlow">💧 Hold: release NaOH</button><button class="alt" id="bSwirl">🌀 Swirl flask</button><button class="alt" id="bDrop">• One fine drop</button></div>
-<div id="help"><kbd>W A S D</kbd> move &nbsp; mouse = look around &nbsp; click = pick up / use &nbsp; <kbd>F</kbd> swirl flask &nbsp; <kbd>G</kbd> one fine drop &nbsp; <kbd>Esc</kbd> release mouse</div>
-<a class="back" href="experiments.html">← Experiments</a>
-
-<div id="start"><div class="box">
-  <h2>🔬 Welcome to the Virtual Lab</h2>
-  <p>You are now inside the laboratory. Walk up to the bench and use the bottles, burette and flask to carry out the titration yourself.<br>
-  The <b>HCl on the left side of the bench has an unknown concentration</b>. Your job is to find it.</p>
-  <button id="go">Enter the lab</button>
-  <p style="font-size:12px;color:#889">Works on desktop (keyboard + mouse) and on phones (touch controls, landscape is best). Needs an internet connection.</p>
-</div></div>
-
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<div id="top"><a class="pill" href="experiments.html">← Experiments</a><span class="pill" id="ttl">3D Lab</span><button class="pill" id="ptog">Panel</button></div>
+<div id="panel"><h3 id="h3"></h3><p class="sub" id="sub"></p><ol id="steps"></ol><div id="msg"></div><div id="ctl"></div><div id="rd"></div></div>
+<div id="tip"></div><div id="cross"></div>
+<div id="help">Drag = look · W A S D / arrows = walk · Click objects to use them</div>
+<div id="joy"><i></i></div>
+<div id="hub"><h1>3D Virtual Lab</h1><p style="color:#8fa3b5">Choose an experiment</p><div class="g" id="hubg"></div></div>
 <script type="module">
 import * as THREE from 'three';
-const isTouch=matchMedia('(pointer:coarse)').matches;
-
-/* ================= SCENE ================= */
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe8ef);
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.05,50);camera.rotation.order='YXZ';
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.8;
-renderer.shadowMap.enabled=!isTouch;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
-let envOK=false;
-try{const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
-  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;envOK=true}
-catch(e){console.warn('Reflection map unavailable, using plain lights',e)}
-scene.add(new THREE.HemisphereLight(0xffffff,0xd5dde6,envOK?.3:2.1));scene.add(new THREE.AmbientLight(0xffffff,envOK?.05:.5));
-const sun=new THREE.DirectionalLight(0xffffff,envOK?1.4:.8);sun.position.set(2,5,3);sun.castShadow=!isTouch;sun.shadow.mapSize.set(2048,2048);
-{const c=sun.shadow.camera;c.left=-4;c.right=4;c.top=4;c.bottom=-4;c.near=.5;c.far=14}sun.shadow.bias=-.0004;scene.add(sun);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-
-const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o));
-const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);scene.add(m);return m};
-
-/* room: futuristic white capsule */
-const WHITE=0xeaeff4, BLUE=0x1e9bff;
-const glow=(i=1)=>M(BLUE,{emissive:BLUE,emissiveIntensity:i,roughness:.4});
-box(8,.1,8,M(0xd6dee6,{roughness:.15,metalness:.15,emissive:0xffffff,emissiveIntensity:.02}),0,-.05,0);          // glossy floor
-box(.1,2,8,M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,roughness:.4}),-4,1,0);box(.1,2,8,M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,roughness:.4}),4,1,0);   // side walls
-box(8,2,.1,M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,roughness:.4}),0,1,-4);box(8,2,.1,M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,roughness:.4}),0,1,4);   // end walls
-// curved ceiling (half tunnel) with ribs and blue light bands
-const arch=new THREE.Group();arch.position.y=2;arch.scale.y=.3;scene.add(arch);
-const shell=new THREE.Mesh(new THREE.CylinderGeometry(4,4,8,64,1,true,Math.PI/2,Math.PI),M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,side:THREE.BackSide,roughness:.45}));shell.rotation.x=Math.PI/2;arch.add(shell);
-for(let i=0;i<9;i++){const z=-3.6+i*.9;
-  const rib=new THREE.Mesh(new THREE.TorusGeometry(3.97,.07,8,64,Math.PI),M(0xffffff,{roughness:.3}));rib.position.z=z;arch.add(rib);
-  if(i<8){const band=new THREE.Mesh(new THREE.CylinderGeometry(3.93,3.93,.5,64,1,true,Math.PI/2,Math.PI),M(BLUE,{emissive:BLUE,emissiveIntensity:1,side:THREE.BackSide}));band.rotation.x=Math.PI/2;band.position.z=z+.45;arch.add(band)}}
-[-4,4].forEach((z,k)=>{const cap=new THREE.Mesh(new THREE.CircleGeometry(4,48,0,Math.PI),M(WHITE,{emissive:0xffffff,emissiveIntensity:.04,side:THREE.DoubleSide,roughness:.45}));cap.position.z=z+(k?-.05:.05);arch.add(cap)});
-// dark groove + blue strip running around the walls
-box(.06,.1,8,M(0x1a2330),-3.94,1.15,0);box(.07,.035,8,glow(.9),-3.93,1.03,0);
-box(.06,.1,8,M(0x1a2330),3.94,1.15,0);box(.07,.035,8,glow(.9),3.93,1.03,0);
-box(8,.1,.06,M(0x1a2330),0,1.15,-3.94);box(8,.035,.07,glow(.9),0,1.03,-3.93);
-// hexagonal sliding doors on the side walls
-function hexDoor(x,z,ry){
-  const pts=[[-1.5,0],[-1,.75],[1,.75],[1.5,0],[1,-.75],[-1,-.75]];
-  const mk=()=>{const sh=new THREE.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));sh.closePath();return new THREE.ShapeGeometry(sh)};
-  const g=new THREE.Group();
-  const frame=new THREE.Mesh(mk(),M(0x2a3442));frame.scale.set(1.1,1.1,1);g.add(frame);
-  const door=new THREE.Mesh(mk(),M(0xffffff,{emissive:0xdfeeff,emissiveIntensity:.55}));door.position.z=.01;g.add(door);
-  const line=new THREE.Mesh(new THREE.BoxGeometry(.04,1.5,.02),M(0x5b6a7c));line.position.z=.02;g.add(line);
-  const edge=new THREE.Mesh(new THREE.BoxGeometry(.05,1.0,.02),glow(1));edge.position.set(.12,0,.03);g.add(edge);
-  g.position.set(x,1.1,z);g.rotation.y=ry;scene.add(g)}
-hexDoor(-3.9,-0.2,Math.PI/2);hexDoor(3.9,-0.2,-Math.PI/2);
-
-/* wall info screen (live clock) */
-const scr=document.createElement('canvas');scr.width=512;scr.height=256;const sctx=scr.getContext('2d');const scrTex=new THREE.CanvasTexture(scr);
-function drawScreen(){sctx.fillStyle='#1c2430';sctx.fillRect(0,0,512,256);sctx.fillStyle='#8fd0ff';sctx.font='bold 26px sans-serif';sctx.fillText('LABORATORY CONDITIONS',40,50);
- sctx.fillStyle='#fff';sctx.font='34px monospace';const d=new Date();sctx.fillText(d.toLocaleTimeString('en-GB'),40,110);sctx.fillText(d.toLocaleDateString('en-GB'),40,160);
- sctx.font='26px monospace';sctx.fillText('Temp 24.5 C   Humid 50 %',40,215);scrTex.needsUpdate=true}
-drawScreen();setInterval(drawScreen,1000);
-const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({toneMapped:false,map:scrTex}));screen.position.set(-2.5,1.75,-3.9);scene.add(screen);
-// big wall display (graph paper style)
-const bc=document.createElement('canvas');bc.width=1024;bc.height=576;const bx=bc.getContext('2d');
-bx.fillStyle='#fff';bx.fillRect(0,0,1024,576);
-bx.fillStyle='#10223a';bx.font='bold 34px sans-serif';bx.fillText('ACID–BASE TITRATION',40,56);
-bx.font='22px sans-serif';bx.fillStyle='#445';bx.fillText('Ma × Va = Mb × Vb',40,92);
-bx.strokeStyle='#9aa7b4';bx.lineWidth=1;for(let i=0;i<=20;i++){bx.beginPath();bx.moveTo(110+i*40,130);bx.lineTo(110+i*40,490);bx.stroke()}for(let j=0;j<=9;j++){bx.beginPath();bx.moveTo(110,130+j*40);bx.lineTo(910,130+j*40);bx.stroke()}
-bx.strokeStyle='#223';bx.lineWidth=3;bx.beginPath();bx.moveTo(110,130);bx.lineTo(110,490);bx.lineTo(910,490);bx.stroke();
-bx.fillStyle='#223';bx.font='20px sans-serif';bx.fillText('Volume of NaOH added (mL)',390,535);bx.save();bx.translate(60,380);bx.rotate(-Math.PI/2);bx.fillText('pH',0,0);bx.restore();
-bx.fillStyle='#e53935';bx.beginPath();bx.arc(780,60,9,0,7);bx.fill();bx.fillStyle='#223';bx.fillText('Experimental',800,67);bx.beginPath();bx.arc(780,95,9,0,7);bx.fill();bx.fillText('Theoretical',800,102);
-const bTex=new THREE.CanvasTexture(bc);
-const wb=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.8),new THREE.MeshBasicMaterial({toneMapped:false,map:bTex}));wb.position.set(1.6,1.95,-3.9);scene.add(wb);
-box(3.36,1.96,.04,M(0x2a3442),1.6,1.95,-3.93);
-box(3.36,.03,.05,glow(1),1.6,.96+.0,-3.9);
-
-
-/* main bench */
-const BZ=-1.5,TOP=.9;
-function octo(sx,sz){const hx=1.8*sx,hz=.55*sz,c=.35;const sh=new THREE.Shape();
-  [[-hx+c,-hz],[hx-c,-hz],[hx,-hz+c*.9],[hx,hz-c*.9],[hx-c,hz],[-hx+c,hz],[-hx,hz-c*.9],[-hx,-hz+c*.9]].forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));sh.closePath();return sh}
-function slab(sx,sz,y0,h,mat){const m=new THREE.Mesh(new THREE.ExtrudeGeometry(octo(sx,sz),{depth:h,bevelEnabled:false}),mat);m.rotation.x=-Math.PI/2;m.position.set(0,y0,BZ);scene.add(m);return m}
-slab(1,1,TOP-.06,.06,M(0xffffff,{roughness:.25}));                       // glossy top
-slab(.93,.9,.1,TOP-.16,M(0xf3f6f9,{roughness:.35}));                     // body
-slab(.97,.95,.0,.06,glow(1.1));
-slab(.96,.94,.06,.08,M(0x1a2330));                                          // blue glow near floor
-slab(.97,.95,.14,.025,glow(1.1));                                        // blue line above it
-slab(.99,.98,TOP-.12,.04,glow(.8));                                      // blue line under the top
-// glowing floor ring around the bench
-const ring=new THREE.Mesh(new THREE.RingGeometry(2.55,2.62,64),new THREE.MeshBasicMaterial({color:BLUE,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.scale.set(1,.55,1);ring.position.set(0,.012,BZ);scene.add(ring);
-// small measuring device on the bench
-const dc=document.createElement('canvas');dc.width=128;dc.height=64;const dx=dc.getContext('2d');dx.fillStyle='#0d1f17';dx.fillRect(0,0,128,64);dx.fillStyle='#7cf29a';dx.font='bold 26px monospace';dx.fillText('READY',22,40);
-const dev=new THREE.Group();dev.add(new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.2),M(0xf1f5f8)));
-const dscr=new THREE.Mesh(new THREE.PlaneGeometry(.2,.09),new THREE.MeshBasicMaterial({toneMapped:false,map:new THREE.CanvasTexture(dc)}));dscr.position.set(0,.07,.05);dscr.rotation.x=-.9;dev.add(dscr);
-const devGlow=new THREE.Mesh(new THREE.BoxGeometry(.28,.012,.2),glow(1));devGlow.position.y=-.05;dev.add(devGlow);
-dev.position.set(1.55,TOP+.05,BZ+.08);scene.add(dev);
-// test-tube rack
-const rack=new THREE.Group();rack.add(new THREE.Mesh(new THREE.BoxGeometry(.2,.012,.07),M(0x2f3b48)));
-[0xf2d79a,0x9fcbf2,0xf3b6d8,0xcfe8ff,0xb8e8c4].forEach((c,i)=>{const tb=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.1,12),new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:.7,roughness:.1}));tb.position.set(-.08+i*.04,.056,0);rack.add(tb)});
-rack.position.set(.42,TOP+.006,BZ+.2);scene.add(rack);
-// floating lab-notes tablet
-const tcv=document.createElement('canvas');tcv.width=256;tcv.height=160;const tcx=tcv.getContext('2d');
-tcx.fillStyle='#fff';tcx.fillRect(0,0,256,160);tcx.fillStyle='#1e9bff';tcx.fillRect(0,0,256,26);tcx.fillStyle='#fff';tcx.font='bold 16px sans-serif';tcx.fillText('LAB NOTES',10,19);
-tcx.fillStyle='#334';tcx.font='13px sans-serif';['1. Fill the burette (NaOH)','2. Add HCl to the flask','3. Add the indicator','4. Titrate to faint pink','5. Calculate [HCl]'].forEach((l,i)=>tcx.fillText(l,12,50+i*21));
-const tab=new THREE.Mesh(new THREE.PlaneGeometry(.3,.19),new THREE.MeshBasicMaterial({toneMapped:false,map:new THREE.CanvasTexture(tcv)}));tab.position.set(-1.45,TOP+.22,BZ+.05);tab.rotation.y=.35;scene.add(tab);
-box(.012,.18,.012,M(0x9aa5b1),-1.45,TOP+.09,BZ+.05);
-// back counter with instruments
-box(7,.82,.5,M(0xf3f6f9,{roughness:.3}),0,.41,-3.7);box(7.02,.03,.52,glow(1.3),0,.84,-3.7);
-for(let i=0;i<8;i++)box(.02,.66,.01,M(0xc5ced8),-3.5+i,.41,-3.44);
-box(.4,.18,.3,M(0xf1f5f8,{roughness:.3}),-2.9,.945,-3.7);box(.38,.02,.28,glow(1.4),-2.9,1.045,-3.7);
-{const cf=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,32),M(0xf1f5f8,{roughness:.3}));cf.position.set(-1.7,.9,-3.7);scene.add(cf);
- const lid=new THREE.Mesh(new THREE.CylinderGeometry(.145,.145,.03,32),glow(1.4));lid.position.set(-1.7,.975,-3.7);scene.add(lid)}
-[0xf2d79a,0x9fcbf2,0xf3b6d8,0xb8e8c4].forEach((c,i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.14,20),new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:.75,roughness:.15}));b.position.set(2.3+i*.28,.92,-3.68);scene.add(b)});
-
-/* decoration on bench: balance + beaker */
-const bal=box(.3,.06,.25,M(0xdfe6ec),1.2,TOP+.03,BZ);box(.18,.01,.16,M(0x333c46),1.2,TOP+.065,BZ);
-const bk=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.1,24,1,true),new THREE.MeshPhysicalMaterial({color:0xcfe8ff,transparent:true,opacity:.3,side:THREE.DoubleSide}));bk.position.set(-1.3,TOP+.05,BZ+.1);scene.add(bk);
-
-
-/* ================= EQUIPMENT ================= */
-const pick=[];  // meshes that can be clicked
-function tag(g,id,name){g.traverse(o=>{if(o.isMesh){o.userData.id=id;o.userData.name=name;pick.push(o)}})}
-function label(txt,sub,bg){const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,160);x.fillStyle='#fff';x.fillRect(8,8,240,144);x.fillStyle='#10223a';x.textAlign='center';x.font='bold 54px sans-serif';x.fillText(txt,128,78);x.font='34px sans-serif';x.fillText(sub,128,125);return new THREE.CanvasTexture(c)}
-function mkBottle(x,txt,sub,col,small){
-  const g=new THREE.Group();const s=small?1:1.35;
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.05*s,.05*s,.14*s,24),new THREE.MeshPhysicalMaterial({color:col,transparent:true,opacity:.75,roughness:.2}));body.position.y=.07*s;g.add(body);
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.02*s,.03*s,.04*s,16),body.material);neck.position.y=.16*s;g.add(neck);
-  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.024*s,.024*s,.025*s,16),M(small?0x222a33:0x2f3b48));cap.position.y=.195*s;g.add(cap);
-  const lb=new THREE.Mesh(new THREE.PlaneGeometry(.075*s,.05*s),new THREE.MeshBasicMaterial({toneMapped:false,map:label(txt,sub,'#'+col.toString(16).padStart(6,'0'))}));lb.position.set(0,.075*s,.0505*s);g.add(lb);
-  g.position.set(x,TOP,BZ+.2);scene.add(g);return g}
-const bHCl=mkBottle(-.95,'HCl','? M',0xf2d79a);tag(bHCl,'hcl','HCl (unknown concentration)');
-const bNaOH=mkBottle(-.6,'NaOH','0.1 M',0x9fcbf2);tag(bNaOH,'naoh','NaOH 0.1 M');
-const bInd=mkBottle(.85,'Phth','indicator',0xf3b6d8,true);tag(bInd,'ind','Phenolphthalein indicator');
-
-/* stand + burette */
-const stand=new THREE.Group();
-const sm=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);stand.add(m)};
-sm(new THREE.BoxGeometry(.3,.02,.2),M(0x2f3a46),-.12,TOP+.01,BZ);
-sm(new THREE.CylinderGeometry(.009,.009,1.2,10),M(0x3a4552),-.15,TOP+.6,BZ);
-[1.55,1.85].forEach(y=>sm(new THREE.BoxGeometry(.18,.012,.02),M(0x3a4552),-.065,y,BZ));
-scene.add(stand);
-const BU0=1.25,BUH=.7;
-const buret=new THREE.Mesh(new THREE.CylinderGeometry(.0125,.0125,BUH,16,1,true),new THREE.MeshPhysicalMaterial({color:0xcfe6fa,transparent:true,opacity:.42,side:THREE.DoubleSide}));buret.position.set(0,BU0+BUH/2,BZ);scene.add(buret);
-// graduation marks
-for(let i=0;i<=50;i+=2){const m=new THREE.Mesh(new THREE.BoxGeometry(i%10?.012:.022,.0012,.001),new THREE.MeshBasicMaterial({color:0x223}));m.position.set(.0,BU0+BUH-(i/50)*BUH,BZ+.0128);scene.add(m)}
-const bLiq=new THREE.Mesh(new THREE.CylinderGeometry(.0115,.0115,1,16),new THREE.MeshStandardMaterial({color:0x3d9bf2,transparent:true,opacity:.85}));bLiq.visible=false;scene.add(bLiq);
-const cockG=new THREE.Group();
-const cb=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.05,12),M(0x6b7782));cb.rotation.z=Math.PI/2;cockG.add(cb);
-const hnd=new THREE.Mesh(new THREE.BoxGeometry(.03,.012,.012),M(0x2f9bff));hnd.position.set(.03,0,0);cockG.add(hnd);
-const tip=new THREE.Mesh(new THREE.CylinderGeometry(.004,.01,.07,10),new THREE.MeshPhysicalMaterial({color:0xdff0ff,transparent:true,opacity:.5}));tip.position.set(0,-.045,0);cockG.add(tip);
-cockG.position.set(0,BU0-.03,BZ);scene.add(cockG);tag(cockG,'cock','Stopcock (hold to release)');
-const TIPY=BU0-.03-.08;
-
-/* flask */
-const FH=.18;
-function prof(h,inset,close){const r=y=>y<=.12?.08-.055*(y/.12):.025;const p=[new THREE.Vector2(.0001,0)];const hh=Math.min(h,FH);for(let i=0;i<=14;i++){const y=hh*i/14;p.push(new THREE.Vector2(Math.max(.002,r(y)-inset),y))}if(close)p.push(new THREE.Vector2(.0001,hh));return p}
-const flask=new THREE.Group();
-const glass=new THREE.Mesh(new THREE.LatheGeometry(prof(FH,0,false),36),new THREE.MeshPhysicalMaterial({color:0xd3e8f8,transparent:true,opacity:.38,side:THREE.DoubleSide,roughness:.05}));flask.add(glass);
-const liq=new THREE.Mesh(new THREE.LatheGeometry(prof(.05,.004,true),32),new THREE.MeshStandardMaterial({color:0xb9dcf3,transparent:true,opacity:.7}));liq.visible=false;flask.add(liq);
-flask.position.set(0,TOP,BZ);scene.add(flask);tag(flask,'flask','Flask (F = swirl)');
-// falling drops
-const drops=[0,1,2].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.0045,10,10),new THREE.MeshBasicMaterial({color:0x6fb6ff}));d.visible=false;scene.add(d);return d});
-
-/* guide arrow */
-const arrow=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,12),new THREE.MeshBasicMaterial({color:0xffc400}));arrow.rotation.x=Math.PI;scene.add(arrow);
-
-/* ================= EXPERIMENT STATE ================= */
-const STEPS=['Click the NaOH bottle to fill the burette with 0.1 M NaOH','Click the HCl bottle (unknown concentration) to put 25 mL into the flask','Click the indicator bottle (phenolphthalein) to add 2 drops','Hold the stopcock to release NaOH. Swirl the flask now and then (F). Stop at the first faint pink that stays','Read the burette and calculate the HCl concentration'];
 const $=id=>document.getElementById(id);
-$('stepList').innerHTML=STEPS.map((t,i)=>`<li id="s${i}">${t}</li>`).join('');
-let cur=0;function setStep(n){cur=n;STEPS.forEach((_,i)=>$('s'+i).className=i<n?'done':i==n?'active':'')}
-const CONC=Math.round((.08+Math.random()*.04)*1000)/1000;
-let st;
-function init(){st={filled:false,flask:false,ind:false,used:0,flow:false,flash:0,swirl:0};setStep(0);$('calc').style.display='none';$('res').textContent='';$('ans').value='';refreshLiquids()}
-function pH(){const na=CONC*25,nb=st.used*.1,tot=25+st.used;if(Math.abs(na-nb)<1e-9)return 7;return nb<na?-Math.log10((na-nb)/tot):14+Math.log10((nb-na)/tot)}
-let msgT;function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',3200)}
-function add(v){if(!(st.filled&&st.flask&&st.ind)){msg('First fill the burette, add the acid to the flask and add the indicator.');st.flow=false;return}
-  if(st.used>=50)return;const before=pH();st.used=Math.min(50,st.used+v);
-  if(before<8.2){const prox=Math.max(0,Math.min(1,1-(CONC*25-st.used*.1)/.6));st.flash=Math.max(st.flash,.12+.55*prox)}
-  if(cur<3)setStep(3)}
-const clearC=new THREE.Color(0xb9dcf3),pinkC=new THREE.Color(0xec40a0);
-let lastVol=-1;
-function refreshLiquids(){
-  if(st.filled){const h=Math.max(.001,BUH*(1-st.used/50));bLiq.visible=true;bLiq.scale.set(1,h,1);bLiq.position.set(0,BU0+h/2,BZ)}else bLiq.visible=false;
-  liq.visible=st.flask;
-  if(st.flask){const vol=25+st.used;if(vol!==lastVol){const h=.03+vol*.0014;liq.geometry.dispose();liq.geometry=new THREE.LatheGeometry(prof(h,.004,true),32);lastVol=vol}}
-  let a=0;if(st.ind){const p=pH();a=p<8.2?0:Math.min(.85,(p-8.2)/1.6*.85);a=Math.max(a,st.flash)}
-  liq.material.color.copy(clearC).lerp(pinkC,a);liq.material.opacity=.65+.25*a;
-  $('rv').textContent=st.filled?st.used.toFixed(2)+' mL':'-- mL';
-}
-const wig=new Map();function wiggle(g){wig.set(g,1)}
-function press(id){
-  if(id=='naoh'){if(st.filled)return msg('The burette is already filled.');st.filled=true;wiggle(bNaOH);setStep(1)}
-  else if(id=='hcl'){if(!st.filled)return msg('First fill the burette with NaOH.');if(st.flask)return;st.flask=true;wiggle(bHCl);setStep(2)}
-  else if(id=='ind'){if(!st.flask)return msg('First add HCl to the flask.');if(st.ind)return;st.ind=true;wiggle(bInd);setStep(3)}
-  else if(id=='cock'){if(st.filled&&st.flask&&st.ind)st.flow=true;else msg('Complete steps 1-3 before opening the stopcock.')}
-  else if(id=='flask'){doSwirl()}
-}
-function doSwirl(){if(st.flask){st.swirl=1.4;st.flash=0}}
-$('reset').onclick=init;
-$('chk').onclick=()=>{const a=parseFloat($('ans').value);if(isNaN(a))return;const exp=.1*st.used/25,ep=250*CONC,ok=Math.abs(a-exp)<=.0015,good=Math.abs(st.used-ep)<=.4;
-  $('res').innerHTML=ok?`✅ Correct calculation: ${exp.toFixed(4)} M<br>`+(good?`Your endpoint was very accurate! Actual concentration: ${CONC.toFixed(3)} M`:`Your endpoint was slightly ${st.used>ep?'over':'under'}. Actual concentration: ${CONC.toFixed(3)} M. Try again.`):`❌ Try again: M<sub>acid</sub> = (0.1 × V<sub>NaOH</sub>) / 25`};
+const isTouch=matchMedia('(pointer:coarse)').matches;
+const TOP=.9,BZ=-1.5;
+const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 
-/* ================= CONTROLS ================= */
-let yaw=0,pitch=-.15,locked=false,free=false;const keys={};
-const pos=new THREE.Vector3(0,1.6,.1);
-$('go').onclick=()=>{$('start').style.display='none';if(isTouch){free=true;return}renderer.domElement.requestPointerLock?.()};
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&!free)$('start').style.display='flex'});
-document.addEventListener('pointerlockerror',()=>{free=true;$('start').style.display='none'});
-document.addEventListener('mousemove',e=>{
-  if(locked){yaw-=e.movementX*.0022;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0022))}
-  mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight*2-1)});
-const mouse=new THREE.Vector2();
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code=='KeyF')doSwirl();if(e.code=='KeyG')add(.05)});
-addEventListener('keyup',e=>keys[e.code]=false);
-const rc=new THREE.Raycaster();rc.far=3.2;let hover=null;
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;if(hover)press(hover.userData.id)});
-const stopFlow=()=>st.flow=false;addEventListener('pointerup',e=>{if(e.pointerType!=='touch')stopFlow()});document.addEventListener('pointerlockchange',stopFlow);
+/* ---------------- renderer, scene, room ---------------- */
+const renderer=new THREE.WebGLRenderer({antialias:!isTouch});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.prepend(renderer.domElement);
+const canvas=renderer.domElement;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe8ef);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.03,40);camera.rotation.order='YXZ';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+scene.add(new THREE.HemisphereLight(0xffffff,0xb4c2d0,1.05));
+const sun=new THREE.DirectionalLight(0xffffff,1.15);sun.position.set(2,4,3);scene.add(sun);
+const sun2=new THREE.DirectionalLight(0xbfe0ff,.55);sun2.position.set(-3,3,-2);scene.add(sun2);
 
-/* ---------- touch controls (phones / tablets) ---------- */
-const joy={x:0,y:0};
-if(isTouch){
-  // virtual joystick (walk)
-  const jel=$('joy'),knob=$('knob');let jid=null,jc=null;
-  const jmove=t=>{const dx=t.clientX-jc.x,dy=t.clientY-jc.y,m=Math.min(1,Math.hypot(dx,dy)/45),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*m;joy.y=Math.sin(a)*m;knob.style.transform=`translate(${joy.x*45}px,${joy.y*45}px)`};
-  jel.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];jid=t.identifier;const r=jel.getBoundingClientRect();jc={x:r.left+r.width/2,y:r.top+r.height/2};jmove(t)},{passive:false});
-  jel.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===jid)jmove(t)},{passive:false});
-  const jend=e=>{for(const t of e.changedTouches)if(t.identifier===jid){jid=null;joy.x=0;joy.y=0;knob.style.transform='translate(0,0)'}};
-  jel.addEventListener('touchend',jend);jel.addEventListener('touchcancel',jend);
-  // drag to look, tap to use (with a little aim assist)
-  const cv=renderer.domElement;cv.style.touchAction='none';
-  let lid=null,lx=0,ly=0,t0=0,moved=0,holdCock=false,cand=null;
-  const pickAt=(x,y)=>{for(const o of [[0,0],[24,0],[-24,0],[0,24],[0,-24]]){rc.setFromCamera(new THREE.Vector2((x+o[0])/innerWidth*2-1,-((y+o[1])/innerHeight*2-1)),camera);const h=rc.intersectObjects(pick,false);if(h.length)return h[0].object}return null};
-  cv.addEventListener('touchstart',e=>{e.preventDefault();if(lid!==null)return;const t=e.changedTouches[0];lid=t.identifier;lx=t.clientX;ly=t.clientY;t0=performance.now();moved=0;holdCock=false;cand=pickAt(lx,ly);if(cand&&cand.userData.id==='cock'){holdCock=true;press('cock')}},{passive:false});
-  cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===lid){const dx=t.clientX-lx,dy=t.clientY-ly;lx=t.clientX;ly=t.clientY;moved+=Math.abs(dx)+Math.abs(dy);if(!holdCock){yaw-=dx*.005;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy*.005))}}},{passive:false});
-  const lend=e=>{for(const t of e.changedTouches)if(t.identifier===lid){lid=null;if(holdCock){st.flow=false;holdCock=false}else if(cand&&moved<14&&performance.now()-t0<600)press(cand.userData.id);cand=null}};
-  cv.addEventListener('touchend',lend);cv.addEventListener('touchcancel',e=>{cand=null;lend(e)});
-  // on-screen buttons
-  const bF=$('bFlow'),flowOn=e=>{e.preventDefault();press('cock')},flowOff=e=>{e.preventDefault();st.flow=false};
-  bF.addEventListener('touchstart',flowOn,{passive:false});bF.addEventListener('touchend',flowOff,{passive:false});bF.addEventListener('touchcancel',flowOff,{passive:false});
-  $('bSwirl').addEventListener('touchstart',e=>{e.preventDefault();doSwirl()},{passive:false});
-  $('bDrop').addEventListener('touchstart',e=>{e.preventDefault();add(.05)},{passive:false});
-}
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05},o||{}));
+const GL=o=>new THREE.MeshPhysicalMaterial(Object.assign({color:0xd6ebfa,transparent:true,opacity:.26,roughness:.05,metalness:0,side:THREE.DoubleSide,depthWrite:false},o||{}));
+const LQ=c=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.86,roughness:.2});
+const GLOW=(c,i)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i==null?1:i,roughness:.4});
+const BLUE=0x1e9bff;
+function box(w,h,d,mat,x,y,z,par){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(par||scene).add(m);return m}
+function cyl(rt,rb,h,mat,x,y,z,par,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||28),mat);m.position.set(x,y,z);(par||scene).add(m);return m}
+function sph(r,mat,x,y,z,par){const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat);m.position.set(x,y,z);(par||scene).add(m);return m}
 
-/* ================= LOOP ================= */
-const clock=new THREE.Clock();let t=0;
-function loop(){
-  const dt=Math.min(.05,clock.getDelta());t+=dt;
-  // look (arrow keys always, mouse when locked)
-  if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
-  // move
-  const f=Math.max(-1,Math.min(1,(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y)),s=Math.max(-1,Math.min(1,(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x));
-  const sp=2.0*dt;pos.x+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp;pos.z+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
-  pos.x=Math.max(-3.5,Math.min(3.5,pos.x));pos.z=Math.max(-3.4,Math.min(3.5,pos.z));
-  if(Math.abs(pos.x)<2.0&&pos.z<-.6&&pos.z>-2.3)pos.z=-.6;                     // bench
-  if(Math.abs(pos.x)<1.0&&pos.z<=-2.3)pos.z=-2.3;                                // (not behind bench)
+/* room */
+box(7.4,.1,5.2,M(0xe6ecf1,{roughness:.35}),0,-.05,-.1);                       // floor
+box(7.4,3.3,.1,M(0xf4f7fa),0,1.65,-2.65);                                    // back wall
+box(.1,3.3,5.2,M(0xeef3f7),-3.7,1.65,-.1);box(.1,3.3,5.2,M(0xeef3f7),3.7,1.65,-.1);box(7.4,3.3,.1,M(0xf4f7fa),0,1.65,2.5);
+box(7.4,.08,5.2,M(0xffffff),0,3.3,-.1);
+for(const x of[-2.4,0,2.4])for(const z of[-1.2,.9])box(1.6,.04,.5,new THREE.MeshBasicMaterial({color:0xffffff}),x,3.26,z);
+for(const s of[-1,1]){box(.04,.05,5.2,GLOW(BLUE,1.4),s*3.64,.25,-.1);box(.04,.05,5.2,GLOW(BLUE,1.4),s*3.64,2.7,-.1)}
+box(7.3,.05,.04,GLOW(BLUE,1.4),0,.25,-2.6);box(7.3,.05,.04,GLOW(BLUE,1.4),0,2.9,-2.6);
+/* bench */
+const benchMat=M(0xf2f5f8,{roughness:.4});
+box(4.2,.05,.95,M(0x2d3844,{roughness:.35}),0,TOP-.025,BZ);
+box(4.1,.84,.88,benchMat,0,.42,BZ);
+box(4.12,.03,.9,GLOW(BLUE,1.1),0,.2,BZ+.0);
+for(const x of[-1.4,0,1.4])box(1.3,.62,.01,M(0xdfe7ee),x,.5,BZ+.445);
+/* side shelves with decoration */
+for(let i=0;i<5;i++){const c=[0xf2d79a,0x9fcbf2,0xf3b6d8,0xb9e6c1,0xd8c7f0][i];cyl(.045,.045,.16,M(c,{transparent:true,opacity:.85}),-3.1+i*.2,1.38,-2.5)}
+box(1.5,.04,.25,M(0xdfe7ee),-2.7,1.28,-2.5);box(1.5,.04,.25,M(0xdfe7ee),2.7,1.28,-2.5);
+for(let i=0;i<5;i++){const c=[0xf2d79a,0x9fcbf2,0xf3b6d8,0xb9e6c1,0xd8c7f0][(i+2)%5];cyl(.045,.045,.16,M(c,{transparent:true,opacity:.85}),2.1+i*.2,1.38,-2.5)}
+
+/* ---------------- helpers for experiments ---------------- */
+const pickables=[];
+function click(obj,label,fn){obj.traverse(o=>{if(o.isMesh){o.userData.fn=fn;o.userData.label=label;pickables.push(o)}})}
+function plate(text,w,h,bg,fg,font){const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const x=c.getContext('2d');x.fillStyle=bg||'#ffffff';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#334';x.lineWidth=5;x.strokeRect(2,2,c.width-4,c.height-4);x.fillStyle=fg||'#17325c';x.font=font||'bold 34px sans-serif';x.textAlign='center';x.textBaseline='middle';
+  const lines=String(text).split('\n');lines.forEach((t,i)=>x.fillText(t,c.width/2,c.height/2+(i-(lines.length-1)/2)*38));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false}))}
+function screen(w,h,px,x,y,z,par,ry){const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/w);const ctx=c.getContext('2d');const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));m.position.set(x,y,z);if(ry)m.rotation.y=ry;(par||scene).add(m);m.draw=fn=>{fn(ctx,c.width,c.height);tex.needsUpdate=true};return m}
+function beaker(r,h){const g=new THREE.Group();
+  const wall=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32,1,true),GL());wall.position.y=h/2;
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.004,32),GL({opacity:.45}));base.position.y=.002;
+  const liq=new THREE.Mesh(new THREE.CylinderGeometry(r*.96,r*.96,1,32),LQ(0xbfe0f5));
+  g.add(wall,base,liq);g.liq=liq;g.h=h;
+  g.setLevel=f=>{const hh=Math.max(.0001,f*h*.92);liq.scale.y=hh;liq.position.y=hh/2+.004;liq.visible=f>.001;g.level=f};
+  g.setColor=c=>liq.material.color.set(c);g.setLevel(0);return g}
+function flask(){const g=new THREE.Group(),R=.07,hh=.16;
+  const prof=[[.0001,0],[R,0],[R,.006],[.022,.1],[.022,.155],[.028,.162]].map(p=>new THREE.Vector2(p[0],p[1]));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(prof,36),GL()));
+  const rad=y=>y<=.006?R:y<=.1?R-(R-.022)*(y-.006)/.094:.022;
+  const liq=new THREE.Mesh(new THREE.BufferGeometry(),LQ(0xbfe0f5));g.add(liq);g.liq=liq;
+  g.setLevel=f=>{const L=clamp(f,0,1)*.13;liq.visible=L>.002;if(!liq.visible)return;liq.geometry.dispose();const pts=[];pts.push(new THREE.Vector2(.0001,.004));pts.push(new THREE.Vector2(rad(.006)*.97,.004));for(let k=1;k<=6;k++){const y=.004+(L-.004)*k/6;pts.push(new THREE.Vector2(rad(y)*.96,y))}pts.push(new THREE.Vector2(.0001,L));liq.geometry=new THREE.LatheGeometry(pts,32)};
+  g.setColor=c=>liq.material.color.set(c);g.setLevel(0);return g}
+function tube(h,r){const g=new THREE.Group();{const w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18,1,true),GL());w.position.set(0,h/2+r,0);g.add(w)}
+  const b=new THREE.Mesh(new THREE.SphereGeometry(r,16,10,0,TAU,Math.PI/2,Math.PI/2),GL());b.position.y=r;g.add(b);
+  const liq=new THREE.Mesh(new THREE.CylinderGeometry(r*.88,r*.88,1,16),LQ(0xbfe0f5));g.add(liq);g.liq=liq;
+  g.setLevel=f=>{const hh=Math.max(.0001,f*h*.9);liq.scale.y=hh;liq.position.y=hh/2+r;liq.visible=f>.001};g.setColor=c=>liq.material.color.set(c);g.setLevel(0);return g}
+function bottle(label,sub,col,h,r){const g=new THREE.Group();h=h||.2;r=r||.05;
+  {const bd=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),M(col,{transparent:true,opacity:.88,roughness:.15}));bd.position.set(0,h/2,0);g.add(bd)}
+  const cap=cyl(r*.55,r*.55,.035,M(0x34404c),0,h+.015,0,g);const neck=cyl(r*.5,r*.7,.03,M(col,{transparent:true,opacity:.88}),0,h,0,g);
+  const p=plate(label+(sub?'\n'+sub:''),r*1.9,h*.55);p.position.set(0,h*.5,r+.002);g.add(p);return g}
+function ruler(){}
+function curve3(pts){return new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)))}
+function wire(a,b,col,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),len=A.distanceTo(B),m=new THREE.Mesh(new THREE.CylinderGeometry(r||.006,r||.006,len,10),M(col||0x222a33));m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());scene.add(m);return m}
+function grad(stops,x){if(x<=stops[0][0])return stops[0][1];for(let i=1;i<stops.length;i++)if(x<=stops[i][0]){const t=(x-stops[i-1][0])/(stops[i][0]-stops[i-1][0]),a=new THREE.Color(stops[i-1][1]),b=new THREE.Color(stops[i][1]);return a.lerp(b,t)}return new THREE.Color(stops[stops.length-1][1])}
+const css=c=>'#'+new THREE.Color(c).getHexString();
+function drawGraphFrame(x,w,h,ox,oy,gw,gh,xl,yl,xmax,ymax,xt,yt){x.fillStyle='#fff';x.fillRect(ox,oy,gw,gh);x.strokeStyle='#dde3ea';x.lineWidth=1;for(let i=1;i<5;i++){x.beginPath();x.moveTo(ox+gw*i/5,oy);x.lineTo(ox+gw*i/5,oy+gh);x.moveTo(ox,oy+gh*i/5);x.lineTo(ox+gw,oy+gh*i/5);x.stroke()}x.strokeStyle='#334';x.lineWidth=2;x.strokeRect(ox,oy,gw,gh);x.fillStyle='#334';x.font='15px sans-serif';x.textAlign='center';x.fillText(xl,ox+gw/2,oy+gh+36);x.save();x.translate(ox-48,oy+gh/2);x.rotate(-Math.PI/2);x.fillText(yl,0,0);x.restore();
+  for(let i=0;i<=5;i++){x.fillText(xt(xmax*i/5),ox+gw*i/5,oy+gh+16);x.textAlign='right';x.fillText(yt(ymax*(1-i/5)),ox-6,oy+gh*i/5+5);x.textAlign='center'}x.textAlign='left'}
+
+/* ---------------- HUD API ---------------- */
+const V={};let updaters=[],hintTarget=null,stepList=[];
+const hintCone=new THREE.Mesh(new THREE.ConeGeometry(.03,.07,14),new THREE.MeshBasicMaterial({color:0xffc400}));hintCone.rotation.x=Math.PI;hintCone.visible=false;scene.add(hintCone);
+const L={
+  scene,TOP,BZ,
+  steps(list){stepList=list;$('steps').innerHTML=list.map((t,i)=>'<li id="st'+i+'">'+t+'</li>').join('');L.step(0)},
+  step(n){stepList.forEach((_,i)=>{const e=$('st'+i);if(e)e.className=i<n?'done':i==n?'active':''})},
+  msg(t){const m=$('msg');m.style.display='block';m.textContent=t;clearTimeout(L._mt);L._mt=setTimeout(()=>m.style.display='none',4500)},
+  read(h){$('rd').innerHTML=h},
+  view(z,p){pos.z=z;pitch=p},
+  hint(o){hintTarget=o;hintCone.visible=!!o},
+  on(fn){updaters.push(fn)},
+  slider(id,label,min,max,step,val,fmt,cb){V[id]=val;const d=document.createElement('div');d.className='ctl';d.innerHTML='<label><span>'+label+'</span><b></b></label><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">';const i=d.querySelector('input'),b=d.querySelector('b');
+    const upd=()=>{V[id]=+i.value;b.textContent=fmt?fmt(V[id]):V[id]};i.oninput=()=>{upd();cb&&cb(V[id])};upd();$('ctl').appendChild(d)},
+  select(id,label,opts,cb){V[id]=opts[0][1];V[id+'_i']=0;const d=document.createElement('div');d.className='ctl';d.innerHTML='<label><span>'+label+'</span></label><select>'+opts.map((o,i)=>'<option value="'+i+'">'+o[0]+'</option>').join('')+'</select>';const s=d.querySelector('select');
+    s.onchange=()=>{V[id]=opts[+s.value][1];V[id+'_i']=+s.value;cb&&cb(V[id],+s.value)};$('ctl').appendChild(d)},
+  button(label,fn,alt){const b=document.createElement('button');b.className='btn'+(alt?' alt':'');b.textContent=label;b.onclick=fn;$('ctl').appendChild(b);return b},
+  monitor(){const m=screen(2.6,1.3,1024,0,1.95,-2.57);box(2.74,1.42,.05,M(0x1c2430),0,1.95,-2.6);box(2.8,.04,.02,GLOW(BLUE,1.6),0,1.2,-2.56);L.mon=m;return m},
+  V,click,box,cyl,sph,M,GL,LQ,GLOW,plate,screen,beaker,flask,tube,bottle,wire,grad,css,drawGraphFrame,THREE,clamp,lerp,TAU
+};
+
+/* ---------------- controls ---------------- */
+let yaw=0,pitch=-.28;const pos=new THREE.Vector3(0,1.55,.15);const keys={};
+addEventListener('keydown',e=>{keys[e.code]=true});addEventListener('keyup',e=>{keys[e.code]=false});
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,joyV={x:0,y:0};
+function pickAt(cx,cy){mv.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(mv,camera);const h=ray.intersectObjects(pickables,false).filter(o=>o.object.visible);return h.length?h[0].object:null}
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false,id:e.pointerId};canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{
+  if(down&&down.id===e.pointerId){const dx=e.clientX-down.lx,dy=e.clientY-down.ly;down.lx=e.clientX;down.ly=e.clientY;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true;if(down.moved){yaw-=dx*.0042;pitch=clamp(pitch-dy*.0042,-1.3,1.2)}}
+  else if(!isTouch){const o=pickAt(e.clientX,e.clientY),t=$('tip');if(o){t.style.display='block';t.style.left=(e.clientX+14)+'px';t.style.top=(e.clientY+12)+'px';t.textContent=o.userData.label;canvas.style.cursor='pointer'}else{t.style.display='none';canvas.style.cursor='default'}}});
+const endDrag=e=>{if(down&&down.id===e.pointerId){if(!down.moved){const o=pickAt(e.clientX,e.clientY);if(o&&o.userData.fn)o.userData.fn()}down=null}};
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',()=>{down=null});
+const joy=$('joy'),jk=joy.querySelector('i');let jid=null;
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(e.pointerId)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-60)/50,y=(e.clientY-r.top-60)/50,l=Math.hypot(x,y)||1,k=Math.min(1,l);joyV.x=x/l*k;joyV.y=y/l*k;jk.style.transform='translate('+joyV.x*30+'px,'+joyV.y*30+'px)'});
+const jend=e=>{if(e.pointerId===jid){jid=null;joyV={x:0,y:0};jk.style.transform='none'}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+$('ptog').onclick=()=>$('panel').classList.toggle('min');
+
+/* ---------------- experiments ---------------- */
+const EXPS={};
+/* =============== 1. BOILING POINT ELEVATION =============== */
+EXPS.boiling={title:'Boiling Point Elevation',lab:'Chemistry Laboratory',build(L){
+  const {box,cyl,sph,M,GLOW,plate,screen,beaker,click,THREE}=L;
+  const px=-.35,pz=BZ;
+  box(.4,.05,.4,M(0x2b333c),px,TOP+.025,pz);const top=cyl(.17,.17,.014,M(0x555e68,{metalness:.7,roughness:.35}),px,TOP+.057,pz);
+  const ringM=GLOW(0xff5a1f,0);const ring=new THREE.Mesh(new THREE.TorusGeometry(.12,.01,8,40),ringM);ring.rotation.x=Math.PI/2;ring.position.set(px,TOP+.066,pz);scene.add(ring);
+  const dial=cyl(.03,.03,.03,M(0x1e9bff),px+.1,TOP+.03,pz+.205,scene,20);dial.rotation.x=Math.PI/2;
+  const bk=beaker(.075,.17);bk.position.set(px,TOP+.064,pz);scene.add(bk);
+  const jug=cyl(.07,.07,.22,GL({color:0x9fd0ff,opacity:.5}),-.95,TOP+.11,pz);const jl=cyl(.065,.065,.17,L.LQ(0x7fbfff),-.95,TOP+.1,pz);
+  const jp=plate('Water\n200 mL',.12,.09);jp.position.set(-.95,TOP+.11,pz+.075);scene.add(jp);
+  const jugG=new THREE.Group();scene.add(jugG);[jug,jl,jp].forEach(o=>{scene.remove(o);jugG.add(o)});
+  /* thermometer */
+  const th=new THREE.Group();const stem=cyl(.006,.006,.3,GL({opacity:.6}),0,.15,0,th,10);const col=cyl(.0028,.0028,1,M(0xe53935),0,0,0,th,8);const bulb=sph(.008,M(0xe53935),0,.006,0,th);
+  const thp=plate('°C',.04,.03);thp.position.set(.011,.2,0);thp.rotation.y=Math.PI/2;th.add(thp);scene.add(th);
+  const thRest=new THREE.Vector3(.1,TOP+.0,pz+.2);th.position.copy(thRest);th.rotation.z=Math.PI/2+.0;th.rotation.y=.5;th.position.y=TOP+.01;
+  /* salt jar */
+  const salt=L.bottle('NaCl','salt',0xffffff,.12,.045);salt.position.set(.5,TOP,pz);scene.add(salt);
+  /* digital thermometer screen */
+  const ds=screen(.26,.1,256,.0,TOP+.09,pz+.22,scene);const dbox=box(.28,.12,.03,M(0x1c2430),0,TOP+.06,pz+.215);dbox.position.y=TOP+.06;ds.position.set(0,TOP+.065,pz+.232);
+  const mon=L.monitor();
+  const S={water:false,th:false,on:false,T:25,salt:0,rec:[],hist:[],t:0,boiling:false};
+  const bp=()=>100+.512*2*(S.salt/58.44)/.2;
+  /* bubbles */
+  const bubs=[];for(let i=0;i<34;i++){const b=sph(.006,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}),0,0,0,scene);b.visible=false;b.userData.y=Math.random();bubs.push(b)}
+  const hintFor=()=>{if(!S.water)return jugG;if(!S.th)return th;if(!S.on&&S.rec.length===0)return dial;return null};
+  L.steps(['Click the water jug to pour 200 mL of water into the beaker','Click the thermometer to put it in the water','Click the blue hot-plate switch to start heating','Wait for steady boiling, then press "Record boiling point"','Switch the heater off, press "Cool down", then click the salt jar twice (10 g NaCl)','Heat again and record the new boiling point','Compare: ΔT = K<sub>b</sub> · m · i  (K<sub>b</sub> = 0.512, i = 2 for NaCl)']);
+  L.hint(jugG);
+  click(jugG,'Water jug: pour into beaker',()=>{if(S.water)return L.msg('The beaker already has water.');S.water=true;bk.setLevel(.62);bk.setColor(0xbfe0f5);L.step(1);L.hint(th)});
+  click(th,'Thermometer: place in beaker',()=>{if(S.th)return;if(!S.water)return L.msg('Pour the water first.');S.th=true;th.rotation.set(0,0,0);th.position.set(px+.03,TOP+.064+.012,pz+.0);L.step(2);L.hint(dial)});
+  click(dial,'Hot-plate switch (on / off)',()=>{if(!S.water||!S.th)return L.msg('Add water and place the thermometer first.');S.on=!S.on;dial.material.color.set(S.on?0xff5a1f:0x1e9bff);if(S.on&&L.stepNow<3)L.step(3);L.hint(null)});
+  click(salt,'Salt jar: add 5 g NaCl',()=>{if(S.rec.length<1)return L.msg('Record the boiling point of pure water first.');if(S.on||S.T>45)return L.msg('Turn the heater off and press "Cool down" first.');if(S.salt>=40)return L.msg('Maximum 40 g reached.');S.salt+=5;L.msg('+5 g NaCl dissolved. Total '+S.salt+' g in 200 g of water.');if(S.salt>=10)L.step(5);bk.setColor(0xd2e8f5)});
+  L.button('Record boiling point',()=>{if(!(S.on&&S.boiling))return L.msg('The water must be boiling steadily first.');S.rec.push({salt:S.salt,T:S.T});L.msg('Recorded '+S.T.toFixed(2)+' °C ('+S.salt+' g NaCl).');if(S.rec.length===1)L.step(4);else L.step(6)});
+  L.button('Cool down',()=>{S.on=false;dial.material.color.set(0x1e9bff);S.T=Math.max(S.T-60,25)},true);
+  L.button('Reset experiment',()=>{S.water=false;S.th=false;S.on=false;S.T=25;S.salt=0;S.rec=[];S.hist=[];bk.setLevel(0);th.rotation.set(0,.5,Math.PI/2);th.position.set(.1,TOP+.01,pz+.2);L.step(0);L.hint(jugG)},true);
+  L.on((dt,t)=>{S.t+=dt;
+    if(S.on&&S.water&&S.th){S.T=Math.min(bp(),S.T+(S.T<95?9:3)*dt)}else S.T=Math.max(25,S.T-2.5*dt);
+    S.boiling=S.on&&S.T>=bp()-.001;ringM.emissiveIntensity=S.on?1.6:0;
+    const hn=hintFor();L.hint(hn);
+    if(S.water&&S.th){col.scale.y=Math.max(.001,.25*(S.T-20)/100);col.position.y=.006+col.scale.y/2+.01}else{col.scale.y=.12;col.position.y=.05}
+    bubs.forEach(b=>{b.visible=S.boiling&&S.water;if(b.visible){b.userData.y+=dt*.9;if(b.userData.y>1)b.userData.y=0;const a=b.userData.y*40+b.id;b.position.set(px+Math.sin(a)*.05*(.4+b.userData.y*.3),TOP+.07+b.userData.y*.095,pz+Math.cos(a*1.3)*.05)}});
+    if(S.water&&S.th&&Math.floor(S.t*5)!==S.last){S.last=Math.floor(S.t*5);S.hist.push(S.T);if(S.hist.length>300)S.hist.shift()}
+    ds.draw((x,w,h)=>{x.fillStyle='#0d1f17';x.fillRect(0,0,w,h);x.fillStyle='#8fe3a2';x.font='bold 62px monospace';x.textAlign='center';x.fillText(S.th?S.T.toFixed(1)+'°C':'--.-',w/2,h*.72)});
+    mon.draw((x,w,h)=>{x.fillStyle='#101820';x.fillRect(0,0,w,h);x.fillStyle='#8fd0ff';x.font='bold 24px sans-serif';x.fillText('TEMPERATURE vs TIME  —  Boiling Point Elevation',30,36);
+      const ox=110,oy=70,gw=620,gh=340;L.drawGraphFrame(x,w,h,ox,oy,gw,gh,'time','T (°C)',1,1,v=>'',v=>'');x.fillStyle='#fff';
+      const Y=T=>oy+gh-(T-20)/(120-20)*gh;for(let k=0;k<=5;k++){x.fillStyle='#334';x.textAlign='right';x.fillText((20+k*20)+'',ox-8,Y(20+k*20)+5)}x.textAlign='left';
+      x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();S.hist.forEach((T,i)=>{const X=ox+i/300*gw;i?x.lineTo(X,Y(T)):x.moveTo(X,Y(T))});x.stroke();
+      x.setLineDash([6,5]);x.strokeStyle='#1e88e5';x.beginPath();x.moveTo(ox,Y(100));x.lineTo(ox+gw,Y(100));x.stroke();x.setLineDash([]);x.fillStyle='#8fd0ff';x.font='18px sans-serif';
+      x.fillText('RECORDED',770,100);S.rec.forEach((r,i)=>{x.fillStyle=i?'#ffb74d':'#8fe3a2';x.fillText((r.salt?r.salt+' g NaCl: ':'Pure water: ')+r.T.toFixed(2)+' °C',770,135+i*32)});
+      if(S.rec.length>1){x.fillStyle='#fff';x.fillText('ΔT = '+(S.rec[1].T-S.rec[0].T).toFixed(2)+' °C',770,230)}});
+    const m=S.salt/58.44/.2;L.read('Temperature: '+S.T.toFixed(1)+' °C<br>State: '+(S.boiling?'<b>BOILING</b>':S.on?'heating':'off')+'<br>NaCl added: '+S.salt+' g (m = '+m.toFixed(2)+' mol/kg)<br>Predicted BP: '+bp().toFixed(2)+' °C<br>ΔT = K<sub>b</sub>·m·i = '+(bp()-100).toFixed(2)+' °C')});
+  L.stepNow=0;const _s=L.step;L.step=n=>{L.stepNow=n;_s(n)};
+}};
+
+/* =============== 2. ACID OR BASE =============== */
+const SUBS=[['Hydrochloric acid',0],['Lemon juice',2],['Cola',2.5],['Vinegar',2.9],['Tomato juice',4.3],['Black coffee',5],['Milk',6.7],['Pure water',7],['Baking soda solution',8.3],['Soap solution',10],['Household ammonia',11.5],['Bleach',12.5],['Sodium hydroxide',14]];
+const IND4=['Universal indicator','Litmus','Phenolphthalein','Methyl orange'];
+const indCol=(k,pH)=>k==0?L.grad([[0,'#e0201a'],[3,'#f06a1a'],[5,'#f3d21b'],[7,'#3fae49'],[9,'#2aa7b5'],[11,'#3b4fb8'],[14,'#6a2a8c']],pH):k==1?L.grad([[0,'#e4373b'],[5.5,'#e4373b'],[7,'#8a4fb0'],[8.5,'#3a58d6'],[14,'#3a58d6']],pH):k==2?L.grad([[0,'#eef4f6'],[8.2,'#eef4f6'],[10,'#e91e8c'],[14,'#e91e8c']],pH):L.grad([[0,'#e53935'],[3.1,'#e53935'],[4.4,'#f5d61b'],[14,'#f5d61b']],pH);
+EXPS.acidbase={title:'Acid or Base',lab:'Chemistry Laboratory',build(L){
+  const {box,cyl,M,plate,screen,tube,click,THREE}=L;
+  const pick=SUBS.slice().sort(()=>Math.random()-.5).slice(0,6).sort((a,b)=>a[1]-b[1]);
+  box(.9,.03,.12,M(0xdfe7ee),0,TOP+.015,BZ);const tubes=[];let sel=0,score=0,tried=0;
+  pick.forEach((s,i)=>{const t=tube(.12,.018);t.position.set(-.4+i*.16,TOP+.03,BZ);scene.add(t);t.setLevel(.65);t.setColor(0xd4ecf8);t.liq.material.opacity=.7;t.S={ind:false,rev:false,ans:null};const p=plate(s[0].replace(' ','\n'),.12,.07);p.position.set(t.position.x,TOP+.055,BZ+.07);p.rotation.x=-.2;scene.add(p);
+    click(t,'Test tube '+(i+1)+': '+s[0]+' (select)',()=>{sel=i;L.hint(t);if(!t.S.ind)L.step(1)});tubes.push(t)});
+  const marker=cyl(.026,.026,.004,new THREE.MeshBasicMaterial({color:0xffc400}),0,TOP+.032,BZ,scene,24);
+  const drop=L.bottle('Indicator','drops',0xf3b6d8,.12,.04);drop.position.set(.65,TOP,BZ);scene.add(drop);
+  const meter=new THREE.Group();box(.14,.2,.06,M(0xf1f5f8),0,.1,0,meter);const ms=screen(.1,.06,128,0,.15,.032,meter);box(.1,.02,.04,L.GLOW(0x1e9bff,1),0,.04,.02,meter);const probe=cyl(.006,.006,.2,M(0x2f3b48),.05,.12,.06,meter,8);probe.rotation.z=.3;meter.position.set(-.8,TOP,BZ);scene.add(meter);
+  const mon=L.monitor();let indK=0;
+  L.select('ind','Indicator',IND4.map((n,i)=>[n,i]),v=>{indK=v;tubes.forEach(t=>{t.S.ind=false});L.msg('Indicator changed: add the drops again.')});
+  [['It is an ACID',-1],['It is NEUTRAL',0],['It is a BASE',1]].forEach(([lab,v])=>L.button(lab,()=>{const t=tubes[sel];if(!t.S.ind)return L.msg('Add indicator drops to this tube first.');const pH=pick[sel][1];const truth=pH<6.9?-1:pH>7.1?1:0;tried++;if(v===truth){score++;L.msg('Correct! pH = '+pH+'.');L.step(3)}else L.msg('Not quite. Compare the colour with the chart again.');t.S.rev=true}));
+  L.steps(['Click a test tube to select it (names are shown, pH is hidden)','Click the indicator bottle to add drops to the selected tube','Compare the colour with the chart on the screen','Decide: acid, neutral or base (buttons) or read the pH meter (click it)','Test all six tubes']);
+  L.hint(tubes[0]);
+  click(drop,'Indicator bottle: add drops to selected tube',()=>{const t=tubes[sel];t.S.ind=true;L.step(2);L.hint(meter)});
+  click(meter,'pH meter: measure selected tube',()=>{tubes[sel].S.rev=true;L.step(3)});
+  L.on((dt,t)=>{tubes.forEach((tb,i)=>{tb.setColor(tb.S.ind?indCol(indK,pick[i][1]):0xd4ecf8)});marker.position.x=tubes[sel].position.x;
+    ms.draw((x,w,h)=>{x.fillStyle='#0d1f17';x.fillRect(0,0,w,h);x.fillStyle='#8fe3a2';x.font='bold 54px monospace';x.textAlign='center';x.fillText(tubes[sel].S.rev?pick[sel][1].toFixed(1):'?.?',w/2,h*.75)});
+    mon.draw((x,w,h)=>{x.fillStyle='#101820';x.fillRect(0,0,w,h);x.fillStyle='#8fd0ff';x.font='bold 26px sans-serif';x.fillText('Colour chart: '+IND4[indK],40,50);
+      for(let k=0;k<=14;k++){x.fillStyle=L.css(indCol(indK,k));x.fillRect(40+k*65,90,62,150);x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText(k,71+k*65,275)}x.textAlign='left';
+      x.fillStyle='#8fd0ff';x.font='20px sans-serif';x.fillText('ACID  ←  pH  →  BASE',380,320);
+      x.fillStyle='#fff';x.font='22px sans-serif';x.fillText('Selected: '+pick[sel][0],40,380);x.fillText('Score: '+score+' / '+tried,40,420)});
+    L.read('Selected: '+pick[sel][0]+'<br>Indicator: '+(tubes[sel].S.ind?IND4[indK]:'not added')+'<br>pH: '+(tubes[sel].S.rev?pick[sel][1].toFixed(1):'?.?')+'<br>Score: '+score+' / '+tried)});
+}};
+
+/* =============== 3. ACIDITY OF BEVERAGES (TITRATION) =============== */
+const BEVS=[['Cola',.010],['Black coffee',.006],['Apple juice',.035],['Orange juice',.09],['Lemon juice',.30]];
+EXPS.beverages={title:'Acidity of Beverages (Titration)',lab:'Chemistry Laboratory',build(L){
+  const {box,cyl,sph,M,GL,LQ,plate,flask,click,THREE}=L;
+  const bx=-.35,S={vol:0,conc:BEVS[0][1],added:false,pts:[],swirl:0,flow:0};
+  box(.3,.03,.2,M(0x2f3b48),bx,TOP+.015,BZ-.06);cyl(.011,.011,1.2,M(0xaab4bd,{metalness:.7}),bx-.14,TOP+.6,BZ-.12);
+  box(.16,.012,.012,M(0x6b7782),bx-.07,TOP+1.02,BZ-.12);
+  const bur=new THREE.Group();bur.position.set(bx,TOP+.3,BZ);scene.add(bur);
+  const BH=.68;cyl(.0135,.0135,BH,GL(),0,BH/2+.03,0,bur,16);const bliq=cyl(.012,.012,1,LQ(0x6fb6ff),0,0,0,bur,16);cyl(.003,.007,.03,GL({opacity:.5}),0,.015,0,bur,10);
+  const cock=new THREE.Group();cock.position.set(0,.05,0);bur.add(cock);const cb=cyl(.011,.011,.05,M(0x6b7782),0,0,0,cock,12);cb.rotation.z=Math.PI/2;box(.04,.014,.014,M(0x1e9bff),.035,0,0,cock);
+  const fl=flask();fl.position.set(bx,TOP,BZ);scene.add(fl);
+  const bevB=L.bottle('Beverage','10 mL',0xd9a066,.14,.045);bevB.position.set(-.9,TOP,BZ);scene.add(bevB);
+  const indB=L.bottle('Phth','indicator',0xf3b6d8,.1,.035);indB.position.set(.0,TOP,BZ+.15);scene.add(indB);
+  const drp=sph(.005,new THREE.MeshBasicMaterial({color:0x6fb6ff}),bx,TOP+.3,BZ,scene);drp.visible=false;
+  const mon=L.monitor();
+  const pH=()=>{const nA=S.conc*10,nB=.1*S.vol,tot=10+S.vol;if(Math.abs(nA-nB)<1e-9)return 7;return clamp(nB<nA?-Math.log10((nA-nB)/tot):14+Math.log10((nB-nA)/tot),0,14)};
+  const col=new THREE.Color();
+  L.select('bev','Beverage',BEVS,v=>{S.conc=v;reset()});
+  function reset(){S.vol=0;S.added=false;S.pts=[];fl.setLevel(.0);L.step(0);L.hint(bevB)}
+  L.steps(['Choose a beverage (menu) and click its bottle to put 10.0 mL in the flask','Click the indicator bottle: add phenolphthalein','Click the burette stopcock (or "Add 0.1 mL") to titrate with 0.100 M NaOH','Stop at the first permanent pink: press "Record endpoint"','Calculate the acid concentration: c = 0.100 × V / 10.0']);
+  click(bevB,'Beverage bottle: pour 10 mL into the flask',()=>{S.vol=0;S.pts=[];S.added=false;fl.setLevel(.35);fl.setColor(0xe0c9a6);L.step(1);L.hint(indB)});
+  click(indB,'Phenolphthalein: add to flask',()=>{if(fl.level==null&&!fl.liq.visible)return L.msg('Pour the beverage first.');S.added=true;L.step(2);L.hint(cock)});
+  const add=v=>{if(!S.added)return L.msg('Add the beverage and the indicator first.');if(S.vol>=49.9)return L.msg('The burette is empty. Press Reset.');S.vol=Math.min(50,+(S.vol+v).toFixed(2));S.flow=.5;S.pts.push([S.vol,pH()]);if(S.vol>=3)L.hint(null)};
+  click(cock,'Stopcock: add 1.0 mL NaOH',()=>add(1));
+  L.button('Add 1.0 mL',()=>add(1));L.button('Add 0.1 mL',()=>add(.1));L.button('Swirl flask',()=>{S.swirl=1.2},true);
+  L.button('Record endpoint',()=>{if(!S.added)return;const c=.1*S.vol/10,err=Math.abs(c-S.conc)/S.conc*100;L.msg('Endpoint '+S.vol.toFixed(1)+' mL → c = '+c.toFixed(3)+' M (true '+S.conc+' M, error '+err.toFixed(0)+' %)');L.step(4)});
+  L.button('Reset',reset,true);
+  L.hint(bevB);
+  L.on((dt,t)=>{
+    const p=pH(),pk=Math.max(0,Math.min(.85,(p-8.2)/1.6*.85));
+    if(S.added){fl.setColor(col.set(0xe3d3b6).lerp(new THREE.Color(0xec40a0),pk).getHex())}
+    fl.setLevel(fl.liq.visible||S.added?clamp((10+S.vol)/60+.2,0,1):0);
+    if(S.swirl>0){S.swirl-=dt;fl.position.x=bx+Math.sin(t*40)*.004*S.swirl;fl.position.z=BZ+Math.cos(t*37)*.004*S.swirl}else{fl.position.x=bx;fl.position.z=BZ}
+    const f=clamp((50-S.vol)/50,0,1);bliq.scale.y=Math.max(.001,f*BH);bliq.position.y=.03+f*BH/2;
+    if(S.flow>0){S.flow-=dt;drp.visible=true;const k=(S.flow*3)%1;drp.position.set(bx,TOP+.3-(1-k)*.14,BZ)}else drp.visible=false;
+    mon.draw((x,w,h)=>{x.fillStyle='#101820';x.fillRect(0,0,w,h);x.fillStyle='#8fd0ff';x.font='bold 24px sans-serif';x.fillText('TITRATION CURVE  —  pH vs volume of NaOH',30,36);
+      const ox=110,oy=70,gw=560,gh=340;L.drawGraphFrame(x,w,h,ox,oy,gw,gh,'NaOH added (mL)','pH',50,14,v=>Math.round(v),v=>Math.round(v));
+      x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();S.pts.forEach((q,i)=>{const X=ox+q[0]/50*gw,Y=oy+gh-q[1]/14*gh;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
+      x.fillStyle='#e53935';S.pts.forEach(q=>{x.beginPath();x.arc(ox+q[0]/50*gw,oy+gh-q[1]/14*gh,4,0,TAU);x.fill()});
+      x.fillStyle='#101820';x.fillStyle='#fff';x.font='22px sans-serif';x.fillText('Burette: '+S.vol.toFixed(1)+' mL',720,120);x.fillText('pH now: '+(S.added?p.toFixed(2):'—'),720,160);
+      x.fillStyle=p>8.2&&S.added?'#ff6fb5':'#9fb4c8';x.fillText(p>8.2&&S.added?'PINK — past endpoint':'colourless',720,200)});
+    L.read('Burette reading: '+S.vol.toFixed(1)+' mL<br>Flask: '+(p>8.2&&S.added?'<b style="color:#ff8fc8">pink</b>':'colourless')+'<br>pH: '+(S.added?p.toFixed(2):'—'))});
+  reset();
+}};
+/* =============== 4. SIMPLE PENDULUM =============== */
+EXPS.pendulum={title:'Simple Pendulum',lab:'Mechanics Laboratory',build(L){
+  const {box,cyl,sph,M,screen,click,THREE,slider}=L;
+  const P=new THREE.Vector3(0,2.45,BZ);
+  box(.35,.03,.35,M(0x2f3b48),0,TOP+.015,BZ-.4);cyl(.014,.014,1.58,M(0xaab4bd,{metalness:.7}),0,TOP+.79,BZ-.4);box(.03,.03,.44,M(0x6b7782),0,2.45,BZ-.18);cyl(.02,.02,.04,M(0x1e9bff),0,2.45,BZ,scene,16);
+  const string=cyl(.002,.002,1,M(0x333c46),0,0,0,scene,6);const bob=sph(.055,M(0xe8453c,{metalness:.45,roughness:.3}),0,0,BZ,scene);
+  const gate=box(.02,.12,.02,L.GLOW(0xffc400,1),0,0,BZ-.12,scene);
+  const sw=new THREE.Group();box(.26,.16,.1,M(0x1c2430),0,.08,0,sw);const sws=screen(.22,.1,256,0,.1,.052,sw);sw.position.set(.7,TOP,BZ+.1);scene.add(sw);
+  const mon=L.monitor();
+  const S={th:0,w:0,go:false,cr:[],T:null,prev:0,t:0,tr:[],n:0};
+  const Lg=()=>V.len,G=()=>V.env;
+  L.select('env','Planet',[['Earth  g = 9.81',9.81],['Moon  g = 1.62',1.62],['Mars  g = 3.71',3.71],['Jupiter  g = 24.8',24.8]],()=>reset());
+  L.slider('len','String length',.3,1.4,.05,1,v=>v.toFixed(2)+' m',()=>reset());
+  L.slider('ang','Start angle',5,60,1,30,v=>v+'°',()=>reset());
+  function reset(){S.th=V.ang*Math.PI/180;S.w=0;S.go=false;S.cr=[];S.T=null;S.tr=[];S.n=0;S.prev=S.th;L.step(1)}
+  L.steps(['Choose the planet, string length and start angle','Click the red bob (or press Release) to start the pendulum','Wait for several swings: the stopwatch measures the period T','Compare the measured T with the theory T = 2π√(L/g)','Change the length: T ∝ √L. Try another planet too']);
+  const release=()=>{reset();S.go=true;L.step(2)};
+  click(bob,'Pendulum bob: release',release);L.button('Release',release);L.hint(bob);
+  L.on((dt,t)=>{
+    if(S.go){for(let i=0;i<10;i++){const h=dt/10;S.w+=-(G()/Lg())*Math.sin(S.th)*h;S.th+=S.w*h}S.t+=dt;
+      if(S.prev<0&&S.th>=0){S.cr.push(S.t);S.n++;if(S.cr.length>1){S.T=S.cr[S.cr.length-1]-S.cr[S.cr.length-2];if(S.n>=4)L.step(3)}}S.prev=S.th;S.tr.push([S.t,S.th]);if(S.tr.length>700)S.tr.shift()}
+    const l=Lg();bob.position.set(P.x+Math.sin(S.th)*l,P.y-Math.cos(S.th)*l,BZ);string.scale.y=l;string.position.set(P.x+Math.sin(S.th)*l/2,P.y-Math.cos(S.th)*l/2,BZ);string.rotation.z=S.th;gate.position.y=P.y-l;
+    if(!S.go)L.hint(bob);else L.hint(null);
+    const Tt=2*Math.PI*Math.sqrt(l/G());
+    sws.draw((x,w,h)=>{x.fillStyle='#0d1f17';x.fillRect(0,0,w,h);x.fillStyle='#8fe3a2';x.font='bold 50px monospace';x.textAlign='center';x.fillText(S.T?S.T.toFixed(2)+' s':'-.-- s',w/2,h*.68)});
+    mon.draw((x,w,h)=>{x.fillStyle='#101820';x.fillRect(0,0,w,h);x.fillStyle='#8fd0ff';x.font='bold 24px sans-serif';x.fillText('ANGLE vs TIME  —  Simple Pendulum',30,36);
+      const ox=110,oy=70,gw=620,gh=340;L.drawGraphFrame(x,w,h,ox,oy,gw,gh,'time (s)','angle (°)',1,1,v=>'',v=>'');x.fillStyle='#334';x.font='15px sans-serif';x.textAlign='right';for(let k=-2;k<=2;k++)x.fillText((k*30)+'',ox-8,oy+gh/2-k*gh/5*.5*1.0+5);x.textAlign='left';
+      x.strokeStyle='#99a';x.beginPath();x.moveTo(ox,oy+gh/2);x.lineTo(ox+gw,oy+gh/2);x.stroke();
+      if(S.tr.length>1){const t0=S.tr[0][0];x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();S.tr.forEach((q,i)=>{const X=ox+clamp((q[0]-t0)/8,0,1)*gw,Y=oy+gh/2-q[1]*180/Math.PI/60*gh/2;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
+      x.fillStyle='#fff';x.font='22px sans-serif';x.fillText('Measured T: '+(S.T?S.T.toFixed(3)+' s':'…'),760,120);x.fillText('Theory T: '+Tt.toFixed(3)+' s',760,160);x.fillText('Swings: '+S.n,760,200);
+      if(S.T){const e=Math.abs(S.T-Tt)/Tt*100;x.fillStyle=e<3?'#8fe3a2':'#ffb74d';x.fillText('Difference '+e.toFixed(1)+' %',760,240)}});
+    L.read('L = '+l.toFixed(2)+' m, g = '+G()+' m/s²<br>Measured T: '+(S.T?S.T.toFixed(3)+' s':'…')+'<br>Theory T = 2π√(L/g) = '+Tt.toFixed(3)+' s<br>Angle now: '+(S.th*180/Math.PI).toFixed(1)+'°')});
+  L.view(.95,.14);reset();L.step(0);
+}};
+
+/* =============== 5. PROJECTILE MOTION =============== */
+EXPS.projectile={title:'Projectile Motion',lab:'Mechanics Laboratory',build(L){
+  const {box,cyl,sph,M,screen,click,THREE}=L;
+  const x0=-1.75,y0=TOP+.06,W=3.3;
+  const track=box(3.7,.01,.3,M(0xd9e1e8),0,TOP+.005,BZ);
+  const rul=screen(W,.07,1536,x0+W/2,TOP+.012,BZ+.22,scene);rul.rotation.x=-Math.PI/2;
+  const pivot=new THREE.Group();pivot.position.set(x0,y0,BZ);scene.add(pivot);
+  const barrel=cyl(.035,.045,.28,M(0x39434e,{metalness:.6,roughness:.35}),.12,0,0,pivot,20);barrel.rotation.z=-Math.PI/2;
+  box(.12,.07,.12,M(0x1e9bff),-.04,-.06,0,pivot);cyl(.05,.05,.04,M(0x2f3b48),0,-.04,0,pivot,16).rotation.x=Math.PI/2;
+  const ball=sph(.03,M(0xe8453c,{metalness:.4,roughness:.3}),x0,y0,BZ,scene);ball.visible=false;
+  const mark=cyl(.05,.05,.004,new THREE.MeshBasicMaterial({color:0x2a8a4a}),0,TOP+.012,BZ,scene,24);mark.visible=false;
+  const trail=[];for(let i=0;i<60;i++){const s=sph(.008,new THREE.MeshBasicMaterial({color:0xffc400}),0,0,BZ,scene);s.visible=false;trail.push(s)}
+  const mon=L.monitor();
+  const S={t:-1,sc:1,R:0,H:0,T:0,done:false,shots:[]};
+  L.select('env','Planet',[['Earth  g = 9.81',9.81],['Moon  g = 1.62',1.62],['Mars  g = 3.71',3.71],['Jupiter  g = 24.8',24.8]],()=>setup());
+  L.slider('v','Launch speed',5,40,1,25,v=>v+' m/s',()=>setup());
+  L.slider('a','Launch angle',5,85,1,45,v=>v+'°',()=>setup());
+  function calc(){const g=V.env,th=V.a*Math.PI/180,vx=V.v*Math.cos(th),vy=V.v*Math.sin(th);S.g=g;S.vx=vx;S.vy=vy;S.R=V.v*V.v*Math.sin(2*th)/g;S.H=vy*vy/(2*g);S.T=2*vy/g;S.sc=Math.min(3.1/Math.max(S.R,.5),1.3/Math.max(S.H,.3))}
+  function setup(){calc();S.t=-1;ball.visible=false;mark.visible=false;trail.forEach(s=>s.visible=false);pivot.rotation.z=V.a*Math.PI/180;
+    rul.draw((x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#17325c';x.font='bold 30px sans-serif';x.textAlign='center';const step=S.R>150?50:S.R>60?20:S.R>25?10:5;for(let m=0;m<=S.R*1.05;m+=step){const X=m*S.sc/W*w;if(X>w-5)break;x.fillRect(X-1,0,3,26);x.fillText(m+' m',Math.min(w-40,Math.max(40,X)),h-8)}});}
+  L.steps(['Choose a planet, launch speed and angle (the cannon tilts)','Click the cannon (or Fire) to launch the ball','Read where the ball lands on the ruler (green marker)','Compare with the theory R = v²·sin2θ / g','Try 45° and 30° / 60°: which angle gives the longest range?']);
+  const fire=()=>{calc();S.t=0;ball.visible=true;mark.visible=false;trail.forEach(s=>s.visible=false);L.step(2)};
+  click(pivot,'Cannon: fire',fire);L.button('Fire',fire);L.hint(pivot);
+  L.on((dt,t)=>{
+    if(S.t>=0&&!S.done){S.t=Math.min(S.T,S.t+dt*1.0*Math.max(1,S.T/3));const tt=S.t,X=S.vx*tt,Y=S.vy*tt-.5*S.g*tt*tt;ball.position.set(x0+X*S.sc,y0+Math.max(0,Y)*S.sc,BZ);
+      const k=clamp(Math.floor(tt/Math.max(S.T,1e-6)*59)||0,0,59);trail[k].visible=true;trail[k].position.copy(ball.position);
+      if(S.t>=S.T){mark.visible=true;mark.position.x=x0+S.R*S.sc;S.t=-2;L.step(3)}}
+    if(S.t===-1)L.hint(pivot);else L.hint(null);
+    mon.draw((x,w,h)=>{x.fillStyle='#101820';x.fillRect(0,0,w,h);x.fillStyle='#8fd0ff';x.font='bold 24px sans-serif';x.fillText('PROJECTILE MOTION  —  side view of the trajectory',30,36);
+      const ox=60,oy=70,gw=800,gh=330;x.fillStyle='#17222e';x.fillRect(ox,oy,gw,gh);x.strokeStyle='#445';x.strokeRect(ox,oy,gw,gh);
+      const sx=gw/Math.max(S.R,1)*.92,sy=Math.min(sx,(gh-30)/Math.max(S.H,1));x.strokeStyle='#4aa3ff';x.setLineDash([6,5]);x.lineWidth=2;x.beginPath();for(let i=0;i<=60;i++){const tt=S.T*i/60,X=ox+30+S.vx*tt*sx,Y=oy+gh-20-(S.vy*tt-.5*S.g*tt*tt)*sy;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.setLineDash([]);
+      if(S.t>=0||S.t===-2){const tt=S.t===-2?S.T:S.t;x.fillStyle='#ff5a4a';x.beginPath();x.arc(ox+30+S.vx*tt*sx,oy+gh-20-Math.max(0,S.vy*tt-.5*S.g*tt*tt)*sy,9,0,TAU);x.fill()}
+      x.fillStyle='#fff';x.font='22px sans-serif';x.fillText('R = '+S.R.toFixed(1)+' m',880,120);x.fillText('H max = '+S.H.toFixed(1)+' m',880,160);x.fillText('T = '+S.T.toFixed(2)+' s',880,200);x.fillText('g = '+S.g+' m/s²',880,240)});
+    L.read('Range R = v²sin2θ/g = '+S.R.toFixed(1)+' m<br>Max height = '+S.H.toFixed(1)+' m<br>Flight time = '+S.T.toFixed(2)+' s<br>'+(S.t>=0?'Time now: '+S.t.toFixed(2)+' s':S.t===-2?'<b>Landed at '+S.R.toFixed(1)+' m</b>':'Ready to fire'))});
+  setup();
+}};
+
+/* =============== 6. OHM'S LAW =============== */
+EXPS.ohm={title:"Ohm's Law",lab:'Electromagnetism Laboratory',build(L){
+  const {box,cyl,sph,M,screen,click,THREE,GLOW}=L;
+  const y=TOP+.045,zt=BZ-.3,zb=BZ+.25,xl=-1.1,xr=1.1;
+  /* board */
+  box(2.6,.02,.85,M(0x2d3844),0,TOP+.01,BZ);
+  const W=(a,b)=>L.wire(a,b,0xc77d2a,.007);
+  const corners=[[xl,y,zt],[xr,y,zt],[xr,y,zb],[xl,y,zb]];
+  /* battery pack (left) */
+  box(.3,.12,.22,M(0x1c2430),xl,TOP+.08,BZ-.03);const bs=screen(.2,.07,256,xl,TOP+.1,BZ+.083,scene);box(.04,.04,.04,M(0xe53935),xl-.08,TOP+.15,BZ-.05);box(.04,.04,.04,M(0x222222),xl+.08,TOP+.15,BZ-.05);
+  const plBat=plate('Power supply',.24,.05);plBat.position.set(xl,TOP+.055,BZ+.084);scene.add(plBat);
+  /* resistor (top) */
+  const rz=zt;const rb=box(.34,.06,.07,M(0xd9a441),0,y,rz);const rs=screen(.3,.05,256,0,y,rz+.0365,scene);
+  /* ammeter (right) */
+  box(.22,.14,.18,M(0xf1f5f8),xr,TOP+.09,BZ);const as=screen(.17,.07,256,xr,TOP+.11,BZ+.092,scene);cyl(.012,.012,.04,M(0x1e9bff),xr,TOP+.045,BZ+.08,scene,12);
+  const plAm=plate('AMMETER',.17,.035);plAm.position.set(xr,TOP+.06,BZ+.092);scene.add(plAm);
+  /* switch (bottom) */
+  const swb=box(.14,.02,.08,M(0xf1f5f8),0,TOP+.03,zb);const lever=new THREE.Group();lever.position.set(-.05,TOP+.045,zb);scene.add(lever);box(.1,.012,.02,M(0x1e9bff),.05,0,0,lever);
+  const lamp=sph(.03,GLOW(0x2f9bff,0),0,TOP+.08,zb);
+  /* wires */
+  W([xl,y,zt],[-.17,y,zt]);W([.17,y,zt],[xr,y,zt]);W([xr,y,zt],[xr,y,BZ-.09]);W([xr,y,BZ+.09],[xr,y,zb]);W([xr,y,zb],[.06,y,zb]);W([-.06,y,zb],[xl,y,zb]);W([xl,y,zb],[xl,y,BZ+.09]);W([xl,y,BZ-.09],[xl,y,zt]);
+  /* electrons */
+  const path=[[-.17,zt],[.17,zt],[xr,zt],[xr,zb],[xl,zb],[xl,zt]];const el=[];const segs=[];let tot=0;
+  const pts=[[xl,zt],[xr,zt],[xr,zb],[xl,zb]];for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push([a,b,l]);tot+=l}
+  const posAt=s=>{s=((s%tot)+tot)%tot;for(const[a,b,l]of segs){if(s<=l){const f=s/l;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}s-=l}return[xl,zt]};
+  for(let i=0;i<30;i++){const e=sph(.008,new THREE.MeshBasicMaterial({color:0x4aa8ff}),0,y,0,scene);e.userData.s=i*tot/30;el.push(e)}
+  const mon=L.monitor();
+  const S={on:false,rec:[]};
+  L.slider('V','Voltage V',1,24,1,6,v=>v+' V');L.slider('R','Resistance R',10,100,5,20,v=>v+' Ω');
+  L.steps(['Set the voltage with the slider','Set the resistance with the slider','Click the switch (blue lever) to close the circuit','Press "Record reading" for several voltages','The graph is a straight line: V = I·R (slope = R)']);
+  const toggle=()=>{S.on=!S.on;if(S.on&&L.cur<3)L.step(3)};
+  click(lever,'Switch: close / open the circuit',toggle);click(swb,'Switch: close / open the circuit',toggle);
+  L.button('Record reading',()=>{if(!S.on)return L.msg('Close the switch first.');S.rec.push([V.V,V.V/V.R,V.R]);if(S.rec.length>=3)L.step(4)});L.button('Clear table',()=>{S.rec=[]},true);
+  L.hint(lever);
+  L.cur=0;const _s=L.step;L.step=n=>{L.cur=n;_s(n)};
+  L.on((dt,t)=>{const I=S.on?V.V/V.R:0;
+    lever.rotation.z=S.on?0:.7;lamp.material.emissiveIntensity=S.on?clamp(I*1.2,.2,3):0;
+    el.forEach(e=>{e.userData.s+=I*.8*dt;const[x,z]=posAt(e.userData.s);e.position.set(x,y,z);e.visible=S.on});
+    if(!S.on&&L.cur<3)L.hint(lever);else L.hint(null);
+    bs.draw((x,w,h)=>{x.fillStyle='#0d1f17';x.fillRect(0,0,w,h);x.fillStyle='#8fe3a2';x.font='bold 54px monospace';x.textAlign='center';x.fillText(V.V.toFixed(1)+' V',w/2,h*.72)});
+    rs.draw((x,w,h)=>{x.fillStyle='#d9a441';x.fillRect(0,0,w,h);x.fillStyle='#222';x.font='bold 40px sans-serif';x.textAlign='center';x.fillText('R = '+V.R+' Ω',w/2,h*.7)});
+    as.draw((x,w,h)=>{x.fillStyle='#0d1f17';x.fillRect(0,0,w,h);x.fillStyle='#8fe3a2';x.font='bold 50px monospace';x.textAlign='center';x.fillText(I.toFixed(3)+' A',w/2,h*.72)});
+    mon.draw((x,w,h)=>{x.fillStyle='#101820';x.fillRect(0,0,w,h);x.fillStyle='#8fd0ff';x.font='bold 24px sans-serif';x.fillText("OHM'S LAW  —  I vs V",30,36);
+      const ox=110,oy=70,gw=520,gh=330;L.drawGraphFrame(x,w,h,ox,oy,gw,gh,'voltage V (V)','current I (A)',24,2.4,v=>Math.round(v),v=>v.toFixed(1));
+      x.strokeStyle='#4aa3ff';x.setLineDash([6,5]);x.lineWidth=2;x.beginPath();x.moveTo(ox,oy+gh);x.lineTo(ox+gw,oy+gh-clamp(24/V.R/2.4,0,1)*gh);x.stroke();x.setLineDash([]);
+      x.fillStyle='#e53935';S.rec.forEach(r=>{x.beginPath();x.arc(ox+r[0]/24*gw,oy+gh-clamp(r[1]/2.4,0,1)*gh,7,0,TAU);x.fill()});
+      x.fillStyle='#fff';x.font='20px sans-serif';x.fillText('V (V)',690,110);x.fillText('I (A)',780,110);x.fillText('V/I (Ω)',860,110);S.rec.slice(-8).forEach((r,i)=>{x.fillText(r[0].toFixed(0),690,145+i*30);x.fillText(r[1].toFixed(3),780,145+i*30);x.fillText((r[0]/r[1]).toFixed(1),860,145+i*30)})});
+    L.read('V = '+V.V+' V, R = '+V.R+' Ω<br>I = V / R = '+(V.V/V.R).toFixed(3)+' A<br>Circuit: '+(S.on?'<b>CLOSED</b>':'open')+'<br>Power P = V·I = '+(V.V*V.V/V.R).toFixed(2)+' W')});
+}};
+
+/* ---------------- start ---------------- */
+const q=new URLSearchParams(location.search),id=q.get('exp');
+if(!EXPS[id]){$('hub').style.display='block';$('top').style.display='none';$('panel').style.display='none';$('help').style.display='none';$('cross').style.display='none';
+  $('hubg').innerHTML=Object.keys(EXPS).map(k=>'<a href="?exp='+k+'">'+EXPS[k].title+'<small>'+EXPS[k].lab+'</small></a>').join('')+'<a href="experiments.html" style="background:#0f3350">← Back to Experiments</a>'}
+else{$('h3').textContent=EXPS[id].title;$('sub').textContent=EXPS[id].lab;$('ttl').textContent=EXPS[id].title;document.title=EXPS[id].title+' – 3D Lab';
+  EXPS[id].build(L)}
+const bb=new THREE.Box3(),clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyV.x,mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joyV.y;
+  if(mx||mz){const sp=1.7*dt,c=Math.cos(yaw),s=Math.sin(yaw);pos.x+=(mx*c+mz*s)*sp;pos.z+=(-mx*s+mz*c)*sp;pos.x=clamp(pos.x,-3.3,3.3);pos.z=clamp(pos.z,-.45,2.2)}
   camera.position.copy(pos);camera.rotation.set(pitch,yaw,0);
-  // hover
-  rc.setFromCamera(locked?new THREE.Vector2(0,0):mouse,camera);const h=rc.intersectObjects(pick,false);hover=h.length?h[0].object:null;
-  $('cross').classList.toggle('hot',!!hover);const tp=$('tip');if(hover){tp.style.display='block';tp.textContent=hover.userData.name}else tp.style.display='none';
-  // experiment dynamics
-  if(st.flow&&st.filled&&st.flask&&st.ind)add(.9*dt);
-  if(st.swirl>0){st.swirl-=dt;st.flash=Math.max(0,st.flash-dt*3)}else st.flash=Math.max(0,st.flash-dt*.7);
-  refreshLiquids();
-  // drops
-  const surf=st.flask?TOP+.03+(25+st.used)*.0014:TOP+.02;
-  drops.forEach((d,i)=>{if(st.flow&&st.filled&&st.used<50){d.visible=true;const k=((t*1.5+i/3)%1);d.position.set(0,TIPY-k*(TIPY-surf),BZ)}else d.visible=false});
-  cockG.children[1].rotation.z=st.flow?Math.PI/2:0;
-  // swirl wobble
-  flask.rotation.z=st.swirl>0?Math.sin(t*28)*.05:0;flask.position.x=st.swirl>0?Math.sin(t*28+1)*.006:0;
-  // bottle tilt animation
-  wig.forEach((v,g)=>{v-=dt*1.4;if(v<=0){g.rotation.z=0;g.position.y=TOP;wig.delete(g)}else{wig.set(g,v);const a=Math.sin((1-v)*Math.PI);g.rotation.z=-a*.9;g.position.y=TOP+a*.05}});
-  // guide arrow
-  const target=[bNaOH,bHCl,bInd,cockG][cur];
-  if(target&&cur<4){const p=new THREE.Vector3();target.getWorldPosition(p);arrow.visible=true;arrow.position.set(p.x,p.y+(cur==3?.12:.32)+Math.sin(t*4)*.02,p.z)}else arrow.visible=false;
-  // endpoint detection -> show calculator
-  if(st.filled&&st.flask&&st.ind&&pH()>=8.2&&st.swirl<=0&&st.flash<.02&&st.used>0){if(cur<4)setStep(4);$('calc').style.display='block'}
-  renderer.render(scene,camera);requestAnimationFrame(loop)}
-scene.traverse(o=>{if(!o.isMesh)return;let p=o.parent,inArch=false;while(p){if(p===arch){inArch=true;break}p=p.parent}
-  const m=o.material;o.castShadow=!inArch&&!m.transparent&&m.side!==THREE.BackSide;o.receiveShadow=!m.isMeshBasicMaterial});
-init();loop();
-</script>
-</body>
-</html>
+  for(const f of updaters)f(dt,t);
+  if(hintTarget){bb.setFromObject(hintTarget);hintCone.position.set((bb.min.x+bb.max.x)/2,bb.max.y+.07+Math.sin(t*5)*.012,(bb.min.z+bb.max.z)/2)}
+  renderer.render(scene,camera)}
+frame();
+</script></body></html>
