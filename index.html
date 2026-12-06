@@ -7,26 +7,11 @@
     <meta name="description" content="Explore science, experiment with ideas, discover knowledge and create the future with ASU.AI.">
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Six fields shown at the top of the home page */
-        .six-fields{margin-top:28px;width:100%;max-width:1040px}
-        .six-label{display:block;font-size:12px;letter-spacing:.14em;font-weight:700;opacity:.75;margin-bottom:12px}
-        .six-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-        .six-card{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;text-decoration:none;color:inherit;
-            background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);transition:transform .15s,border-color .15s}
-        .six-card:hover{transform:translateY(-3px);border-color:#2f9bff}
-        .six-icon{font-size:26px;line-height:1}
-        .six-num{font-size:11px;letter-spacing:.12em;opacity:.65;font-weight:700}
-        .six-card strong{font-size:16px;line-height:1.25}
-        .six-card small{font-size:12.5px;line-height:1.4;opacity:.8}
-        .six-heading{margin:0 0 14px;text-align:left}
-        .six-link{font-style:normal;font-size:12.5px;font-weight:700;color:#2f9bff;margin-top:4px}
         .vision-section{max-width:860px;margin:60px auto 40px;padding:0 20px}
         .vision-section h2{margin:8px 0 14px}
         .vision-lead{line-height:1.7;opacity:.88}
         .vision-list{line-height:1.8;padding-left:20px;opacity:.9}
         .vision-tag{font-weight:700;letter-spacing:.06em;margin-top:18px}
-        @media (max-width:900px){.six-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media (max-width:480px){.six-card{padding:12px}.six-card small{display:none}}
     </style>
 </head>
 
@@ -45,20 +30,23 @@
 
         <nav id="mobileNav">
             <a href="index.html">Home</a>
-            <a href="#fields">Explore</a>
-            <a href="experiments.html">Experiments</a>
+            <a href="unknown.html">Cosmos</a>
+            <a href="chemistry.html">Laboratory</a>
+            <a href="connections.html">Connections</a>
+            <a href="inventions.html">Inventions</a>
             <a href="research.html">Research</a>
             <a href="future.html">Future</a>
+            <a href="experiments.html">Experiments</a>
         </nav>
 
-        <a href="#fields" class="nav-button">Get Started</a>
+        <a href="experiments.html" class="nav-button">Get Started</a>
     </header>
 
 
     <!-- HERO SECTION -->
     <main>
 
-        <section class="hero">
+                <section class="hero">
 
             <div class="hero-content">
 
@@ -79,7 +67,7 @@
                 </p>
 
                 <div class="hero-buttons">
-                    <a href="#fields" class="primary-button">
+                    <a href="unknown.html" class="primary-button">
                         Explore the Universe →
                     </a>
 
@@ -92,60 +80,6 @@
                     <span>✦</span>
                     Six worlds of discovery. One universe of knowledge.
                 </p>
-
-                <div class="six-fields" id="fields">
-                    <div class="section-heading six-heading">
-                        <span class="section-label">THE ASU.AI UNIVERSE</span>
-                        <h2>Six Worlds of <span class="gradient-text">Discovery</span></h2>
-                        <p>One platform. Six powerful ways to explore science.</p>
-                    </div>
-                    <div class="six-grid">
-                    <a class="six-card" href="unknown.html">
-                        <span class="six-icon">🌌</span>
-                        <span class="six-num">01 / COSMOS</span>
-                        <strong>Explore the Unknown</strong>
-                        <small>Discover space, galaxies, black holes, astronomy and the mysteries of physics.</small>
-                        <em class="six-link">Explore Field →</em>
-                    </a>
-                    <a class="six-card" href="chemistry.html">
-                        <span class="six-icon">🧪</span>
-                        <span class="six-num">02 / LABORATORY</span>
-                        <strong>Learn by Experiment</strong>
-                        <small>Explore the molecular world, chemical reactions, atoms, bonds and the science of Chemistry.</small>
-                        <em class="six-link">Explore Field →</em>
-                    </a>
-                    <a class="six-card" href="connections.html">
-                        <span class="six-icon">🔗</span>
-                        <span class="six-num">03 / CONNECTIONS</span>
-                        <strong>Discover Hidden Connections</strong>
-                        <small>Connect scientific ideas through knowledge graphs and concept maps.</small>
-                        <em class="six-link">Explore Field →</em>
-                    </a>
-                    <a class="six-card" href="inventions.html">
-                        <span class="six-icon">💡</span>
-                        <span class="six-num">04 / INVENTION</span>
-                        <strong>Invent the Future</strong>
-                        <small>Explore inventions, engineering, emerging technologies and creative ideas.</small>
-                        <em class="six-link">Explore Field →</em>
-                    </a>
-                    <a class="six-card" href="research.html">
-                        <span class="six-icon">🔬</span>
-                        <span class="six-num">05 / KNOWLEDGE</span>
-                        <strong>Scientific Research</strong>
-                        <small>Explore scientific discoveries, research concepts, theories and breakthroughs.</small>
-                        <em class="six-link">Explore Field →</em>
-                    </a>
-                    <a class="six-card" href="future.html">
-                        <span class="six-icon">🚀</span>
-                        <span class="six-num">06 / TOMORROW</span>
-                        <strong>Beyond Today's Science</strong>
-                        <small>Imagine tomorrow through AI, advanced technology and future science.</small>
-                        <em class="six-link">Explore Field →</em>
-                    </a>
-                    </div>
-                </div>
-
-
             </div>
 
         </section>
