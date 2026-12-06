@@ -1,37 +1,588 @@
-26_double_slit_experiment.jpg" alt="Photograph of a real single and double slit experiment apparatus">
-        <div class="card-overlay">
-          <div class="card-label">06 · EXPERIMENT</div>
-          <h3 class="card-title">Quantum Frontier</h3>
-          <p class="card-desc">By exploring this module you will run a simplified quantum experiment and observe how probability shapes reality.</p>
-        </div>
-      </a>
 
-    </section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050914">
+<title>Explore the Unknown | ASU.AI</title>
 
-    <!-- Workspace -->
-    <section class="workspace" id="workspace">
-      <div class="work-head">
-        <div class="eyebrow" id="workEyebrow">01 · NAVIGATE</div>
-        <h2 id="workTitle">Cosmic Explorer</h2>
-      </div>
-      <div class="work-body" id="workBody">
-        <p style="color:var(--muted)">Select a module above to begin exploring.</p>
-      </div>
-    </section>
+<style>
+:root {
+  --bg:#050914;
+  --panel:#0b1425;
+  --panel2:#101e34;
+  --text:#e8f0ff;
+  --muted:#9bb0d0;
+  --accent:#5eb1ff;
+  --border:rgba(100,180,255,.18);
+}
 
-    <p class="note">
-      Scientific note: Interactive visuals on this page are educational models, not direct observations or full astrophysical simulations. Real data, assumptions and model limitations should be shown when scientific datasets are added.
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.5;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+.stars {
+  position:fixed;
+  inset:0;
+  background:radial-gradient(ellipse at bottom,#102344 0%,#050914 75%);
+  z-index:-1;
+  pointer-events:none;
+}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 5vw;
+  background:rgba(5,9,20,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+
+.brand {
+  font-size:20px;
+  font-weight:700;
+}
+
+.brand span { color:var(--accent); }
+
+header a {
+  color:var(--muted);
+  text-decoration:none;
+  font-size:14px;
+}
+
+header a:hover { color:white; }
+
+main {
+  max-width:1200px;
+  margin:auto;
+  padding:0 5vw 80px;
+}
+
+.hero {
+  text-align:center;
+  padding:70px 0 50px;
+}
+
+.eyebrow {
+  font-size:13px;
+  letter-spacing:2px;
+  color:var(--accent);
+  margin-bottom:16px;
+  text-transform:uppercase;
+}
+
+.hero h1 {
+  font-size:clamp(2.4rem,6vw,3.6rem);
+  font-weight:700;
+  background:linear-gradient(90deg,#a8d4ff,#5eb1ff,#c4b5fd);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-bottom:18px;
+}
+
+.hero p {
+  max-width:650px;
+  margin:0 auto 30px;
+  color:var(--muted);
+  font-size:1.05rem;
+}
+
+.hero-actions {
+  display:flex;
+  gap:14px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+.btn {
+  padding:12px 26px;
+  border-radius:999px;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.btn.primary {
+  background:linear-gradient(90deg,#3b82f6,#6366f1);
+  color:white;
+  border:0;
+}
+
+.btn.primary:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 25px rgba(59,130,246,.4);
+}
+
+.btn.ghost {
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--border);
+}
+
+.btn.ghost:hover {
+  background:rgba(255,255,255,.08);
+}
+
+.section-label {
+  text-align:center;
+  font-size:13px;
+  letter-spacing:2px;
+  color:var(--muted);
+  margin:10px 0 28px;
+  text-transform:uppercase;
+}
+
+.explore-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:22px;
+  margin-bottom:60px;
+}
+
+.explore-card {
+  position:relative;
+  height:310px;
+  border-radius:16px;
+  overflow:hidden;
+  cursor:pointer;
+  border:1px solid var(--border);
+  transition:transform .3s,box-shadow .3s;
+  text-decoration:none;
+  display:block;
+  background:#101e34;
+}
+
+.explore-card:hover {
+  transform:translateY(-6px);
+  box-shadow:0 15px 35px rgba(0,100,255,.3);
+}
+
+.explore-card img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  filter:brightness(1.28) saturate(1.16) contrast(1.04);
+  transition:transform .5s,filter .5s;
+}
+
+.explore-card:hover img {
+  transform:scale(1.08);
+  filter:brightness(1.34) saturate(1.2) contrast(1.05);
+}
+
+.card-overlay {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    to top,
+    rgba(0,8,25,.72) 0%,
+    rgba(0,12,35,.25) 45%,
+    rgba(0,15,40,.02) 100%
+  );
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:22px;
+}
+
+.card-label {
+  font-size:12px;
+  letter-spacing:1.5px;
+  color:#7ec8ff;
+  margin-bottom:6px;
+}
+
+.card-title {
+  font-size:21px;
+  font-weight:700;
+  color:white;
+  margin-bottom:8px;
+}
+
+.card-desc {
+  font-size:13.5px;
+  color:#e0ebfa;
+  line-height:1.45;
+}
+
+.image-credit {
+  position:absolute;
+  top:9px;
+  left:12px;
+  right:12px;
+  font-size:10px;
+  color:white;
+  text-shadow:0 1px 5px #000;
+  z-index:2;
+  opacity:.9;
+}
+
+.workspace {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  overflow:hidden;
+  margin-bottom:40px;
+  scroll-margin-top:90px;
+}
+
+.work-head {
+  padding:22px 28px;
+  border-bottom:1px solid var(--border);
+  background:var(--panel2);
+}
+
+.work-head .eyebrow { margin-bottom:6px; }
+
+.work-head h2 {
+  font-size:1.6rem;
+}
+
+.work-body {
+  padding:28px;
+  min-height:220px;
+}
+
+.work-body p {
+  margin-bottom:12px;
+}
+
+.note {
+  font-size:13px;
+  color:var(--muted);
+  text-align:center;
+  max-width:700px;
+  margin:0 auto 30px;
+  line-height:1.6;
+}
+
+footer {
+  text-align:center;
+  padding:30px 0 50px;
+  font-size:13px;
+  color:var(--muted);
+  border-top:1px solid var(--border);
+}
+
+@media(max-width:640px) {
+  .explore-grid { grid-template-columns:1fr; }
+  .explore-card { height:290px; }
+  .hero { padding:50px 0 40px; }
+  .work-body { padding:22px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<header>
+  <div class="brand">ASU<span>.</span>AI</div>
+  <a href="index.html">← Back to Universe</a>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="eyebrow">CORE FIELD 01 / 06 · PHYSICS & SPACE SCIENCE</div>
+  <h1>Explore the Unknown</h1>
+  <p>
+    Don't just read about the universe. Navigate cosmic objects,
+    investigate evidence, explore other worlds and experiment
+    with scientific models.
+  </p>
+
+  <div class="hero-actions">
+    <button class="btn primary"
+      onclick="document.getElementById('fieldPicker').scrollIntoView({behavior:'smooth'})">
+      Start exploring ↓
+    </button>
+
+    <button class="btn ghost"
+      onclick="selectField('cosmos')">
+      Open Cosmic Explorer
+    </button>
+  </div>
+</section>
+
+<div id="fieldPicker" class="section-label">
+  Choose your exploration environment
+</div>
+
+<section class="explore-grid">
+
+<!-- 1 COSMIC EXPLORER -->
+<a href="#" class="explore-card"
+onclick="selectField('cosmos');return false;">
+  <img
+    src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2026/07/STScI-01KXZZ6H029XBJTKYKRPARFJE9.jpg?fit=clip&h=2000&w=2000"
+    alt="Andromeda Galaxy">
+
+  <span class="image-credit">NASA / ESA / Hubble</span>
+
+  <div class="card-overlay">
+    <div class="card-label">01 · NAVIGATE</div>
+    <h3 class="card-title">Cosmic Explorer</h3>
+    <p class="card-desc">
+      Navigate a visual map of stars, galaxies and planetary
+      systems and understand our place in the cosmos.
     </p>
+  </div>
+</a>
 
-    <footer>
-      © 2026 ASU.AI — AI Science Universe · Explore. Experiment. Discover.
-    </footer>
-  </main>
+<!-- 2 COSMIC MYSTERIES -->
+<a href="#" class="explore-card"
+onclick="selectField('mystery');return false;">
+  <img
+    src="https://nsf-gov-resources.nsf.gov/2024-12/Event%20Horizon%20Black%20Hole%20Image.jpg"
+    alt="M87 black hole">
 
-  <script>
-    const configs = {
-      cosmos: {
-        eyebrow: "01 · NAVIGATE",
-        title: "Cosmic Explorer",
-        content: `
-          <p>Explore a navigable map of our cosmic neighborhood.</p>
+  <span class="image-credit">Event Horizon Telescope / NSF</span>
+
+  <div class="card-overlay">
+    <div class="card-label">02 · INVESTIGATE</div>
+    <h3 class="card-title">Cosmic Mysteries</h3>
+    <p class="card-desc">
+      Investigate black holes, dark matter and the biggest
+      open questions in modern physics.
+    </p>
+  </div>
+</a>
+
+<!-- 3 WORLDS BEYOND EARTH -->
+<a href="#" class="explore-card"
+onclick="selectField('worlds');return false;">
+  <img
+    src="https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia26/pia26077/PIA26077.jpg?fit=clip&h=1421&w=2525"
+    alt="Jupiter captured by NASA Juno">
+
+  <span class="image-credit">NASA / Juno Mission</span>
+
+  <div class="card-overlay">
+    <div class="card-label">03 · COMPARE</div>
+    <h3 class="card-title">Worlds Beyond Earth</h3>
+    <p class="card-desc">
+      Compare planets and examine the conditions that may
+      allow life to exist beyond Earth.
+    </p>
+  </div>
+</a>
+
+<!-- 4 SPACE AND TIME -->
+<a href="#" class="explore-card"
+onclick="selectField('spacetime');return false;">
+  <img
+    src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2005/11/STScI-01EVVM6VGK8B31GGMRPTDWD986.jpg?fit=clip&h=2000&w=2000"
+    alt="Einstein rings gravitational lensing">
+
+  <span class="image-credit">NASA / ESA / Hubble</span>
+
+  <div class="card-overlay">
+    <div class="card-label">04 · MODEL</div>
+    <h3 class="card-title">Space & Time</h3>
+    <p class="card-desc">
+      Experiment with gravity and orbital models to see
+      how space and time behave.
+    </p>
+  </div>
+</a>
+
+<!-- 5 ORIGIN OF THE UNIVERSE -->
+<a href="#" class="explore-card"
+onclick="selectField('origin');return false;">
+  <img
+    src="https://commons.wikimedia.org/wiki/Special:FilePath/Cosmic_Microwave_Background_(CMB).jpeg"
+    alt="Planck cosmic microwave background map">
+
+  <span class="image-credit">ESA / Planck Collaboration</span>
+
+  <div class="card-overlay">
+    <div class="card-label">05 · TRAVEL</div>
+    <h3 class="card-title">Origin of the Universe</h3>
+    <p class="card-desc">
+      Travel through a simplified timeline of cosmic
+      evolution from the Big Bang to today.
+    </p>
+  </div>
+</a>
+
+<!-- 6 QUANTUM FRONTIER -->
+<a href="#" class="explore-card"
+onclick="selectField('quantum');return false;">
+  <img
+    src="https://commons.wikimedia.org/wiki/Special:FilePath/Single_%26_double_slit_experiment.jpg"
+    alt="Double slit experiment apparatus">
+
+  <span class="image-credit">Patrick Edwin Moran / Wikimedia Commons</span>
+
+  <div class="card-overlay">
+    <div class="card-label">06 · EXPERIMENT</div>
+    <h3 class="card-title">Quantum Frontier</h3>
+    <p class="card-desc">
+      Run a simplified quantum experiment and observe
+      how probability shapes reality.
+    </p>
+  </div>
+</a>
+
+</section>
+
+<!-- INTERACTIVE WORKSPACE -->
+<section class="workspace" id="workspace">
+
+  <div class="work-head">
+    <div class="eyebrow" id="workEyebrow">01 · NAVIGATE</div>
+    <h2 id="workTitle">Cosmic Explorer</h2>
+  </div>
+
+  <div class="work-body" id="workBody">
+    <p>Select a module above to begin exploring.</p>
+  </div>
+
+</section>
+
+<p class="note">
+  Scientific note: Interactive visuals on this page are educational
+  models, not direct observations or full astrophysical simulations.
+  Real data and model limitations should be shown when scientific
+  datasets are added.
+</p>
+
+<footer>
+  © 2026 ASU.AI — AI Science Universe · Explore. Experiment. Discover.
+</footer>
+
+</main>
+
+<script>
+const configs = {
+
+  cosmos: {
+    eyebrow:"01 · NAVIGATE",
+    title:"Cosmic Explorer",
+    content:`
+      <p>Explore a navigable map of our cosmic neighborhood.</p>
+      <p style="margin-top:14px;color:var(--muted)">
+        Select destinations such as the Milky Way, Solar System,
+        Andromeda, or Orion Nebula to discover more.
+      </p>
+      <p style="margin-top:18px;color:#7ec8ff">
+        Next development: connect this explorer to a real
+        astronomical catalog and a 3D navigation engine.
+      </p>
+    `
+  },
+
+  mystery: {
+    eyebrow:"02 · INVESTIGATE",
+    title:"Cosmic Mysteries",
+    content:`
+      <p>Investigate black holes, dark matter and the biggest
+      open questions in modern physics.</p>
+      <p style="margin-top:14px;color:var(--muted)">
+        Explore scientific evidence, current theories and
+        unsolved problems in astrophysics.
+      </p>
+    `
+  },
+
+  worlds: {
+    eyebrow:"03 · COMPARE",
+    title:"Worlds Beyond Earth",
+    content:`
+      <p>Compare planets and examine the conditions that may
+      allow life to exist beyond Earth.</p>
+      <p style="margin-top:14px;color:var(--muted)">
+        Explore habitability, exoplanets and the search
+        for life in our solar system and beyond.
+      </p>
+    `
+  },
+
+  spacetime: {
+    eyebrow:"04 · MODEL",
+    title:"Space & Time",
+    content:`
+      <p>Experiment with gravity and orbital models to see
+      how space and time behave.</p>
+      <p style="margin-top:14px;color:var(--muted)">
+        Explore how mass, distance and velocity affect
+        orbital paths.
+      </p>
+    `
+  },
+
+  origin: {
+    eyebrow:"05 · TRAVEL",
+    title:"Origin of the Universe",
+    content:`
+      <p>Travel through a simplified timeline of cosmic
+      evolution from the Big Bang to today.</p>
+      <p style="margin-top:14px;color:var(--muted)">
+        Explore inflation, recombination, the first stars,
+        galaxy formation and the present universe.
+      </p>
+    `
+  },
+
+  quantum: {
+    eyebrow:"06 · EXPERIMENT",
+    title:"Quantum Frontier",
+    content:`
+      <p>Run a simplified quantum experiment and observe
+      how probability shapes reality.</p>
+      <p style="margin-top:14px;color:var(--muted)">
+        Experience a basic double-slit demonstration and
+        explore the behavior of particles at small scales.
+      </p>
+    `
+  }
+
+};
+
+function selectField(id) {
+  const config = configs[id];
+  if (!config) return;
+
+  document.getElementById("workEyebrow").textContent =
+    config.eyebrow;
+
+  document.getElementById("workTitle").textContent =
+    config.title;
+
+  document.getElementById("workBody").innerHTML =
+    config.content;
+
+  document.getElementById("workspace").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+selectField("cosmos");
+</script>
+
+</body>
+</html>
