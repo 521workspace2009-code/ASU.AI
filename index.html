@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,21 @@
     <title>ASU.AI — AI Science Universe</title>
     <meta name="description" content="Explore science, experiment with ideas, discover knowledge and create the future with ASU.AI.">
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Six fields shown at the top of the home page */
+        .six-fields{margin-top:28px;width:100%;max-width:1040px}
+        .six-label{display:block;font-size:12px;letter-spacing:.14em;font-weight:700;opacity:.75;margin-bottom:12px}
+        .six-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+        .six-card{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;text-decoration:none;color:inherit;
+            background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);transition:transform .15s,border-color .15s}
+        .six-card:hover{transform:translateY(-3px);border-color:#2f9bff}
+        .six-icon{font-size:26px;line-height:1}
+        .six-num{font-size:11px;letter-spacing:.12em;opacity:.65;font-weight:700}
+        .six-card strong{font-size:16px;line-height:1.25}
+        .six-card small{font-size:12.5px;line-height:1.4;opacity:.8}
+        @media (max-width:900px){.six-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media (max-width:480px){.six-card{padding:12px}.six-card small{display:none}}
+    </style>
 </head>
 
 <body>
@@ -72,194 +86,55 @@
                     Six worlds of discovery. One universe of knowledge.
                 </p>
 
+                <div class="six-fields" id="fields">
+                    <span class="six-label">THE SIX WORLDS OF ASU.AI</span>
+                    <div class="six-grid">
+                    <a class="six-card" href="unknown.html">
+                        <span class="six-icon">🌌</span>
+                        <span class="six-num">01 / COSMOS</span>
+                        <strong>Explore the Unknown</strong>
+                        <small>Discover space, galaxies, black holes, astronomy and the mysteries of physics.</small>
+                    </a>
+                    <a class="six-card" href="chemistry.html">
+                        <span class="six-icon">🧪</span>
+                        <span class="six-num">02 / LABORATORY</span>
+                        <strong>Learn by Experiment</strong>
+                        <small>Explore the molecular world, chemical reactions, atoms, bonds and the science of Chemistry.</small>
+                    </a>
+                    <a class="six-card" href="connections.html">
+                        <span class="six-icon">🔗</span>
+                        <span class="six-num">03 / CONNECTIONS</span>
+                        <strong>Discover Hidden Connections</strong>
+                        <small>Connect scientific ideas through knowledge graphs and concept maps.</small>
+                    </a>
+                    <a class="six-card" href="inventions.html">
+                        <span class="six-icon">💡</span>
+                        <span class="six-num">04 / INVENTION</span>
+                        <strong>Invent the Future</strong>
+                        <small>Explore inventions, engineering, emerging technologies and creative ideas.</small>
+                    </a>
+                    <a class="six-card" href="research.html">
+                        <span class="six-icon">🔬</span>
+                        <span class="six-num">05 / KNOWLEDGE</span>
+                        <strong>Scientific Research</strong>
+                        <small>Explore scientific discoveries, research concepts, theories and breakthroughs.</small>
+                    </a>
+                    <a class="six-card" href="future.html">
+                        <span class="six-icon">🚀</span>
+                        <span class="six-num">06 / TOMORROW</span>
+                        <strong>Beyond Today's Science</strong>
+                        <small>Imagine tomorrow through AI, advanced technology and future science.</small>
+                    </a>
+                    </div>
+                </div>
+
+
             </div>
 
         </section>
 
 
-        <!-- SIX SCIENCE FIELDS -->
-        <section class="fields-section" id="fields">
-
-            <div class="section-heading">
-
-                <span class="section-label">
-                    THE ASU.AI UNIVERSE
-                </span>
-
-                <h2>
-                    Six Worlds of <span class="gradient-text">Discovery</span>
-                </h2>
-
-                <p>
-                    One platform. Six powerful ways to explore science.
-                </p>
-
-            </div>
-
-
-            <!-- FIELD 1 -->
-            <article class="feature-card">
-
-                <div class="card-icon">🌌</div>
-
-                <div class="card-content">
-
-                    <span class="card-number">01 / COSMOS</span>
-
-                    <h3>Explore the Unknown</h3>
-
-                    <p>
-                        Discover space, galaxies, black holes,
-                        astronomy and the mysteries of physics.
-                    </p>
-
-                    <a href="unknown.html" class="card-link">
-                        Explore Field →
-                    </a>
-
-                </div>
-
-                <div class="card-glow"></div>
-
-            </article>
-
-
-            <!-- FIELD 2: CHEMISTRY -->
-            <article class="feature-card">
-
-                <div class="card-icon">🧪</div>
-
-                <div class="card-content">
-
-                    <span class="card-number">02 / LABORATORY</span>
-
-                    <h3>Learn by Experiment</h3>
-
-                    <p>
-                        Explore the molecular world, chemical reactions,
-                        atoms, bonds and the science of Chemistry.
-                    </p>
-
-                    <a href="chemistry.html" class="card-link">
-                        Explore Field →
-                    </a>
-
-                </div>
-
-                <div class="card-glow"></div>
-
-            </article>
-
-
-            <!-- FIELD 3 -->
-            <article class="feature-card">
-
-                <div class="card-icon">🔗</div>
-
-                <div class="card-content">
-
-                    <span class="card-number">03 / CONNECTIONS</span>
-
-                    <h3>Discover Hidden Connections</h3>
-
-                    <p>
-                        Connect scientific ideas through
-                        knowledge graphs and concept maps.
-                    </p>
-
-                    <a href="connections.html" class="card-link">
-                        Explore Field →
-                    </a>
-
-                </div>
-
-                <div class="card-glow"></div>
-
-            </article>
-
-
-            <!-- FIELD 4 -->
-            <article class="feature-card">
-
-                <div class="card-icon">💡</div>
-
-                <div class="card-content">
-
-                    <span class="card-number">04 / INVENTION</span>
-
-                    <h3>Invent the Future</h3>
-
-                    <p>
-                        Explore inventions, engineering,
-                        emerging technologies and creative ideas.
-                    </p>
-
-                    <a href="inventions.html" class="card-link">
-                        Explore Field →
-                    </a>
-
-                </div>
-
-                <div class="card-glow"></div>
-
-            </article>
-
-
-            <!-- FIELD 5 -->
-            <article class="feature-card">
-
-                <div class="card-icon">🔬</div>
-
-                <div class="card-content">
-
-                    <span class="card-number">05 / KNOWLEDGE</span>
-
-                    <h3>Scientific Research</h3>
-
-                    <p>
-                        Explore scientific discoveries,
-                        research concepts, theories and breakthroughs.
-                    </p>
-
-                    <a href="research.html" class="card-link">
-                        Explore Field →
-                    </a>
-
-                </div>
-
-                <div class="card-glow"></div>
-
-            </article>
-
-
-            <!-- FIELD 6 -->
-            <article class="feature-card">
-
-                <div class="card-icon">🚀</div>
-
-                <div class="card-content">
-
-                    <span class="card-number">06 / TOMORROW</span>
-
-                    <h3>Beyond Today's Science</h3>
-
-                    <p>
-                        Imagine tomorrow through AI,
-                        advanced technology and future science.
-                    </p>
-
-                    <a href="future.html" class="card-link">
-                        Explore Field →
-                    </a>
-
-                </div>
-
-                <div class="card-glow"></div>
-
-            </article>
-
-        </section>
-
+        
     </main>
 
 
