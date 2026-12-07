@@ -1,156 +1,496 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ASU.AI — AI Science Universe</title>
-    <meta name="description" content="Explore science, experiment with ideas, discover knowledge and create the future with ASU.AI.">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .vision-section{max-width:860px;margin:60px auto 40px;padding:0 20px}
-        .vision-section h2{margin:8px 0 14px}
-        .vision-lead{line-height:1.7;opacity:.88}
-        .vision-list{line-height:1.8;padding-left:20px;opacity:.9}
-        .vision-tag{font-weight:700;letter-spacing:.06em;margin-top:18px}
-    </style>
-</head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASU.AI — AI Science Universe</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #050b14;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    /* ========== NAVIGATION ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(5, 11, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      padding: 0 5%;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 1.4rem;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: #f1f5f9;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a:hover {
+      color: #38bdf8;
+    }
+
+    .nav-cta {
+      background: #0ea5e9;
+      color: white;
+      padding: 10px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.25s ease;
+    }
+
+    .nav-cta:hover {
+      background: #0284c7;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+      background: 
+        radial-gradient(ellipse at 50% 0%, rgba(14, 165, 233, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+        #050b14;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      max-width: 860px;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(14, 165, 233, 0.15);
+      color: #38bdf8;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 28px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #f8fafc;
+      margin-bottom: 24px;
+      letter-spacing: -1.5px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: #94a3b8;
+      max-width: 640px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: #0ea5e9;
+      color: white;
+      padding: 16px 36px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.05rem;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #0284c7;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #e2e8f0;
+      padding: 16px 36px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.05rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    /* ========== PILLARS ========== */
+    .pillars {
+      padding: 100px 5%;
+      background: #070f1a;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-title h2 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 12px;
+    }
+
+    .section-title p {
+      color: #64748b;
+      font-size: 1.1rem;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .pillar-card {
+      background: #0c1524;
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      border-radius: 16px;
+      padding: 36px 28px;
+      transition: all 0.3s ease;
+    }
+
+    .pillar-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateY(-6px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .pillar-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(14, 165, 233, 0.12);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 22px;
+    }
+
+    .pillar-card h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 12px;
+    }
+
+    .pillar-card p {
+      color: #94a3b8;
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .pillar-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pillar-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ========== FIELDS ========== */
+    .fields {
+      padding: 100px 5%;
+      background: #050b14;
+    }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 22px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .field-card {
+      background: #0c1524;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .field-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: #0f1c2e;
+    }
+
+    .field-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+
+    .field-card h4 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .field-card p {
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    /* ========== CLOSING ========== */
+    .closing {
+      padding: 100px 5%;
+      text-align: center;
+      background: linear-gradient(to bottom, #070f1a, #050b14);
+    }
+
+    .closing h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 16px;
+    }
+
+    .closing p {
+      color: #94a3b8;
+      font-size: 1.1rem;
+      max-width: 560px;
+      margin: 0 auto 36px;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      padding: 40px 5%;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero h1 {
+        font-size: 2.4rem;
+      }
+
+      .hero p {
+        font-size: 1.05rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        max-width: 280px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
 <body>
 
-    <!-- NAVIGATION -->
-    <header class="navbar">
-        <a href="index.html" class="logo">
-            <span class="logo-symbol">✳</span>
-            <span>ASU<span class="blue">.AI</span></span>
-        </a>
+  <!-- NAVIGATION -->
+  <nav class="navbar">
+    <a href="#" class="logo">
+      ✦ <span>ASU.AI</span>
+    </a>
 
-        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">
-            ☰
-        </button>
+    <ul class="nav-links">
+      <li><a href="#explore">Explore</a></li>
+      <li><a href="experiments.html">Virtual Lab</a></li>
+      <li><a href="#">AI Assistant</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
 
-        <nav id="mobileNav">
-            <a href="index.html">Home</a>
-            <a href="unknown.html">Cosmos</a>
-            <a href="chemistry.html">Laboratory</a>
-            <a href="connections.html">Connections</a>
-            <a href="inventions.html">Inventions</a>
-            <a href="research.html">Research</a>
-            <a href="future.html">Future</a>
-            <a href="experiments.html">Experiments</a>
-        </nav>
+    <a href="experiments.html" class="nav-cta">Get Started</a>
+  </nav>
 
-        <a href="experiments.html" class="nav-button">Get Started</a>
-    </header>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">AI Science Universe</div>
+      <h1>Your Universe of<br><span>Scientific Discovery</span></h1>
+      <p>
+        Explore science through interactive experiments, intelligent guidance, 
+        and deep investigation — designed for curious minds who want to 
+        understand how the world works.
+      </p>
+      <div class="hero-buttons">
+        <a href="experiments.html" class="btn-primary">Enter Virtual Lab</a>
+        <a href="#explore" class="btn-secondary">Start Exploring</a>
+      </div>
+    </div>
+  </section>
 
+  <!-- THREE PILLARS -->
+  <section class="pillars">
+    <div class="section-title">
+      <h2>What You Can Do</h2>
+      <p>Three powerful ways to learn and discover</p>
+    </div>
 
-    <!-- HERO SECTION -->
-    <main>
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <div class="pillar-icon">🌌</div>
+        <h3>Explore Fields</h3>
+        <p>Dive into different domains of science and discovery. From space to molecules — choose your path.</p>
+        <a href="#explore" class="pillar-link">Explore Fields →</a>
+      </div>
 
-                <section class="hero">
+      <div class="pillar-card">
+        <div class="pillar-icon">🧪</div>
+        <h3>Virtual Lab</h3>
+        <p>Run real interactive experiments and observe results. Learn by doing, not just reading.</p>
+        <a href="experiments.html" class="pillar-link">Open Lab →</a>
+      </div>
 
-            <div class="hero-content">
+      <div class="pillar-card">
+        <div class="pillar-icon">🤖</div>
+        <h3>AI Guidance</h3>
+        <p>Get clear explanations and insights matched to your level — from beginner to advanced.</p>
+        <a href="#" class="pillar-link">Ask AI →</a>
+      </div>
+    </div>
+  </section>
 
-                <div class="eyebrow">
-                    <span class="status-dot"></span>
-                    AI SCIENCE UNIVERSE
-                </div>
+  <!-- SIX FIELDS -->
+  <section class="fields" id="explore">
+    <div class="section-title">
+      <h2>Explore the Universe of Science</h2>
+      <p>Choose any field to begin your journey</p>
+    </div>
 
-                <h1>
-                    Discover.<br>
-                    <span class="gradient-text">Learn. Innovate.</span>
-                </h1>
+    <div class="fields-grid">
+      <div class="field-card">
+        <div class="field-icon">🌌</div>
+        <h4>Cosmos</h4>
+        <p>Space, galaxies & fundamental physics</p>
+      </div>
+      <div class="field-card">
+        <div class="field-icon">🧪</div>
+        <h4>Laboratory</h4>
+        <p>Chemistry, atoms & molecular science</p>
+      </div>
+      <div class="field-card">
+        <div class="field-icon">🔗</div>
+        <h4>Connections</h4>
+        <p>Systems, interactions & networks</p>
+      </div>
+      <div class="field-card">
+        <div class="field-icon">🔬</div>
+        <h4>Research</h4>
+        <p>Investigation & scientific method</p>
+      </div>
+      <div class="field-card">
+        <div class="field-icon">💡</div>
+        <h4>Inventions</h4>
+        <p>Innovation & applied science</p>
+      </div>
+      <div class="field-card">
+        <div class="field-icon">🚀</div>
+        <h4>Future</h4>
+        <p>Emerging science & tomorrow</p>
+      </div>
+    </div>
+  </section>
 
-                <p class="hero-description">
-                    Enter a universe where physics, technology,
-                    imagination and scientific discovery meet.
-                    Explore the unknown and shape the future.
-                </p>
+  <!-- CLOSING -->
+  <section class="closing">
+    <h2>One Platform. Complete Scientific Experience.</h2>
+    <p>
+      ASU.AI is a space for exploration, experimentation, and understanding. 
+      Whether you’re learning, researching, or inventing — start discovering.
+    </p>
+    <a href="experiments.html" class="btn-primary">Get Started</a>
+  </section>
 
-                <div class="hero-buttons">
-                    <a href="unknown.html" class="primary-button">
-                        Explore the Universe →
-                    </a>
-
-                    <a href="research.html" class="secondary-button">
-                        Discover Research
-                    </a>
-                </div>
-
-                <p class="hero-note">
-                    <span>✦</span>
-                    Six worlds of discovery. One universe of knowledge.
-                </p>
-            </div>
-
-        </section>
-
-
-        
-
-        <!-- VISION (bottom of Home) -->
-        <section class="vision-section" id="vision">
-            <span class="section-label">OUR VISION</span>
-            <h2>Science that anyone can <span class="gradient-text">explore, test and create</span></h2>
-            <p class="vision-lead">
-                ASU.AI (AI Science Universe) is a forward-looking science platform where people learn science,
-                explore ideas, run virtual experiments, do research and shape new technology in one place.
-                It is not just a question-and-answer chatbot, it is a science-based exploration and creation environment.
-            </p>
-            <ul class="vision-list">
-                <li>Make science simple, interactive and open to inquiry.</li>
-                <li>Connect learning, experiments, research and invention.</li>
-                <li>Give AI help that matches each user's level of knowledge.</li>
-                <li>Build a worldwide platform for students, science lovers, researchers and inventors.</li>
-                <li>Keep scientific accuracy, sources and limits clear.</li>
-            </ul>
-            <p class="vision-tag">Explore. Experiment. Discover.</p>
-        </section>
-
-    </main>
-
-
-    <!-- FOOTER -->
-    <footer class="footer">
-
-        <a href="index.html" class="logo footer-logo">
-            <span class="logo-symbol">✳</span>
-            <span>ASU<span class="blue">.AI</span></span>
-        </a>
-
-        <p>
-            AI Science Universe — Discover. Learn. Innovate.
-        </p>
-
-        <p class="copyright">
-            © 2026 ASU.AI. Exploring the universe of knowledge.
-        </p>
-
-        <p class="footer-credit">
-            Built for curious minds.
-        </p>
-
-    </footer>
-
-
-    <!-- MOBILE MENU -->
-    <script>
-        const menuToggle = document.getElementById("menuToggle");
-        const mobileNav = document.getElementById("mobileNav");
-
-        menuToggle.addEventListener("click", function () {
-            mobileNav.classList.toggle("active");
-
-            menuToggle.textContent =
-                mobileNav.classList.contains("active") ? "✕" : "☰";
-        });
-
-        mobileNav.querySelectorAll("a").forEach(function (link) {
-            link.addEventListener("click", function () {
-                mobileNav.classList.remove("active");
-                menuToggle.textContent = "☰";
-            });
-        });
-    </script>
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 ASU.AI — AI Science Universe. Built for curious minds.</p>
+  </footer>
 
 </body>
 </html>
