@@ -181,7 +181,7 @@
       color: #e2e8f0;
     }
 
-    /* ========== 6 FIELDS GRID ========== */
+    /* ========== FIELDS GRID ========== */
     .fields-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -195,16 +195,19 @@
       border-radius: 16px;
       padding: 32px 28px;
       transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+      display: block;
     }
 
     .field-card:hover {
-      border-color: rgba(56, 189, 248, 0.4);
-      transform: translateY(-5px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-6px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
     }
 
     .field-icon {
-      font-size: 2rem;
+      font-size: 2.1rem;
       margin-bottom: 18px;
     }
 
@@ -268,57 +271,55 @@
     <a href="index.html" class="back-home">← Back to Home</a>
 
     <div class="page-header">
-      <h1>Explore the <span>Six Fields</span></h1>
+      <h1>Explore the <span>Core Fields</span></h1>
 
       <div class="intro-text">
-        Science is vast — but understanding begins when we organize knowledge into meaningful domains. 
-        These six fields are carefully designed gateways that allow you to move from curiosity to deep understanding. 
-        Each field opens a different door: some reveal the structure of the universe, others show how matter behaves, 
-        how systems connect, how discoveries are made, how ideas become inventions, and how the future of science is taking shape.
+        Science becomes powerful when it is organized into clear pathways of discovery. 
+        These core fields are designed as entry points into different ways of thinking, experimenting, 
+        researching, inventing, and imagining the future. 
         <br><br>
-        Inside every field you can explore concepts, run related experiments, ask questions, and build real insight — 
-        step by step, at your own pace.
+        Each field opens a unique journey — from understanding the universe to running virtual experiments, 
+        conducting research, creating new ideas, and exploring what comes next.
       </div>
     </div>
 
-    <!-- 6 Field Cards -->
+    <!-- 5 Field Cards -->
     <div class="fields-grid">
 
-      <div class="field-card">
+      <!-- 1. Explore the Unknown -->
+      <a href="unknown.html" class="field-card">
         <div class="field-icon">🌌</div>
-        <h3>Cosmos</h3>
-        <p>Explore space, galaxies, black holes, gravity, and the fundamental laws that shape the universe. Understand the big picture of existence.</p>
-      </div>
+        <h3>Explore the Unknown</h3>
+        <p>Dive into the mysteries of the universe — black holes, galaxies, spacetime, and the fundamental laws of physics.</p>
+      </a>
 
-      <div class="field-card">
+      <!-- 2. Learn by Experiment -->
+      <a href="experiments.html" class="field-card">
         <div class="field-icon">🧪</div>
-        <h3>Laboratory</h3>
-        <p>Dive into chemistry, atoms, molecules, reactions, and the hidden world of matter. Learn how substances interact and transform.</p>
-      </div>
+        <h3>Learn by Experiment</h3>
+        <p>Perform interactive virtual experiments in Physics, Chemistry, and Biology. Control variables and observe real results.</p>
+      </a>
 
-      <div class="field-card">
-        <div class="field-icon">🔗</div>
-        <h3>Connections</h3>
-        <p>Discover how different systems interact — from natural networks to technological systems. See the links that hold science together.</p>
-      </div>
+      <!-- 3. AI Research Companion -->
+      <a href="research.html" class="field-card">
+        <div class="field-icon">🤖</div>
+        <h3>AI Research Companion</h3>
+        <p>Get AI-powered help for research questions, paper search, data analysis, citations, and scientific writing.</p>
+      </a>
 
-      <div class="field-card">
-        <div class="field-icon">🔬</div>
-        <h3>Research</h3>
-        <p>Learn the process of scientific investigation. Practice observation, analysis, experimentation, and critical thinking.</p>
-      </div>
-
-      <div class="field-card">
+      <!-- 4. Invent Something New -->
+      <a href="invention.html" class="field-card">
         <div class="field-icon">💡</div>
-        <h3>Inventions</h3>
-        <p>Explore how scientific ideas turn into real-world technology and innovation. Understand the journey from concept to creation.</p>
-      </div>
+        <h3>Invent Something New</h3>
+        <p>Turn your ideas into reality with design tools, engineering workflows, prototypes, and innovation challenges.</p>
+      </a>
 
-      <div class="field-card">
+      <!-- 5. Understand the Future -->
+      <a href="future.html" class="field-card">
         <div class="field-icon">🚀</div>
-        <h3>Future</h3>
-        <p>Look ahead at emerging science, AI, and the discoveries that will shape tomorrow. Prepare for the next frontier of knowledge.</p>
-      </div>
+        <h3>Understand the Future</h3>
+        <p>Explore AI, robotics, biotechnology, future energy, and the technologies that will shape tomorrow.</p>
+      </a>
 
     </div>
   </div>
