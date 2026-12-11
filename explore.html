@@ -106,4 +106,252 @@
       font-weight: 500;
       padding: 14px 0;
       border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-      transition: color
+      transition: color 0.2s ease;
+    }
+
+    .side-menu a:hover {
+      color: #38bdf8;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 998;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ========== MAIN CONTENT ========== */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 110px 24px 80px;
+    }
+
+    .back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 40px;
+      transition: color 0.2s ease;
+    }
+
+    .back-home:hover {
+      color: #38bdf8;
+    }
+
+    .page-header {
+      margin-bottom: 50px;
+    }
+
+    .page-header h1 {
+      font-size: clamp(2.2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+    }
+
+    .page-header h1 span {
+      color: #38bdf8;
+    }
+
+    .intro-text {
+      font-size: 1.15rem;
+      color: #94a3b8;
+      line-height: 1.8;
+      max-width: 780px;
+    }
+
+    .intro-text strong {
+      color: #e2e8f0;
+    }
+
+    /* ========== FIELDS GRID ========== */
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 50px;
+    }
+
+    .field-card {
+      background: #0c1524;
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      border-radius: 16px;
+      padding: 32px 28px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .field-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-6px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .field-icon {
+      font-size: 2.1rem;
+      margin-bottom: 18px;
+    }
+
+    .field-card h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 12px;
+    }
+
+    .field-card p {
+      color: #94a3b8;
+      font-size: 0.98rem;
+      line-height: 1.65;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #64748b;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    @media (max-width: 600px) {
+      .fields-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="index.html" class="logo">✦ <span>ASU.AI</span></a>
+
+    <div class="hamburger" id="hamburger">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </header>
+
+  <!-- Side Menu -->
+  <div class="side-menu" id="sideMenu">
+    <a href="index.html">Home</a>
+    <a href="#">About</a>
+    <a href="#">Why use ASU.AI</a>
+    <a href="explore.html">Explore</a>
+    <a href="experiments.html">Virtual Lab</a>
+    <a href="#">Ask AI</a>
+    <a href="#">Your Progress Report</a>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Main Content -->
+  <div class="page">
+    <a href="index.html" class="back-home">← Back to Home</a>
+
+    <div class="page-header">
+      <h1>Explore the <span>Core Fields</span></h1>
+
+      <div class="intro-text">
+        Science becomes powerful when it is organized into clear pathways of discovery. 
+        These core fields are designed as entry points into different ways of thinking, experimenting, 
+        researching, inventing, and imagining the future. 
+        <br><br>
+        Each field opens a unique journey — from understanding the universe to running virtual experiments, 
+        conducting research, creating new ideas, and exploring what comes next.
+      </div>
+    </div>
+
+    <!-- 6 Field Cards -->
+    <div class="fields-grid">
+
+      <!-- 1. Explore the Unknown -->
+      <a href="unknown.html" class="field-card">
+        <div class="field-icon">🌌</div>
+        <h3>Explore the Unknown</h3>
+        <p>Dive into the mysteries of the universe — black holes, galaxies, spacetime, and the fundamental laws of physics.</p>
+      </a>
+
+      <!-- 2. Learn by Experiment -->
+      <a href="experiments.html" class="field-card">
+        <div class="field-icon">🧪</div>
+        <h3>Learn by Experiment</h3>
+        <p>Perform interactive virtual experiments in Physics, Chemistry, and Biology. Control variables and observe real results.</p>
+      </a>
+
+      <!-- 3. Discover Hidden Connections -->
+      <a href="connections.html" class="field-card">
+        <div class="field-icon">🔗</div>
+        <h3>Discover Hidden Connections</h3>
+        <p>Explore the relationships between different branches of science through knowledge graphs, concept maps, and interdisciplinary links.</p>
+      </a>
+
+      <!-- 4. AI Research Companion -->
+      <a href="research.html" class="field-card">
+        <div class="field-icon">🤖</div>
+        <h3>AI Research Companion</h3>
+        <p>Get AI-powered help for research questions, paper search, data analysis, citations, and scientific writing.</p>
+      </a>
+
+      <!-- 5. Invent Something New -->
+      <a href="invention.html" class="field-card">
+        <div class="field-icon">💡</div>
+        <h3>Invent Something New</h3>
+        <p>Turn your ideas into reality with design tools, engineering workflows, prototypes, and innovation challenges.</p>
+      </a>
+
+      <!-- 6. Understand the Future -->
+      <a href="future.html" class="field-card">
+        <div class="field-icon">🚀</div>
+        <h3>Understand the Future</h3>
+        <p>Explore AI, robotics, biotechnology, future energy, and the technologies that will shape tomorrow.</p>
+      </a>
+
+    </div>
+  </div>
+
+  <footer>
+    © 2026 ASU.AI — AI Science Universe. Built for curious minds.
+  </footer>
+
+  <script>
+    const hamburger = document.getElementById('hamburger');
+    const sideMenu = document.getElementById('sideMenu');
+    const overlay = document.getElementById('overlay');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      sideMenu.classList.toggle('open');
+      overlay.classList.toggle('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      sideMenu.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  </script>
+
+</body>
+</html>
