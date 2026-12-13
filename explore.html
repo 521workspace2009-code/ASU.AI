@@ -27,7 +27,7 @@
       left: 0;
       width: 100%;
       height: 70px;
-      background: rgba(5, 11, 20, 0.9);
+      background: rgba(5, 11, 20, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(56, 189, 248, 0.12);
       display: flex;
@@ -119,7 +119,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.55);
       opacity: 0;
       visibility: hidden;
       transition: all 0.3s ease;
@@ -133,7 +133,7 @@
 
     /* ========== MAIN CONTENT ========== */
     .page {
-      max-width: 1100px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 110px 24px 80px;
     }
@@ -177,51 +177,106 @@
       max-width: 780px;
     }
 
-    .intro-text strong {
-      color: #e2e8f0;
-    }
-
-    /* ========== FIELDS GRID ========== */
+    /* ========== 6 FIELD CARDS ========== */
     .fields-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 24px;
-      margin-top: 50px;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 28px;
     }
 
     .field-card {
-      background: #0c1524;
-      border: 1px solid rgba(56, 189, 248, 0.12);
-      border-radius: 16px;
-      padding: 32px 28px;
-      transition: all 0.3s ease;
+      border-radius: 18px;
+      padding: 36px 30px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       text-decoration: none;
-      color: inherit;
-      display: block;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.35s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .field-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.3) 100%);
+      z-index: 1;
     }
 
     .field-card:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      transform: translateY(-6px);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
-    }
-
-    .field-icon {
-      font-size: 2.1rem;
-      margin-bottom: 18px;
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
     }
 
     .field-card h3 {
-      font-size: 1.35rem;
+      font-size: 1.5rem;
       font-weight: 700;
-      color: #f1f5f9;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
     }
 
     .field-card p {
-      color: #94a3b8;
       font-size: 0.98rem;
       line-height: 1.65;
+      opacity: 0.95;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 2;
+      flex-grow: 1;
+    }
+
+    .enter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      color: white;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      width: fit-content;
+      transition: all 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      position: relative;
+      z-index: 2;
+    }
+
+    .field-card:hover .enter-btn {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Real Picture Backgrounds */
+    .field-1 {
+      background-image: url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1200');
+    }
+
+    .field-2 {
+      background-image: url('https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=1200');
+    }
+
+    .field-3 {
+      background-image: url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1200');
+    }
+
+    .field-4 {
+      background-image: url('https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200');
+    }
+
+    .field-5 {
+      background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1200');
+    }
+
+    .field-6 {
+      background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200');
     }
 
     /* ========== FOOTER ========== */
@@ -271,15 +326,12 @@
     <a href="index.html" class="back-home">← Back to Home</a>
 
     <div class="page-header">
-      <h1>Explore the <span>Core Fields</span></h1>
+      <h1>Explore the <span>Six Core Fields</span></h1>
 
       <div class="intro-text">
         Science becomes powerful when it is organized into clear pathways of discovery. 
-        These core fields are designed as entry points into different ways of thinking, experimenting, 
-        researching, inventing, and imagining the future. 
-        <br><br>
-        Each field opens a unique journey — from understanding the universe to running virtual experiments, 
-        conducting research, creating new ideas, and exploring what comes next.
+        These six core fields are designed as entry points into different ways of thinking, experimenting, 
+        researching, inventing, and imagining the future.
       </div>
     </div>
 
@@ -287,45 +339,57 @@
     <div class="fields-grid">
 
       <!-- 1. Explore the Unknown -->
-      <a href="unknown.html" class="field-card">
-        <div class="field-icon">🌌</div>
-        <h3>Explore the Unknown</h3>
-        <p>Dive into the mysteries of the universe — black holes, galaxies, spacetime, and the fundamental laws of physics.</p>
+      <a href="unknown.html" class="field-card field-1">
+        <div>
+          <h3>Explore the Unknown</h3>
+          <p>Dive into space, black holes, galaxies, and the fundamental laws of physics. Discover the mysteries of the universe.</p>
+        </div>
+        <div class="enter-btn">Enter Field →</div>
       </a>
 
       <!-- 2. Learn by Experiment -->
-      <a href="experiments.html" class="field-card">
-        <div class="field-icon">🧪</div>
-        <h3>Learn by Experiment</h3>
-        <p>Perform interactive virtual experiments in Physics, Chemistry, and Biology. Control variables and observe real results.</p>
+      <a href="experiments.html" class="field-card field-2">
+        <div>
+          <h3>Learn by Experiment</h3>
+          <p>Run interactive virtual experiments in Physics, Chemistry, and Biology. Change variables and observe real results.</p>
+        </div>
+        <div class="enter-btn">Enter Field →</div>
       </a>
 
       <!-- 3. Discover Hidden Connections -->
-      <a href="connections.html" class="field-card">
-        <div class="field-icon">🔗</div>
-        <h3>Discover Hidden Connections</h3>
-        <p>Explore the relationships between different branches of science through knowledge graphs, concept maps, and interdisciplinary links.</p>
+      <a href="connections.html" class="field-card field-3">
+        <div>
+          <h3>Discover Hidden Connections</h3>
+          <p>Explore relationships between different branches of science using knowledge graphs and concept maps.</p>
+        </div>
+        <div class="enter-btn">Enter Field →</div>
       </a>
 
       <!-- 4. AI Research Companion -->
-      <a href="research.html" class="field-card">
-        <div class="field-icon">🤖</div>
-        <h3>AI Research Companion</h3>
-        <p>Get AI-powered help for research questions, paper search, data analysis, citations, and scientific writing.</p>
+      <a href="research.html" class="field-card field-4">
+        <div>
+          <h3>AI Research Companion</h3>
+          <p>Get help with research questions, paper search, data analysis, citations, and scientific writing.</p>
+        </div>
+        <div class="enter-btn">Enter Field →</div>
       </a>
 
       <!-- 5. Invent Something New -->
-      <a href="invention.html" class="field-card">
-        <div class="field-icon">💡</div>
-        <h3>Invent Something New</h3>
-        <p>Turn your ideas into reality with design tools, engineering workflows, prototypes, and innovation challenges.</p>
+      <a href="invention.html" class="field-card field-5">
+        <div>
+          <h3>Invent Something New</h3>
+          <p>Turn ideas into reality with design tools, engineering workflows, prototypes, and innovation challenges.</p>
+        </div>
+        <div class="enter-btn">Enter Field →</div>
       </a>
 
       <!-- 6. Understand the Future -->
-      <a href="future.html" class="field-card">
-        <div class="field-icon">🚀</div>
-        <h3>Understand the Future</h3>
-        <p>Explore AI, robotics, biotechnology, future energy, and the technologies that will shape tomorrow.</p>
+      <a href="future.html" class="field-card field-6">
+        <div>
+          <h3>Understand the Future</h3>
+          <p>Explore AI, robotics, biotechnology, future energy, and the technologies that will shape tomorrow.</p>
+        </div>
+        <div class="enter-btn">Enter Field →</div>
       </a>
 
     </div>
