@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmic Explorer — ASU.AI</title>
+
+  <!-- Aladin Lite CSS -->
+  <link rel="stylesheet" href="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.min.css" />
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #050b14;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      height: 64px;
+      background: rgba(5, 11, 20, 0.95);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: #f1f5f9;
+    }
+
+    .back-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .back-link:hover {
+      color: #38bdf8;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px 60px;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .page-subtitle {
+      color: #94a3b8;
+      margin-bottom: 28px;
+      font-size: 1.05rem;
+    }
+
+    /* Search Bar */
+    .search-box {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: #0c1524;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #e2e8f0;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: #38bdf8;
+    }
+
+    .search-box button {
+      background: #0ea5e9;
+      color: white;
+      border: none;
+      padding: 0 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-box button:hover {
+      background: #0284c7;
+    }
+
+    /* Sky Map */
+    #aladin-lite-div {
+      width: 100%;
+      height: 520px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      background: #000;
+    }
+
+    /* Detail Box */
+    .detail-box {
+      margin-top: 24px;
+      background: #0c1524;
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 16px;
+      padding: 28px;
+      min-height: 160px;
+    }
+
+    .detail-box h3 {
+      font-size: 1.4rem;
+      color: #38bdf8;
+      margin-bottom: 16px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .detail-item {
+      background: rgba(14, 165, 233, 0.08);
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
+
+    .detail-item label {
+      display: block;
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .detail-item span {
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .overview {
+      color: #94a3b8;
+      line-height: 1.6;
+      font-size: 0.98rem;
+    }
+
+    .empty-state, .not-found {
+      text-align: center;
+      color: #64748b;
+      padding: 30px 20px;
+    }
+
+    .empty-state p, .not-found p {
+      font-size: 1.05rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="unknown.html" class="logo">✦ <span>ASU.AI</span></a>
+    <a href="unknown.html" class="back-link">← Back to Explore the Unknown</a>
+  </header>
+
+  <div class="container">
+    <h1 class="page-title">Cosmic Explorer</h1>
+    <p class="page-subtitle">Drag to move across the sky • Scroll to zoom • Search any star, planet or galaxy</p>
+
+    <!-- Search -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search star, planet, galaxy or nebula (e.g. Sirius, Andromeda, Orion)..." />
+      <button onclick="searchObject()">Search</button>
+    </div>
+
+    <!-- Interactive Sky Map -->
+    <div id="aladin-lite-div"></div>
+
+    <!-- Detail Box -->
+    <div class="detail-box">
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state">
+        <p>Search for any celestial object to see its details here.</p>
+        <p style="margin-top: 8px; font-size: 0.9rem;">Try: <strong>Sirius</strong>, <strong>Betelgeuse</strong>, <strong>Andromeda</strong>, <strong>Orion Nebula</strong>, <strong>Mars</strong></p>
+      </div>
+
+      <!-- Not Found -->
+      <div id="notFound" class="not-found hidden">
+        <p>Object not found in the catalog.</p>
+        <p style="margin-top: 8px; font-size: 0.9rem;">Try a different name or check the spelling.</p>
+      </div>
+
+      <!-- Object Details -->
+      <div id="objectDetails" class="hidden">
+        <h3 id="objName">—</h3>
+        
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Type</label>
+            <span id="objType">—</span>
+          </div>
+          <div class="detail-item">
+            <label>Constellation</label>
+            <span id="objConstellation">—</span>
+          </div>
+          <div class="detail-item">
+            <label>Distance</label>
+            <span id="objDistance">—</span>
+          </div>
+          <div class="detail-item">
+            <label>Magnitude</label>
+            <span id="objMagnitude">—</span>
+          </div>
+        </div>
+
+        <p class="overview" id="objOverview">—</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aladin Lite Script -->
+  <script src="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js" charset="utf-8"></script>
+
+  <script>
+    let aladin;
+
+    // Initialize Sky Map
+    A.init.then(() => {
+      aladin = A.aladin('#aladin-lite-div', {
+        survey: 'P/DSS2/color',
+        fov: 60,
+        target: 'M42', // Start at Orion Nebula
+        cooFrame: 'ICRSd',
+        showReticle: true,
+        showZoomControl: true,
+        showFullscreenControl: true,
+        showLayersControl: false,
+        showGotoControl: false,
+        showShareControl: false,
+        showSimbadPointerControl: true,
+        fullScreen: false
+      });
+    });
+
+    // Simple catalog of popular objects (you can expand this later)
+    const catalog = {
+      "sirius": {
+        name: "Sirius",
+        type: "Star (A-type main sequence)",
+        constellation: "Canis Major",
+        distance: "8.6 light-years",
+        magnitude: "-1.46",
+        overview: "Sirius is the brightest star in the night sky. It is a binary star system and one of the closest stars to Earth.",
+        coords: "06 45 08.917 -16 42 58.02"
+      },
+      "betelgeuse": {
+        name: "Betelgeuse",
+        type: "Red Supergiant Star",
+        constellation: "Orion",
+        distance: "642 light-years",
+        magnitude: "0.42",
+        overview: "Betelgeuse is a massive red supergiant nearing the end of its life. It is expected to explode as a supernova in the future.",
+        coords: "05 55 10.305 +07 24 25.43"
+      },
+      "andromeda": {
+        name: "Andromeda Galaxy (M31)",
+        type: "Spiral Galaxy",
+        constellation: "Andromeda",
+        distance: "2.537 million light-years",
+        magnitude: "3.44",
+        overview: "The Andromeda Galaxy is the nearest major galaxy to the Milky Way and the largest galaxy in our Local Group.",
+        coords: "00 42 44.3 +41 16 09"
+      },
+      "orion nebula": {
+        name: "Orion Nebula (M42)",
+        type: "Emission Nebula",
+        constellation: "Orion",
+        distance: "1,344 light-years",
+        magnitude: "4.0",
+        overview: "The Orion Nebula is one of the brightest nebulae and the closest region of massive star formation to Earth.",
+        coords: "05 35 17.3 -05 23 28"
+      },
+      "mars": {
+        name: "Mars",
+        type: "Planet",
+        constellation: "Varies",
+        distance: "Varies (average 225 million km)",
+        magnitude: "Varies",
+        overview: "Mars is the fourth planet from the Sun, known as the Red Planet. It has polar ice caps, volcanoes, and evidence of ancient water.",
+        coords: null
+      },
+      "vega": {
+        name: "Vega",
+        type: "Star (A-type)",
+        constellation: "Lyra",
+        distance: "25 light-years",
+        magnitude: "0.03",
+        overview: "Vega is one of the brightest stars in the sky and was the northern pole star around 12,000 years ago.",
+        coords: "18 36 56.336 +38 47 01.28"
+      },
+      "polaris": {
+        name: "Polaris (North Star)",
+        type: "Star (F-type supergiant)",
+        constellation: "Ursa Minor",
+        distance: "323 light-years",
+        magnitude: "1.98",
+        overview: "Polaris is the current North Star and lies nearly in a direct line with Earth's rotational axis.",
+        coords: "02 31 49.09 +89 15 50.8"
+      }
+    };
+
+    function searchObject() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      
+      const emptyState = document.getElementById('emptyState');
+      const notFound = document.getElementById('notFound');
+      const objectDetails = document.getElementById('objectDetails');
+
+      emptyState.classList.add('hidden');
+      notFound.classList.add('hidden');
+      objectDetails.classList.add('hidden');
+
+      if (!query) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      const obj = catalog[query];
+
+      if (!obj) {
+        notFound.classList.remove('hidden');
+        return;
+      }
+
+      // Show details
+      document.getElementById('objName').textContent = obj.name;
+      document.getElementById('objType').textContent = obj.type;
+      document.getElementById('objConstellation').textContent = obj.constellation;
+      document.getElementById('objDistance').textContent = obj.distance;
+      document.getElementById('objMagnitude').textContent = obj.magnitude;
+      document.getElementById('objOverview').textContent = obj.overview;
+
+      objectDetails.classList.remove('hidden');
+
+      // Move map to object if coordinates exist
+      if (obj.coords && aladin) {
+        aladin.gotoRaDec(obj.coords.split(' ')[0] + ' ' + obj.coords.split(' ')[1], obj.coords.split(' ')[2] + ' ' + obj.coords.split(' ')[3]);
+        aladin.setFov(3); // Zoom in
+      }
+    }
+
+    // Allow pressing Enter to search
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        searchObject();
+      }
+    });
+  </script>
+
+</body>
+</html>
